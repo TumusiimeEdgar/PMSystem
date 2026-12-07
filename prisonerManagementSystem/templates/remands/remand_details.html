@@ -1,0 +1,161 @@
+{% extends 'content_container.html' %}
+{% load static %}
+
+{% block content %}
+    <div class="d-flex gap-2 justify-content-end">
+        <a href="{% url 'update_remand' remand_details.prs_id %}" class="btn btn-primary" id="edit">Edit</a>
+        <button onclick="window.print()" class="btn btn-outline-dark" id="print">Print</button>
+        <a href="{% url 'delete_remand' remand_details.prs_id %}" class="btn btn-danger" id="delete">Delete</a>
+        <a href="{% url 'remands_list' %}" class="btn btn-outline-secondary" id="back">Back</a>
+    </div>
+    <h6 style="text-align: center">
+        {{ station_name.prison_name|default:"Uganda Prison Service" }}
+    </h6>
+    <hr>
+    <div class="card shadow-sm p-4" id="details_card">
+        <h4>Remand Details - {{ form.instance.prisoner_number }} {{ form.instance.name }}</h4>
+        <hr>
+
+        <div class="row g-3">
+            <h6>Personal Details</h6>
+            <div class="col-md-4">
+                <label class="fw-bold">Prisoner Number</label>
+                <input type="text" value="{{ remand_details.prisoner_number }}" disabled class="form-control">
+            </div>
+            <div class="col-md-4">
+                <label class="fw-bold">Name</label>
+                <input type="text" value="{{ remand_details.name }}" disabled class="form-control">
+            </div>
+            <div class="col-md-4">
+                <label class="fw-bold">NIN</label>
+                <input type="text" value="{{ remand_details.nin }}" disabled class="form-control">
+            </div>
+            <div class="col-md-4">
+                <label class="fw-bold">Date Of Birth</label>
+                <input type="text" value="{{ remand_details.date_of_birth }}" disabled class="form-control">
+            </div>
+            <div class="col-md-4">
+                <label class="fw-bold">Age On Admission</label>
+                <input type="text" value="{{ remand_details.age_on_admission }}" disabled class="form-control">
+            </div>
+            <div class="col-md-4">
+                <label class="fw-bold">Son Of</label>
+                <input type="text" value="{{ remand_details.son_of }}" disabled class="form-control">
+            </div>
+            <div class="col-md-4">
+                <label class="fw-bold">Gender</label>
+                <input type="text" value="{{ remand_details.gender }}" disabled class="form-control">
+            </div>
+        </div>
+        <hr>
+
+        <div class="row g-3 mt-3">
+            <h6>Case & Sentence Details</h6>
+            <div class="col-md-4">
+                <label class="fw-bold">Date Of Admission</label>
+                <input type="text" value="{{ remand_details.date_of_admission }}" disabled class="form-control">
+            </div>
+            <div class="col-md-4">
+                <label class="fw-bold">Court</label>
+                <input type="text" value="{{ remand_details.court }}" disabled class="form-control">
+            </div>
+            <div class="col-md-4">
+                <label class="fw-bold">Offence</label>
+                <input type="text" value="{{ remand_details.offence }}" disabled class="form-control">
+            </div>
+        </div>
+        <hr>
+
+        <div class="row g-3 mt-3">
+            <h6>Residence/Description & Other Information</h6>
+            <div class="col-md-4">
+                <label class="fw-bold">Next Of Kin</label>
+                <input type="text" value="{{ remand_details.next_of_kin_name }}" disabled class="form-control">
+            </div>
+            <div class="col-md-4">
+                <label class="fw-bold">Relationship</label>
+                <input type="text" value="{{ remand_details.relationship }}" disabled class="form-control">
+            </div>
+            <div class="col-md-4">
+                <label class="fw-bold">Telephone</label>
+                <input type="text" value="{{ remand_details.telephone }}" disabled class="form-control">
+            </div>
+            <div class="col-md-4">
+                <label class="fw-bold">District</label>
+                <input type="text" value="{{ remand_details.district }}" disabled class="form-control">
+            </div>
+            <div class="col-md-4">
+                <label class="fw-bold">Subcounty</label>
+                <input type="text" value="{{ remand_details.subcounty }}" disabled class="form-control">
+            </div>
+            <div class="col-md-4">
+                <label class="fw-bold">Parish</label>
+                <input type="text" value="{{ remand_details.parish }}" disabled class="form-control">
+            </div>
+            <div class="col-md-4">
+                <label class="fw-bold">Village</label>
+                <input type="text" value="{{ remand_details.village }}" disabled class="form-control">
+            </div>
+            <div class="col-md-4">
+                <label class="fw-bold">Place Of Residence</label>
+                <input type="text" value="{{ remand_details.place_of_residence }}" disabled class="form-control">
+            </div>
+            <div class="col-md-4">
+                <label class="fw-bold">Nationality</label>
+                <input type="text" value="{{ remand_details.nationality }}" disabled class="form-control">
+            </div>
+        </div>
+        <hr>
+
+        <div class="row g-3 mt-3">
+            <div class="col-md-4">
+                <label class="fw-bold">Tribe</label>
+                <input type="text" value="{{ remand_details.tribe }}" disabled class="form-control">
+            </div>
+            <div class="col-md-4">
+                <label class="fw-bold">Color Of Hair</label>
+                <input type="text" value="{{ remand_details.color_of_hair }}" disabled class="form-control">
+            </div>
+            <div class="col-md-4">
+                <label class="fw-bold">Religion</label>
+                <input type="text" value="{{ remand_details.religion }}" disabled class="form-control">
+            </div>
+            <div class="col-md-4">
+                <label class="fw-bold">Marital Status</label>
+                <input type="text" value="{{ remand_details.marital_status }}" disabled class="form-control">
+            </div>
+            <div class="col-md-6">
+                <label class="fw-bold">Occupation</label>
+                <input type="text" value="{{ remand_details.occupation }}" disabled class="form-control">
+            </div>
+            <div class="col-md-6">
+                <label class="fw-bold">Level Of Education</label>
+                <input type="text" value="{{ remand_details.level_of_education }}" disabled class="form-control">
+            </div>
+            <div class="col-md-12">
+                <label class="fw-bold">Body Description Of Markings</label>
+                <input type="text" value="{{ remand_details.body_description_of_markings }}" disabled class="form-control">
+            </div>
+
+            <div class="col-md-4">
+                <label class="fw-bold">Ward Allocated</label>
+                <input type="text" value="{{ remand_details.ward_allocated }}" disabled class="form-control">
+            </div>
+        </div>
+
+
+    </div>
+
+    <style>
+        @media print {
+            #print, #edit, #delete, #back, .navbar {
+                display: none !important;
+            }
+            #details_card {
+                box-shadow: none !important;
+                border: none !important;
+            }
+        }
+    </style>
+
+{% endblock %}
