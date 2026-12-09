@@ -1,5 +1,6 @@
-{% extends 'content_container.html' %}
-{% load static %}
+{% extends 'base.html' %}
+
+{% block title %} Remands {% endblock %}
 
 {% block content %}
 
@@ -7,10 +8,10 @@
     <div>
         <h4 class="mb-0 fw-bold">Remands</h4>
         <small class="text-secondary">
-            Manage remanded_prs prisoners
+            Manage Remanded Prisoners
         </small>
     </div>
-        <a href="{% url 'add_remand' %}" class="btn btn-secondary btn-sm rounded-pill px-3 shadow-sm">
+        <a href="{% url 'add_remand' %}" class="btn btn-outline-primary btn-sm rounded-pill px-3 shadow-sm">
             <i class="bi bi-plus me-1"></i>New Admission
         </a>
 </div>
@@ -20,7 +21,7 @@
         <div class="input-group shadow-sm" style="max-width: 500px;">
             <input type="text" name="q" id="q" value="{{ query }}" class="form-control"
             placeholder="Search by number, name, offence, ward allocated......">
-            <button class="btn btn-primary" type="submit">Search</button>
+            <button class="btn btn-outline-primary" type="submit">Search</button>
             {% if query %}
             <a href="{% url 'remands_list' %}" class="btn btn-outline-secondary">Clear</a>
             {% endif %}
@@ -59,16 +60,16 @@
     {% if "Pending" in remanded_prs.remand_status %}
         <span class="badge bg-success text-dark text-center d-block py-2 w-100">{{ remanded_prs.remand_status }}</span>
     {% elif "Skipped" in remanded_prs.remand_status %}
-        <span class="rounded-pill bg-info text-center d-block w-100">{{ remanded_prs.remand_status }}</span>
+        <span class="badge bg-warning text-center d-block py-2 w-100">{{ remanded_prs.remand_status }}</span>
     {% else %}
-        <span class="rounded-pill bg-danger text-center d-block w-100">{{ remanded_prs.remand_status }}</span>
+        <span class="badge bg-danger text-center d-block py-2 w-100">{{ remanded_prs.remand_status }}</span>
     {% endif %}
 </td>
 
             <td class="d-flex gap-3 justify-content-center">
                 <a href="{% url 'remand_details' remanded_prs.prs_id %}"
-                   class="btn btn-secondary btn-sm text-white text-decoration-none">
-                    View
+                   class="btn btn-outline-secondary btn-sm p-1 text-decoration-none">
+                    Click View
                 </a>
             </td>
         </tr>

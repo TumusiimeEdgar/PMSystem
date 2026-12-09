@@ -1,7 +1,6 @@
-{% extends 'content_container.html' %}
-{% load static %}
+{% extends 'base.html' %}
 
-{% block title %} offence list {% endblock %}
+{% block title %} Offences {% endblock %}
 
 {% block content %}
 <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
@@ -12,7 +11,7 @@
         </small>
     </div>
         <a href="{% url 'add_offence' %}" class="btn btn-secondary btn-sm rounded-pill px-3 shadow-sm">
-            <i class="bi bi-plus me-1"></i>New Offence
+            <i class="bi bi-plus me-1"></i> Add New Offence
         </a>
 </div>
 

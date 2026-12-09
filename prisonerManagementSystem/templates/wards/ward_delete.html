@@ -1,7 +1,6 @@
-{% extends 'content_container.html' %}
-{% load static %}
+{% extends 'base.html' %}
 
-{% block title %} delete ward {% endblock %}
+{% block title %} Delete {% endblock %}
 
 {% block content %}
     <div class="container mt-5">
@@ -20,10 +19,10 @@
 
                         <form method="POST" action="{% url 'delete_ward' ward.ward_id %}" class="d-inline">
                             {% csrf_token %}
-                            <a href="{% url 'wards_list' %}" class="btn btn-outline-secondary">Cancel</a>
-                            <button type="submit" class="btn btn-danger">
+                            <button type="submit" class="btn btn-outline-danger m-2">
                                 <i class="fas fa-trash"></i> Yes, Delete
                             </button>
+                            <a href="{% url 'wards_list' %}" class="btn btn-outline-secondary m-2">Cancel</a>
                         </form>
                     </div>
                 </div>

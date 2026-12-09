@@ -1,0 +1,52 @@
+body {
+    overflow-x: hidden;
+    background-color: #f4f6f9;
+}
+.navbar {
+    background: maroon !important;
+    width: auto;
+}
+.tab-content {
+    min-height: auto !important;
+    height: auto !important;
+}
+.tab-pane {
+min-height: auto !important;
+}
+.logo {
+    height: 50px;
+    width: 50px;
+}
+#sidebarOffcanvas {
+    width: 200px;
+}
+.home-link {
+    background: rgba(255,255,255,0.05);
+}
+
+#menu-btn {
+    transition: all 0.3s ease-in-out;
+    color: rgba(255, 255, 255, 0.75) !important;
+    border-color: rgba(255, 255, 255, 0.75);
+    background-color: transparent;
+}
+#menu-btn:hover {
+    background-color: rgba(255, 255, 255, 0.15) !important;
+    color: #ffffff !important;
+    border-color: #ffffff !important;
+}
+#menu-btn i {
+    color: inherit !important;
+}
+
+@media print {
+    #print, #edit, #delete,
+    #back, #username, #logout,
+    #menu-btn {
+        display: none !important;
+    }
+    #details_card {
+        box-shadow: none !important;
+        border: none !important;
+    }
+}

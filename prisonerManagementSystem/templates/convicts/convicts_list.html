@@ -1,17 +1,17 @@
-{% extends 'content_container.html' %}
-{% load static %}
+{% extends 'base.html' %}
+
+{% block title %} Convicts {% endblock %}
 
 {% block content %}
-
 
 <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
     <div>
         <h4 class="mb-0 fw-bold">Convicts</h4>
         <small class="text-secondary">
-            Manage convicted prisoners
+            Manage Convicted Prisoners
         </small>
     </div>
-    <a href="{% url 'add_convict' %}" class="btn btn-secondary btn-sm rounded-pill px-3 shadow-sm">
+    <a href="{% url 'add_convict' %}" class="btn btn-outline-primary btn-sm rounded-pill px-3 shadow-sm">
         <i class="bi bi-plus me-1"></i>New Admission
     </a>
 </div>
@@ -21,7 +21,7 @@
         <div class="input-group shadow-sm" style="max-width: 500px;">
             <input type="text" name="q" id="q" value="{{ query }}" class="form-control"
                    placeholder="Search by number, name, offence, ward allocated......">
-            <button class="btn btn-primary" type="submit">Search</button>
+            <button class="btn btn-outline-primary" type="submit">Search</button>
             {% if query %}
             <a href="{% url 'convicts_list' %}" class="btn btn-outline-secondary">Clear</a>
             {% endif %}
@@ -60,7 +60,7 @@
 
             <td>
                 {% if convicted_prs.prisoner_status == "Active" %}
-                <span class="rounded-pill bg-success text-center p-1 d-block w-100">{{ convicted_prs.prisoner_status }}</span>
+                <span class="rounded-pill bg-success text-center py-2 d-block w-100">{{ convicted_prs.prisoner_status }}</span>
                 {% else %}
                 <span class="badge bg-success text-center d-block py-2 w-100">{{ convicted_prs.prisoner_status }}</span>
                 {% endif %}
@@ -68,8 +68,8 @@
 
             <td class="d-flex gap-3 justify-content-center">
                 <a href="{% url 'convict_details' convicted_prs.prs_id %}"
-                   class="btn btn-primary btn-sm text-white p-2 text-decoration-none">
-                    View
+                   class="btn btn-outline-secondary btn-sm p-1 text-decoration-none" id="convict_click_view">
+                    Click View
                 </a>
             </td>
         </tr>

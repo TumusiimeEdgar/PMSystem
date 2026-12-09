@@ -1,11 +1,12 @@
-{% extends 'content_container.html' %}
-{% load static %}
+{% extends 'base.html' %}
+
+{% block title %} Form View {% endblock %}
 
 {% block content %}
-    <div class="d-flex gap-2 justify-content-end">
-        <a href="{% url 'update_remand' remand_details.prs_id %}" class="btn btn-primary" id="edit">Edit</a>
+    <div class="d-flex gap-2 justify-content-center justify-content-md-end mb-3">
+        <a href="{% url 'update_remand' remand_details.prs_id %}" class="btn btn-outline-primary" id="edit">Edit</a>
         <button onclick="window.print()" class="btn btn-outline-dark" id="print">Print</button>
-        <a href="{% url 'delete_remand' remand_details.prs_id %}" class="btn btn-danger" id="delete">Delete</a>
+        <a href="{% url 'delete_remand' remand_details.prs_id %}" class="btn btn-outline-danger" id="delete">Delete</a>
         <a href="{% url 'remands_list' %}" class="btn btn-outline-secondary" id="back">Back</a>
     </div>
     <h6 style="text-align: center">
@@ -142,20 +143,6 @@
                 <input type="text" value="{{ remand_details.ward_allocated }}" disabled class="form-control">
             </div>
         </div>
-
-
     </div>
-
-    <style>
-        @media print {
-            #print, #edit, #delete, #back, .navbar {
-                display: none !important;
-            }
-            #details_card {
-                box-shadow: none !important;
-                border: none !important;
-            }
-        }
-    </style>
 
 {% endblock %}

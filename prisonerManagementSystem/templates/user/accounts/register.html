@@ -1,21 +1,66 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Register</title>
-</head>
-<body>
-    <div class="container">
-        <h2>Register</h2>
-        <form method="POST" action="{% url 'register' %}">
-            {% csrf_token %}
-            {{ form.as_p }}
-            <button type="submit">Save</button>
-        </form>
-        <p>Already have an account? <a href="{% url 'login' %}">LogIn Here</a></p>
+{% extends 'auth_base.html' %}
+
+{% block content %}
+    <div class="container d-flex justify-content-center align-items-center overflow-hidden" style="min-height: calc(100vh - 76px); padding-top: 15px; padding-bottom: 15px;">
+
+        <div class="card shadow-lg border-0 rounded-4" style="width: 100%; max-width: 450px;">
+
+            <div class="card-body p-4">
+
+                <div class="text-center mb-3">
+                    <h3 class="fw-bold text-dark">Create an Account</h3>
+                    <p class="text-muted">Join the Prisoner Management System</p>
+                </div>
+
+                <form method="POST" action="{% url 'register' %}">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger p-2 small">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label for="{{ field.id_for_label }}" class="form-label fw-bold text-secondary">
+                            {% if field.name == 'password1' %}
+                                Password
+                            {% elif field.name == 'password2' %}
+                                Confirm Password
+                            {% else %}
+                                {{ field.label }}
+                            {% endif %}
+                        </label>
+
+                        <input type="{{ field.feild.widget.input_type }}"
+                               name="{{ field.name }}" id="{{ field.id_for_label }}"
+                               class="form-control {% if field.errors %} is-invalid {% endif %}"
+                               {% if field.field.rewuired %} required {% endif %}
+                               {% if field.value %} value="{{ field.value }}" {% endif %}>
+
+
+
+                        {% if field.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ field.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+
+                    <button type="submit" class="btn btn-success w-100 py-2 rounded-3 fw-bold mt-2">Create</button>
+                </form>
+
+                <div class="text-center mt-4">
+                    <p class="mb-0 text-muted small">Already have an account?
+                        <a href="{% url 'login' %}" class="text-decoration-none fw-bold">Log In Here</a>
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
     </div>
-</body>
-</html>
+{% endblock %}

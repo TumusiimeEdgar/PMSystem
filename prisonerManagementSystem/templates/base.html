@@ -14,28 +14,22 @@
     <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
     <link rel="stylesheet" href="{% static 'css/pms.css' %}">
     <script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
-    <link rel="stylesheet" href="{% static 'css/pms.css' %}">
-
 </head>
-<body class="general-body">
-    <div class="offcanvas offcanvas-start bg-dark text-white" tabindex="-1"
-         id="sidebarOffcanvas" aria-labelledby="sidebarOffcanvasLabel" style="width: 280px;">
-        <div class="offcanvas-header border-bottom border-secondary">
+<body>
+    <div class="offcanvas offcanvas-start text-white" tabindex="-1" id="sidebarOffcanvas" aria-labelledby="sidebarOffcanvasLabel">
+        <div class="offcanvas-header border-bottom border-secondary bg-dark">
             <div>
-                <h5 class="offcanvas-title fw-bold" id="sidebarOffcanvasLabel">
-                    <i class="bi bi-prison"></i>
-                </h5>
                 <small class="text-secondary d-block">
                     {{ station_name.prison_name|default:"Uganda Prison Service" }}
                 </small>
             </div>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
         </div>
-        <div class="offcanvas-body p-0">
+        <div class="offcanvas-body p-0 bg-dark">
             <ul class="nav flex-column nav-pills p-3">
                 <li class="nav-item mb-1">
                     <a class="nav-link text-white d-flex align-items-center gap-3 rounded-3 px-3 py-2"
-                       href="{% url 'home' %}" style="background: rgba(255,255,255,0.05);">
+                       href="{% url 'home' %}">
                         <i class="bi bi-house-door fs-5"></i> Home
                     </a>
                 </li>
@@ -63,37 +57,57 @@
             <hr class="text-secondary mx-3">
             <div class="px-3 mt-2">
                 <small class="text-secondary d-block">
-                    <i class="bi bi-person-circle me-1"></i> Admin
+                    <i class="bi bi-person-circle me-1"></i> {{ user.username }}
                 </small>
-                <small class="text-secondary">v2.0.1</small>
+                <small class="text-secondary d-block">v1.0.0</small>
             </div>
         </div>
     </div>
 
 
     <div class="container-fluid p-0">
-        <nav class="navbar navbar-expand-lg bg-maroon px-4 py-3 shadow-sm">
+        <nav class="navbar navbar-expand-lg bg-dark sticky-top px-4 py-3 shadow-sm">
             <div class="container-fluid">
-
-                <button class="btn btn-light btn-sm rounded-pill px-3 d-flex align-items-center gap-2" type="button"
-                        data-bs-toggle="offcanvas" data-bs-target="#sidebarOffcanvas" aria-controls="sidebarOffcanvas">
-                    <i class="bi bi-list fs-5"></i>
-                    <span class="d-none d-sm-inline">Menu</span>
-                </button>
-
-                <div class="d-flex align-items-center text-white">
-                    <i class="bi bi-shield-lock-fill fs-3 me-2"></i>
-                    <span class="fw-bold fs-5 d-none d-sm-block">{{ station_name.prison_name|default:"Uganda Prison Service" }}</span>
-                    <span class="fw-bold fs-6 d-block d-sm-none">UPS Logo</span>
+                <div>
+                    <button id="menu-btn"
+                            class="btn btn-outline-light btn-sm rounded-pill px-3 d-flex align-items-center gap-2"
+                            type="button"
+                            data-bs-toggle="offcanvas" data-bs-target="#sidebarOffcanvas"
+                            aria-controls="sidebarOffcanvas">
+                        <i class="bi bi-list fs-5"></i>
+                        <span class="d-none d-sm-inline">Menu</span>
+                    </button>
                 </div>
 
                 <div class="d-flex align-items-center text-white">
-                    <div class="d-flex align-items-center text-white">
-                        <span class="d-none d-md-block me-2"><i class="bi bi-person-circle"></i> Logged In As ({{ user.username }})</span>
+                    <span class="fw-bold fs-5 d-none d-sm-block">
+                        <a class="nav-link text-white d-flex align-items-center gap-3 rounded-3 px-3 py-2 home-link"
+                           href="{% url 'home' %}">
+                            <img src="{% static 'images/upslogo.png' %}" alt="logo" class="logo">
+                            {{ station_name.prison_name|default:"Uganda Prison Service" }}
+                        </a>
+
+                    </span>
+                    <span class="fw-bold fs-6 d-block d-sm-none">
+                        <a class="nav-link text-white d-flex align-items-center gap-3 rounded-3 px-3 py-2 home-link"
+                           href="{% url 'home' %}">
+                            <img src="{% static 'images/upslogo.png' %}" alt="logo" class="logo">
+                        </a>
+
+                    </span>
+                </div>
+
+                <div class="d-flex align-items-center text-white">
+                    <div class="d-flex align-items-center text-white" id="username">
+                        <span class="d-none d-md-block me-2">Hello, {{ user.username }}</span>
                     </div>
-                    <div class="d-flex align-items-center text-white">
-                        <span class="d-none d-md-block me-2"><i class="bi bi-lock"></i>
-                            <button><a href="{% url 'logout' %}">Logout</a></button>
+                    <div class="d-flex align-items-center text-white" id="logout">
+                        <span class="d-none d-md-block me-2">
+                            <button class="btn btn-outline-warning btn-sm badge px-3 shadow-sm">
+                                <a href="{% url 'logout' %}" class="text-white text-decoration-none">
+                                    <i class="bi bi-lock me-1"></i> Logout
+                                </a>
+                            </button>
                         </span>
                     </div>
                 </div>
@@ -102,69 +116,6 @@
 
 
         <div class="px-4 py-4">
-            <div class="row g-4 mb-4">
-                <div class="col-6 col-md-3">
-                    <div class="card border-top-0 shadow-sm h-100">
-                        <div class="card-body">
-                            <div class="d-flex align-items-center">
-                                <div class="bg-primary bg-opacity-10 rounded-3 p-3 me-3">
-                                    <i class="bi bi-people fs-4 text-primary"></i>
-                                </div>
-                                <div>
-                                    <span class="text-secondary small">Total Lock Up</span>
-                                    <h5 class="mb-0 fw-bold">{{ total_prisoners }} Prisoner(s)</h5>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6 col-md-3">
-                    <div class="card border-top-0 shadow-sm h-100">
-                        <div class="card-body">
-                            <div class="d-flex align-items-center">
-                                <div class="bg-success bg-opacity-10 rounded-3 p-3 me-3">
-                                    <i class="bi bi-person-check fs-4 text-success"></i>
-                                </div>
-                                <div>
-                                    <span class="text-secondary small">Convicts</span>
-                                    <h5 class="mb-0 fw-bold">{{ total_convicts }} Prisoner(s)</h5>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6 col-md-3">
-                    <div class="card border-top-0 shadow-sm h-100">
-                        <div class="card-body">
-                            <div class="d-flex align-items-center">
-                                <div class="bg-warning bg-opacity-10 rounded-3 p-3 me-3">
-                                    <i class="bi bi-clock-history fs-4 text-warning"></i>
-                                </div>
-                                <div>
-                                    <span class="text-secondary small">Remands</span>
-                                    <h5 class="mb-0 fw-bold">{{ total_remands }} Prisoner(s)</h5>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6 col-md-3">
-                    <div class="card border-top-0 shadow-sm h-100">
-                        <div class="card-body">
-                            <div class="d-flex align-items-center">
-                                <div class="bg-danger bg-opacity-10 rounded-3 p-3 me-3">
-                                    <i class="fas fa-handcuffs text-danger fs-4"></i>
-                                </div>
-                                <div>
-                                    <span class="text-secondary small">Children</span>
-                                    <h5 class="mb-0 fw-bold">0 Child(ren)</h5>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
             <div class="card border-0 shadow-sm">
                 <div class="card-body p-4">
                     {% block content %}
@@ -175,8 +126,7 @@
 
             <div class="text-center text-secondary small mt-4 py-3 border-top">
                 <footer>
-                    <i class="bi bi-shield-check me-1"></i>
-                    UPS Prisoner Management System v1.0 &bull; {{ station_name.prison_name|default:"Uganda Prison Service" }}
+                    Prisoner Management System &bull; {{ station_name.prison_name|default:"Uganda Prison Service" }}
                 </footer>
             </div>
         </div>
