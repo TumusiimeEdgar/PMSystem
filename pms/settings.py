@@ -67,6 +67,7 @@ TEMPLATES = [
                 'prisonerManagementSystem.context_processors.current_prison',
                 'prisonerManagementSystem.context_processors.prisoners_count',
                 'prisonerManagementSystem.context_processors.offences_count',
+                'prisonerManagementSystem.context_processors.wards_count',
             ],
         },
     },

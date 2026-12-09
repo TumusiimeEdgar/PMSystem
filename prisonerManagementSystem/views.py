@@ -28,7 +28,6 @@ def login_view(request):
         if form.is_valid():
             user = form.get_user()
             login(request, user)
-            form
             return redirect('home')
     else:
         form = UserLoginForm()
@@ -45,8 +44,7 @@ def logout_view(request):
 
 @login_required
 def home_view(request):
-    return render(request, 'home.html'  )
-
+    return render(request, 'home.html')
 
 # ___CONVICTS VIEWS___
 def convict_create_view(request):

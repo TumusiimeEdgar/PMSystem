@@ -59,7 +59,7 @@ class Convict(models.Model):
     # image = models.ImageField(upload_to='convicts/static/images', null=True)
 
     def save(self, *args, **kwargs):
-        if self.date_of_admission and self.date_of_admission:
+        if self.date_of_birth and self.date_of_admission:
             dob = self.date_of_birth
             doa = self.date_of_admission
             age = doa.year - dob.year - ((doa.month, doa.day) < (dob.month, dob.day))
@@ -113,7 +113,7 @@ class Remand(models.Model):
     next_court_date = models.DateField(default=date.today)
 
     def save(self, *args, **kwargs):
-        if self.date_of_admission and self.date_of_admission:
+        if self.date_of_birth and self.date_of_admission:
             dob = self.date_of_birth
             doa = self.date_of_admission
             age = doa.year - dob.year - ((doa.month, doa.day) < (dob.month, dob.day))

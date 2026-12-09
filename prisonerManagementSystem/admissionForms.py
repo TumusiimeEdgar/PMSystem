@@ -1,5 +1,4 @@
 from django import forms
-from django.views import defaults
 
 from .models import Convict,Remand, Offence, Ward
 from crispy_forms.helper import FormHelper
@@ -345,21 +344,4 @@ class RemandViewForm(RemandForm):
         for field in self.fields.values():
             field.disabled = True
             field.widget.attrs['class'] = 'form-control'
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 

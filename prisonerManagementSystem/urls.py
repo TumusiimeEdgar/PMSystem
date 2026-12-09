@@ -1,13 +1,13 @@
 from django.urls import path
-from prisonerManagementSystem import views
+from . import views
 
 urlpatterns = [
     # __USER__
     path('', views.login_view, name='login'),
-    path('register', views.register_view, name='register'),
-    path('logout', views.logout_view, name='logout'),
+    path('register/', views.register_view, name='register'),
+    path('logout/', views.logout_view, name='logout'),
 
-    path('home', views.home_view, name='home'),
+    path('home/', views.home_view, name='home'),
 
     # ___CONVICT URLS___
     path('convict/add/', views.convict_create_view, name='add_convict'),

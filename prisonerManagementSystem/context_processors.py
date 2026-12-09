@@ -1,4 +1,5 @@
-from .models import *
+from .models import Prison, Convict, Remand, Offence, Ward
+
 
 def current_prison(request):
     station = Prison.objects.filter(is_default=True).first()
@@ -42,7 +43,7 @@ def wards_count(request):
     try:
         total_wards = Ward.objects.count()
         return {
-            'total_offences': total_wards,
+            'total_wards': total_wards,
         }
     except:
         return {
