@@ -59,15 +59,24 @@
                 <small class="text-secondary d-block">
                     <i class="bi bi-person-circle me-1"></i> {{ user.username }}
                 </small>
-                <small class="text-secondary d-block">v1.0.0</small>
+            </div>
+
+            <div class="px-3 mt-2">
+                <span class="d-md-none me-2">
+                    <button class="btn btn-outline-light btn-sm rounded-pill px-3 d-flex align-items-center gap-2" id="logout-btn">
+                        <a href="{% url 'logout' %}" class="text-light text-decoration-none">
+                            <i class="bi bi-lock me-1"></i> Logout
+                        </a>
+                    </button>
+                </span>
             </div>
         </div>
     </div>
 
 
     <div class="container-fluid p-0">
-        <nav class="navbar navbar-expand-lg bg-dark sticky-top px-4 py-3 shadow-sm">
-            <div class="container-fluid">
+        <nav class="navbar navbar-expand-lg bg-dark sticky-top px-3 px-sm-4 py-3 shadow-sm">
+            <div class="container-fluid d-flex flex-nowrap align-items-center justify-content-between">
                 <div>
                     <button id="menu-btn"
                             class="btn btn-outline-light btn-sm rounded-pill px-3 d-flex align-items-center gap-2"
@@ -79,31 +88,24 @@
                     </button>
                 </div>
 
-                <div class="d-flex align-items-center text-white">
-                    <span class="fw-bold fs-5 d-none d-sm-block">
-                        <a class="nav-link text-white d-flex align-items-center gap-3 rounded-3 px-3 py-2 home-link"
-                           href="{% url 'home' %}">
-                            <img src="{% static 'images/upslogo.png' %}" alt="logo" class="logo">
+                <div class="d-flex align-items-center text-white mx-auto ms-sm-auto me-sm-auto" style="order: 2;">
+                    <a class="nav-link text-white d-flex align-items-center gap-1 gap-sm-2 rounded-3 px-1 px-sm-3 py-2 text-decoration-none home-link text-nowrap"
+                       href="{% url 'home' %}" style="max-width:100%">
+                        <img src="{% static 'images/upslogo.png' %}" alt="logo" class="navbar-logo">
+                        <span class="fw-bold fs-6 text-xs-mobile text-truncate">
                             {{ station_name.prison_name|default:"Uganda Prison Service" }}
-                        </a>
-
-                    </span>
-                    <span class="fw-bold fs-6 d-block d-sm-none">
-                        <a class="nav-link text-white d-flex align-items-center gap-3 rounded-3 px-3 py-2 home-link"
-                           href="{% url 'home' %}">
-                            <img src="{% static 'images/upslogo.png' %}" alt="logo" class="logo">
-                        </a>
-
-                    </span>
+                        </span>
+                    </a>
                 </div>
 
-                <div class="d-flex align-items-center text-white">
-                    <div class="d-flex align-items-center text-white" id="username">
-                        <span class="d-none d-md-block me-2">Hello, {{ user.username }}</span>
+                <div class="d-flex align-items-center text-white" style="order: 3;">
+                    <div class="d-flex align-items-center text-white d-none d-md-flex me-3">
+                        <span class="fw-medium">Hello, {{ user.username }}</span>
                     </div>
-                    <div class="d-flex align-items-center text-white" id="logout">
+
+                    <div class="d-flex align-items-center text-white dnone d-md-block">
                         <span class="d-none d-md-block me-2">
-                            <button class="btn btn-outline-warning btn-sm badge px-3 shadow-sm">
+                            <button class="btn btn-outline-warning btn-sm badge px-3 shadow-sm" id="logout-btn2">
                                 <a href="{% url 'logout' %}" class="text-white text-decoration-none">
                                     <i class="bi bi-lock me-1"></i> Logout
                                 </a>
@@ -131,6 +133,32 @@
             </div>
         </div>
     </div>
+
+    <button id="backToTop" class="btn btn-outline-primary rounded-circle shadow">
+        <i class="bi bi-arrow-up"></i>
+    </button>
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const backToTopBtn = document.getElementById("backToTop");
+
+            window.onscroll = function () {
+                if (document.body.scrollTop > 200 || document.documentElement.scrollTop > 200) {
+                    backToTopBtn.style.display = "block";
+                } else {
+                    backToTopBtn.style.display = "none";
+                }
+            };
+
+            backToTopBtn.addEventListener("click", function () {
+                window.scrollTo({
+                    top: 0,
+                    behavior: "smooth"
+                });
+            });
+        });
+    </script>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
             integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"

@@ -1,63 +1,59 @@
 {% extends 'auth_base.html' %}
 
 {% block content %}
-    <div class="container d-flex justify-content-center align-items-center overflow-hidden" style="min-height: calc(100vh - 76px); padding-top: 15px; padding-bottom: 15px;">
+    <div class="card shadow-lg border-0 rounded-4">
 
-        <div class="card shadow-lg border-0 rounded-4" style="width: 100%; max-width: 450px;">
+        <div class="card-body px-3 px-md-4 p-lg-5">
 
-            <div class="card-body p-4">
+            <div class="text-center mb-4">
+                <h4 class="fw-bold text-dark mb-1">Create Account</h4>
+                <p class="text-muted small">Join the Prisoner Management System</p>
+            </div>
 
-                <div class="text-center mb-3">
-                    <h3 class="fw-bold text-dark">Create an Account</h3>
-                    <p class="text-muted">Join the Prisoner Management System</p>
+            <form method="POST" action="{% url 'register' %}" autocomplete="off">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger p-2 small rounded-3">
+                    {{ form.non_field_errors.0 }}
                 </div>
+                {% endif %}
 
-                <form method="POST" action="{% url 'register' %}">
-                    {% csrf_token %}
-
-                    {% if form.non_field_errors %}
-                        <div class="alert alert-danger p-2 small">
-                            {{ form.non_field_errors }}
-                        </div>
-                    {% endif %}
-
-                    {% for field in form %}
-                    <div class="mb-3">
-                        <label for="{{ field.id_for_label }}" class="form-label fw-bold text-secondary">
-                            {% if field.name == 'password1' %}
-                                Password
-                            {% elif field.name == 'password2' %}
-                                Confirm Password
-                            {% else %}
-                                {{ field.label }}
-                            {% endif %}
-                        </label>
-
-                        <input type="{{ field.feild.widget.input_type }}"
-                               name="{{ field.name }}" id="{{ field.id_for_label }}"
-                               class="form-control {% if field.errors %} is-invalid {% endif %}"
-                               {% if field.field.rewuired %} required {% endif %}
-                               {% if field.value %} value="{{ field.value }}" {% endif %}>
-
-
-
-                        {% if field.errors %}
-                            <div class="invalid-feedback d-block">
-                                {{ field.errors }}
-                            </div>
+                {% for field in form %}
+                <div class="mb-3">
+                    <label for="{{ field.id_for_label }}" class="form-label fw-bold text-secondary small">
+                        {% if field.name == 'password1' %}
+                        Password
+                        {% elif field.name == 'password2' %}
+                        Confirm Password
+                        {% else %}
+                        {{ field.label }}
                         {% endif %}
+                    </label>
+
+                    <input type="{{ field.field.widget.input_type }}"
+                           name="{{ field.name }}"
+                           id="{{ field.id_for_label }}"
+                           class="form-control {% if field.errors %} is-invalid {% endif %}"
+                           {% if field.field.required %} required {% endif %}
+                           {% if field.value %} value="{{ field.value }}" {% endif %}>
+
+
+                    {% if field.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ field.errors.0 }}
                     </div>
-                    {% endfor %}
-
-                    <button type="submit" class="btn btn-success w-100 py-2 rounded-3 fw-bold mt-2">Create</button>
-                </form>
-
-                <div class="text-center mt-4">
-                    <p class="mb-0 text-muted small">Already have an account?
-                        <a href="{% url 'login' %}" class="text-decoration-none fw-bold">Log In Here</a>
-                    </p>
+                    {% endif %}
                 </div>
+                {% endfor %}
 
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-bold rounded-3 mt-3">Sign Up</button>
+            </form>
+
+            <div class="text-center mt-4">
+                <p class="mb-0 text-muted small">Already have an account?
+                    <a href="{% url 'login' %}" class="text-decoration-none fw-bold fs-6">Log In</a>
+                </p>
             </div>
 
         </div>

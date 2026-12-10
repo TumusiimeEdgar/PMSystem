@@ -24,3 +24,4 @@ document.addEventListener("DOMContentLoaded", function () {
     dob.addEventListener('change', calculateAge);
     doa.addEventListener('change', calculateAge);
 });
+

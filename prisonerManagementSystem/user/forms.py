@@ -18,10 +18,7 @@ class UserRegisterForm(UserCreationForm):
                 self.fields[field].widget.attrs.update({'class': 'form-control'})
 
                 self.fields['password1'].help_text = None
-                self.fields['password1'].label = 'Password'
-
                 self.fields['password2'].help_text = None
-                self.fields['password2'].label = 'Retype Password'
 
 
 class UserLoginForm(AuthenticationForm):

@@ -58,11 +58,11 @@
 
             <td>
     {% if "Pending" in remanded_prs.remand_status %}
-        <span class="badge bg-success text-dark text-center d-block py-2 w-100">{{ remanded_prs.remand_status }}</span>
+        <span class="text-primary text-center d-block py-2 w-100">{{ remanded_prs.remand_status }}</span>
     {% elif "Skipped" in remanded_prs.remand_status %}
-        <span class="badge bg-warning text-center d-block py-2 w-100">{{ remanded_prs.remand_status }}</span>
+        <span class="text-danger text-center d-block py-2 w-100">{{ remanded_prs.remand_status }}</span>
     {% else %}
-        <span class="badge bg-danger text-center d-block py-2 w-100">{{ remanded_prs.remand_status }}</span>
+        <span class="text-warning text-center d-block py-2 w-100">{{ remanded_prs.remand_status }}</span>
     {% endif %}
 </td>
 
