@@ -1,12 +1,19 @@
+from functools import wraps
+
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth import login, logout
+from django.contrib.auth import login, logout, authenticate
 from django.db.models import ProtectedError
 from django.contrib import messages
+from django.db.models import ProtectedError, Q
+from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
+from django.core.cache import cache
+from django.views.decorators.http import require_POST
+
 from prisonerManagementSystem.user.forms import UserRegisterForm, UserLoginForm
 from django.contrib.auth.decorators import login_required
-from prisonerManagementSystem import admissionForms
-from prisonerManagementSystem.models import Convict, Remand, Prison, Ward, Offence
-from django.db.models import Q
+from prisonerManagementSystem import admission_forms
+from prisonerManagementSystem.models import Convict, Remand, Ward, Offence
+
 
 
 def register_view(request):
@@ -15,30 +22,31 @@ def register_view(request):
         if form.is_valid():
             user = form.save()
             login(request, user)
-            return redirect('home')
+            messages.success(request, f'Account Created Successfully. You are now able to log in')
+            return redirect('login')
     else:
         form = UserRegisterForm()
     return render(request, 'user/accounts/register.html', {'form': form})
-
 
 
 def login_view(request):
     if request.method == 'POST':
         form = UserLoginForm(request, data=request.POST)
         if form.is_valid():
-            user = form.get_user()
-            login(request, user)
-            return redirect('home')
+            login(request, form.get_user())
+            next_url = request.GET.get('next') or 'home'
+            return redirect(next_url)
+        messages.error(request, f'Invalid username or password.')
     else:
         form = UserLoginForm()
     return render(request, 'user/accounts/login.html', {'form': form})
 
 
+@require_POST
+@login_required
 def logout_view(request):
     if request.method == 'POST':
         logout(request)
-        return redirect('login')
-    else:
         return redirect('login')
 
 
@@ -46,19 +54,27 @@ def logout_view(request):
 def home_view(request):
     return render(request, 'home.html')
 
-# ___CONVICTS VIEWS___
+# ___CONVICTS___
+
+@login_required
 def convict_create_view(request):
-    convict_form = admissionForms.ConvictForm()
+    convict_form = admission_forms.ConvictForm()
     if request.method == 'POST':
-        convict_form = admissionForms.ConvictForm(request.POST)
+        convict_form = admission_forms.ConvictForm(request.POST, request.FILES)
         if convict_form.is_valid():
-            convict_form.save()
+            obj = convict_form.save()
+            messages.success(request, f'Convict number: {obj.prisoner_number} admitted.')
             return redirect('convicts_list')
         else:
-            convict_form = admissionForms.ConvictForm()
-    return render(request, 'convicts/convicts_create.html', {'form': convict_form})
+            convict_form = admission_forms.ConvictForm()
+    return render(request, 'convicts/convicts_create.html', {
+        'form': convict_form,
+        'wards': Ward.objects.only('ward_id', 'ward_name'),
+        'offences': Offence.objects.only('offence_id', 'offence'),
+    })
 
 
+@login_required
 def convicts_list_view(request):
     query = request.GET.get('q', '').strip()
     convicts_list = Convict.objects.select_related('offence', 'ward_allocated').all().order_by('-date_of_admission')
@@ -69,62 +85,78 @@ def convicts_list_view(request):
             Q(name__icontains=query) |
             Q(offence__offence__icontains=query) |
             Q(ward_allocated__ward_name__icontains=query)
-        )[:100]
+        )
+
+    paginator = Paginator(convicts_list, 10)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
 
     return render(request, 'convicts/convicts_list.html',
                   {
-                      'convicts_list': convicts_list,
-                      'total_convicts': convicts_list.count(),
+                      'convicts_list': page_obj,
+                      'total_convicts': Paginator.count,
                       'query': query,
                   })
 
 
+@login_required()
 def convict_detail_view(request, prs_id):
-    convict_details = get_object_or_404(Convict, prs_id=prs_id)
-    form = admissionForms.ConvictViewForm(instance=convict_details)
+    convict_details = get_object_or_404(Convict.objects.select_related('offence', 'ward_allocated'), prs_id=prs_id)
+    form = admission_forms.ConvictViewForm(instance=convict_details)
     return render(request, 'convicts/convict_details.html', {
         'form': form,
         'convict_details': convict_details
     })
 
 
+@login_required
 def convict_update_view(request, prs_id):
     convict = get_object_or_404(Convict, prs_id=prs_id)
     if request.method == 'POST':
-        form = admissionForms.ConvictForm(request.POST, instance=convict)
+        form = admission_forms.ConvictForm(request.POST, request.FILES, instance=convict)
         if form.is_valid():
             form.save()
+            messages.success(request, f"Convict number: {convict.prisoner_number}'s record Updated.")
             return redirect('convicts_list')
-        else:
-            print(form.errors)
     else:
-        form = admissionForms.ConvictForm(instance=convict)
+        form = admission_forms.ConvictForm(instance=convict)
     return render(request, 'convicts/convicts_update.html', {
         'form': form,
-        'wards': Ward.objects.all(),
-        'offences': Offence.objects.all(),
+        'wards': Ward.objects.only('ward_id', 'ward_name'),
+        'offences': Offence.objects.only('offence_id', 'offence'),
     })
 
 
+@login_required
 def convict_delete_view(request, prs_id):
     convict = get_object_or_404(Convict, prs_id=prs_id)
     if request.method == 'POST':
         convict.delete()
+        messages.success(request, f'Convict num: {convict.prisoner_number} deleted successfully')
         return redirect('convicts_list')
     return render(request, 'convicts/convict_delete.html', {'convict': convict})
 
 
-# ___REMAND VIEWS___
+# ___REMAND___
+@login_required
 def remand_create_view(request):
-    remand_form = admissionForms.RemandForm()
+    remand_form = admission_forms.RemandForm()
     if request.method == 'POST':
-        remand_form = admissionForms.RemandForm(request.POST)
+        remand_form = admission_forms.RemandForm(request.POST, request.FILES)
         if remand_form.is_valid():
-            remand_form.save()
+            obj = remand_form.save()
+            messages.success(request, f'Remand number: {obj.prisoner_number} admitted')
             return redirect('remands_list')
-    return render(request, 'remands/remand_create.html', {'form': remand_form})
+        else:
+            remand_form = admission_forms.RemandForm()
+    return render(request, 'remands/remand_create.html', {
+        'form': remand_form,
+        'wards': Ward.objects.only('ward_id', 'ward_name'),
+        'offences': Offence.objects.only('offence_id', 'offence')
+    })
 
 
+@login_required()
 def remands_list_view(request):
     query = request.GET.get('q', '').strip()
     remands_list = Remand.objects.select_related('offence', 'ward_allocated').all().order_by('-date_of_admission')
@@ -135,62 +167,75 @@ def remands_list_view(request):
             Q(name__icontains=query) |
             Q(offence__offence__icontains=query) |
             Q(ward_allocated__ward_name__icontains=query)
-        )[:100]
+        )
+
+    paginator = Paginator(remands_list, 10)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
 
     return render(request, 'remands/remands_list.html',
                   {
-                      'remands_list': remands_list,
-                      'total_remands': remands_list.count(),
+                      'remands_list': page_obj,
+                      'total_remands': Paginator.count,
                       'query': query,
                   })
 
 
+@login_required()
 def remand_detail_view(request, prs_id):
-    remand_details = get_object_or_404(Remand, prs_id=prs_id)
-    form = admissionForms.RemandViewForm(instance=remand_details)
+    remand_details = get_object_or_404(Remand.objects.select_related('offence', 'ward_allocated'), prs_id=prs_id)
+    form = admission_forms.RemandViewForm(instance=remand_details)
     return render(request, 'remands/remand_details.html', {
         'form': form,
         'remand_details': remand_details
     })
 
 
+@login_required()
 def remand_update_view(request, prs_id):
     remand = get_object_or_404(Remand, prs_id=prs_id)
-    form = admissionForms.RemandForm(instance=remand)
     if request.method == 'POST':
-        form = admissionForms.RemandForm(request.POST, instance=remand)
+        form = admission_forms.RemandForm(request.POST, request.FILES, instance=remand)
         if form.is_valid():
             form.save()
+            messages.success(request, f"Remand number: {remand.prisoner_number}'s record Updated.")
             return redirect('remands_list')
     else:
-        form = admissionForms.RemandForm(instance=remand)
+        form = admission_forms.RemandForm(instance=remand)
     return render(request, 'remands/remand_update.html', {
         'form': form,
-        'wards': Ward.objects.all(),
-        'offences': Offence.objects.all(),
+        'wards': Ward.objects.only('ward_id', 'ward_name'),
+        'offences': Offence.objects.only('offence_id', 'offence'),
     })
 
+
+@login_required
 def remand_delete_view(request, prs_id):
     remand = get_object_or_404(Remand, prs_id=prs_id)
     if request.method == 'POST':
         remand.delete()
+        messages.success(request, f'Remand num: {remand.prisoner_number} deleted successfully')
         return redirect('remands_list')
     return render(request, 'remands/remand_delete.html', {'remand': remand})
 
 
 # ___OFFENCE VIEWS___
+@login_required
 def offence_create_view(request):
-    offence_form = admissionForms.OffenceForm()
+    offence_form = admission_forms.OffenceForm()
     if request.method == 'POST':
-        offence_form = admissionForms.OffenceForm(request.POST)
+        offence_form = admission_forms.OffenceForm(request.POST)
         if offence_form.is_valid():
-            offence_form.save()
+            obj = offence_form.save()
+            messages.success(request, f"{obj.offence} Added successfully")
             return redirect('offences_list')
         else:
-            offence_form = admissionForms.OffenceForm()
-    return render(request, 'offences/offence_create.html', {'form': offence_form})
+            offence_form = admission_forms.OffenceForm()
+    return render(request, 'offences/offence_create.html', {
+        'form': offence_form
+    })
 
-
+@login_required
 def offences_list_view(request):
     query = request.GET.get('q', '').strip()
     offences_list = Offence.objects.all()
@@ -200,34 +245,49 @@ def offences_list_view(request):
             Q(offence__icontains=query)
         )
 
+    paginator = Paginator(offences_list, 10)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+
     return render(request, 'offences/offences_list.html',
                   {
-                      'offences_list': offences_list,
-                      'total_offences': offences_list.count(),
+                      'offences_list': page_obj,
+                      'total_offences': Paginator.count,
                       'query': query,
                   })
 
 
+@login_required
 def offence_delete_view(request, offence_id):
     offence = get_object_or_404(Offence, offence_id=offence_id)
     if request.method == 'POST':
-        offence.delete()
+        try:
+            offence.delete()
+            messages.success(request, f'{offence.offence} deleted Successfully')
+            return redirect('offences_list')
+        except ProtectedError:
+            messages.error(request, f'Cannot delete offence: {offence.offence} - it is used by a prisoner record')
         return redirect('offences_list')
+
     return render(request, 'offences/offence_delete.html', {'offence': offence})
 
 # ___WARD VIEWS___
+@login_required
 def ward_create_view(request):
-    ward_form = admissionForms.WardForm()
+    ward_form = admission_forms.WardForm()
     if request.method == 'POST':
-        ward_form = admissionForms.WardForm(request.POST)
+        ward_form = admission_forms.WardForm(request.POST)
         if ward_form.is_valid():
-            ward_form.save()
+            obj = ward_form.save()
+            messages.success(request, f"{obj.ward_name} Added successfully")
             return redirect('wards_list')
         else:
-            ward_form = admissionForms.WardForm()
-    return render(request, 'wards/ward_create.html', {'form': ward_form})
+            ward_form = admission_forms.WardForm()
+    return render(request, 'wards/ward_create.html', {
+        'form': ward_form
+    })
 
-
+@login_required
 def wards_list_view(request):
     query = request.GET.get('q', '').strip()
     wards_list = Ward.objects.all()
@@ -235,25 +295,29 @@ def wards_list_view(request):
     if query:
         wards_list = wards_list.filter(
             Q(ward_name__icontains=query)
-        )[:10]
+        )
+
+    paginator = Paginator(wards_list, 10)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
 
     return render(request, 'wards/wards_list.html',
                   {
-                      'wards_list': wards_list,
-                      'total_wards': Ward.objects.count(),
+                      'wards_list': page_obj,
+                      'total_wards': Paginator.count,
                       'query': query,
                   })
 
 
+@login_required
 def ward_delete_view(request, ward_id):
     ward = get_object_or_404(Ward, ward_id=ward_id)
     if request.method == 'POST':
-        name = ward.ward_name
         try:
             ward.delete()
-            messages.success(request, f'Ward {name} deleted Successfully')
+            messages.success(request, f'{ward.ward_name} deleted Successfully')
             return redirect('wards_list')
         except ProtectedError:
-            messages.error(request, f'Cannot delete {name} - it still has prisoners locked in it')
+            messages.error(request, f'Cannot delete {ward.ward_name} - it is used by a prisoner record')
             return redirect('wards_list')
     return render(request, 'wards/ward_delete.html', {'ward': ward})

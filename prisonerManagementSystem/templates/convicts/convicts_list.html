@@ -60,7 +60,7 @@
 
             <td>
                 {% if convicted_prs.prisoner_status == "Active" %}
-                <span class="rounded-pill bg-success text-center py-2 d-block w-100">{{ convicted_prs.prisoner_status }}</span>
+                <span class="badge bg-primary text-center py-2 d-block w-100">{{ convicted_prs.prisoner_status }}</span>
                 {% else %}
                 <span class="badge bg-success text-center d-block py-2 w-100">{{ convicted_prs.prisoner_status }}</span>
                 {% endif %}
