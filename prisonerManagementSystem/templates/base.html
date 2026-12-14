@@ -63,13 +63,12 @@
             </div>
 
             <div class="px-3 mt-2">
-                <span class="d-md-none me-2">
-                    <button class="btn btn-outline-light btn-sm rounded-pill px-3 d-flex align-items-center gap-2" id="logout-btn">
-                        <a href="{% url 'logout' %}" class="text-light text-decoration-none">
+                    <form method="POST" action="{% url 'logout' %}" class="m-0">
+                        {% csrf_token %}
+                        <button class="btn btn-outline-light btn-sm rounded-pill px-3 d-flex align-items-center gap-2" id="logout-btn">
                             <i class="bi bi-lock me-1"></i> Logout
-                        </a>
-                    </button>
-                </span>
+                        </button>
+                    </form>
             </div>
         </div>
     </div>
@@ -104,31 +103,27 @@
                         <span class="fw-medium">Hello, {{ user.username }}</span>
                     </div>
 
-                    <div class="d-flex align-items-center text-white dnone d-md-block">
-                        <span class="d-none d-md-block me-2">
-                            <button class="btn btn-outline-warning btn-sm badge px-3 shadow-sm" id="logout-btn2">
-                                <a href="{% url 'logout' %}" class="text-white text-decoration-none">
-                                    <i class="bi bi-lock me-1"></i> Logout
-                                </a>
-                            </button>
-                        </span>
-                    </div>
+                    <form method="POST" action="{% url 'logout' %}" class="d-none d-md-flex align-items-center m-0">
+                        {% csrf_token %}
+                        <button class="btn btn-outline-warning btn-sm badge px-3 shadow-sm d-flex align-items-center" id="logout-btn2">
+                            <i class="bi bi-lock me-1"></i> Logout
+                        </button>
+                    </form>
                 </div>
             </div>
         </nav>
 
         {% if messages %}
-        <div class="container mt-3">
-
-        </div>
-            <div class="d-flex flex-column align-items-center mt-3 position-absolute top-0 start-50 translate-middle-x" style="z-index: 1050; width: 500px">
+            <div class="position-fixed start-50 translate-middle-x align-items-center px-2 px-sm-3 mobile-alert-wrapper"
+                 style="z-index: 1050;">
                 {% for message in messages %}
-                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    <div class="alert alert-{{ message.tags }} fade show auto-dismiss shadow-sm
+                    rounded-3 border-0 mb-0 mt-2 py-2 px-3 small mobile-alert" role="alert" style="pointer-events: auto;">
                         {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
                 {% endfor %}
             </div>
+
         {% endif %}
 
 
@@ -171,6 +166,17 @@
                     top: 0,
                     behavior: "smooth"
                 });
+            });
+        });
+
+         document.addEventListener("DOMContentLoaded", function () {
+            const alerts = document.querySelectorAll(".auto-dismiss");
+
+            alerts.forEach( function (alert) {
+                setTimeout(function () {
+                    alert.classList.remove("show");
+                    setTimeout(() => alert.remove(), 200);
+                }, 3000);
             });
         });
     </script>

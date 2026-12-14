@@ -266,7 +266,7 @@ def offence_delete_view(request, offence_id):
             messages.success(request, f'{offence.offence} deleted Successfully')
             return redirect('offences_list')
         except ProtectedError:
-            messages.error(request, f'Cannot delete offence: {offence.offence} - it is used by a prisoner record')
+            messages.error(request, f"Can't delete {offence.offence} - linked to a prisoner record")
         return redirect('offences_list')
 
     return render(request, 'offences/offence_delete.html', {'offence': offence})
@@ -315,9 +315,9 @@ def ward_delete_view(request, ward_id):
     if request.method == 'POST':
         try:
             ward.delete()
-            messages.success(request, f'{ward.ward_name} deleted Successfully')
+            messages.success(request, f"{ward.ward_name} deleted Successfully")
             return redirect('wards_list')
         except ProtectedError:
-            messages.error(request, f'Cannot delete {ward.ward_name} - it is used by a prisoner record')
+            messages.error(request, f"Can't delete {ward.ward_name} - linked a prisoner record")
             return redirect('wards_list')
     return render(request, 'wards/ward_delete.html', {'ward': ward})

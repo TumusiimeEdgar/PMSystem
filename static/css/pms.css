@@ -101,3 +101,23 @@ min-height: auto !important;
         font-size: 0.75rem !important;
     }
 }
+
+@media (max-width: 576px) {
+    .mobile-alert-wrapper {
+        width: 96% !important;
+        top: 62% !important;
+    }
+
+    .mobile-alert {
+        font-size: 11px !important;
+        line-height: 1.3 !important;
+        padding: 5px 12px !important;
+        border-radius: 50rem !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        text-align: center;
+        width: 100%;
+        opacity: 1 !important;
+    }
+}

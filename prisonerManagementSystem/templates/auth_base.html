@@ -21,14 +21,11 @@
         <nav class="navbar bg-dark sticky-top px-3 px-md-4 py-3 shadow-sm d-flex justify-content-center">
 
             <div class="d-flex align-items-center text-white gap-2">
-                    <a class="nav-link text-white d-flex align-items-center gap-2 gap-sm-3 text-decoration-none"
-                       href="{% url 'home' %}" style="max-width:100%">
-                        <img src="{% static 'images/upslogo.png' %}" alt="logo" class="navbar-logo">
-                        <span class="fw-bold fs-6 text-xs-mobile text-truncate">
-                            {{ station_name.prison_name|default:"Uganda Prison Service" }}
-                        </span>
-                    </a>
-                </div>
+                <img src="{% static 'images/upslogo.png' %}" alt="logo" class="navbar-logo">
+                <span class="fw-bold fs-6 text-xs-mobile text-truncate">
+                    {{ station_name.prison_name|default:"Uganda Prison Service" }}
+                </span>
+            </div>
 
         </nav>
 
