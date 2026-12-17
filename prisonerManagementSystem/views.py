@@ -63,10 +63,13 @@ def convict_create_view(request):
         convict_form = admission_forms.ConvictForm(request.POST, request.FILES)
         if convict_form.is_valid():
             obj = convict_form.save()
-            messages.success(request, f'Convict number: {obj.prisoner_number} admitted.')
+            messages.success(request, f'Convict No. {obj.prisoner_number} - {obj.name} Admitted.')
             return redirect('convicts_list')
         else:
-            convict_form = admission_forms.ConvictForm()
+            for field, errors in convict_form.errors.items():
+                for error in errors:
+                    messages.error(request, f'{error}')
+
     return render(request, 'convicts/convicts_create.html', {
         'form': convict_form,
         'wards': Ward.objects.only('ward_id', 'ward_name'),
@@ -147,8 +150,11 @@ def remand_create_view(request):
             obj = remand_form.save()
             messages.success(request, f'Remand number: {obj.prisoner_number} admitted')
             return redirect('remands_list')
-        else:
-            remand_form = admission_forms.RemandForm()
+    else:
+        for field, errors in remand_form.errors.items():
+            for error in errors:
+                messages.error(request, f'{error}')
+
     return render(request, 'remands/remand_create.html', {
         'form': remand_form,
         'wards': Ward.objects.only('ward_id', 'ward_name'),

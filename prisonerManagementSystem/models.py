@@ -1,13 +1,15 @@
-from django.core.exceptions import ValidationError
-from django.db import models
 from datetime import date
-
+from django.core.validators import MinLengthValidator
+from django.db import models
 from django.db.models import Q
 
 
 class Ward(models.Model):
     ward_id = models.AutoField(primary_key=True)
-    ward_name = models.CharField(max_length=100)
+    ward_name = models.CharField(max_length=100, unique=True)
+
+    class Meta:
+        ordering = ['ward_name']
 
     def __str__(self):
         return self.ward_name
@@ -16,55 +18,85 @@ class Offence(models.Model):
     offence_id = models.AutoField(primary_key=True)
     offence = models.CharField(max_length=100, unique=True)
 
+    class Meta:
+        ordering = ['offence']
+
     def __str__(self):
         return self.offence
 
 
-class Convict(models.Model):
-    GENDER_CHOICES = [
-        ('Male', 'Male'),
-        ('Female', 'Female'),
-    ]
+class Prison(models.Model):
+    prison_name = models.CharField(max_length=100, unique=True)
+    is_default = models.BooleanField(default=False)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['is_default'],
+                condition=Q(is_default=True),
+                name='only_one_default_prison'
+            )
+        ]
+
+    def __str__(self):
+        return self.prison_name
+
+
+class _PrisonerBase(models.Model):
+    GENDER_CHOICES = [('Male', 'Male'), ('Female', 'Female')]
+
     prs_id = models.AutoField(primary_key=True)
-    prisoner_number = models.CharField(max_length=10, unique=True)
+    prisoner_number = models.CharField(max_length=15, unique=True, validators=[MinLengthValidator(3)])
     name = models.CharField(max_length=100)
     son_of = models.CharField(max_length=100)
-    gender = models.CharField(max_length=10, choices=GENDER_CHOICES, default='Male')
+    gender = models.CharField(max_length=6, choices=GENDER_CHOICES, default='Male')
     date_of_admission = models.DateField(default=date.today)
     court = models.CharField(max_length=20)
-    offence = models.ForeignKey(Offence, on_delete=models.PROTECT, related_name='convicts')
-    sentence = models.CharField(max_length=255)
-    epd = models.DateField()
-    lpd = models.DateField()
-    next_of_kin_name = models.CharField(max_length=100, null=True)
-    relationship = models.CharField(max_length=100, null=True)
-    telephone = models.CharField(max_length=13, null=True)
-    district = models.CharField(max_length=100, null=True)
-    subcounty = models.CharField(max_length=100, null=True)
-    village = models.CharField(max_length=100, null=True)
-    parish = models.CharField(max_length=100, null=True)
-    nin = models.CharField(max_length=14, null=True)
+    offence = models.ForeignKey(Offence, on_delete=models.PROTECT, related_name='%(class)ss')
+    next_of_kin_name = models.CharField(max_length=100, null=True, blank=True)
+    relationship = models.CharField(max_length=100, null=True, blank=True)
+    telephone = models.CharField(max_length=13, null=True, blank=True)
+    district = models.CharField(max_length=100, null=True, blank=True)
+    subcounty = models.CharField(max_length=100, null=True, blank=True)
+    village = models.CharField(max_length=100, null=True, blank=True)
+    parish = models.CharField(max_length=100, null=True, blank=True)
+    nin = models.CharField(max_length=14, null=True, blank=True)
     date_of_birth = models.DateField(null=True, blank=True)
     age_on_admission = models.IntegerField(null=True, blank=True)
-    place_of_residence = models.CharField(max_length=255, null=True)
-    nationality = models.CharField(max_length=100, null=True)
-    tribe = models.CharField(max_length=100, null=True)
-    color_of_hair = models.CharField(max_length=100, null=True)
-    religion = models.CharField(max_length=100, null=True)
-    marital_status = models.CharField(max_length=100, null=True)
-    occupation = models.CharField(max_length=100, null=True)
-    level_of_education = models.CharField(max_length=100, null=True)
-    body_description_of_markings = models.CharField(max_length=255, null=True)
-    ward_allocated = models.ForeignKey(Ward, on_delete=models.PROTECT)
-    # image = models.ImageField(upload_to='convicts/static/images', null=True)
+    place_of_residence = models.CharField(max_length=255, null=True, blank=True)
+    nationality = models.CharField(max_length=100, null=True, blank=True)
+    tribe = models.CharField(max_length=100, null=True, blank=True)
+    color_of_hair = models.CharField(max_length=100, null=True, blank=True)
+    religion = models.CharField(max_length=100, null=True, blank=True)
+    marital_status = models.CharField(max_length=100, null=True, blank=True)
+    occupation = models.CharField(max_length=100, null=True, blank=True)
+    level_of_education = models.CharField(max_length=100, null=True, blank=True)
+    body_description_of_markings = models.CharField(max_length=255, null=True, blank=True)
+    ward_allocated = models.ForeignKey(Ward, on_delete=models.PROTECT, related_name='%(class)ss')
+    prison = models.ForeignKey(Prison, on_delete=models.PROTECT, null=True, blank=True)
+
+
+    class Meta:
+        abstract = True
 
     def save(self, *args, **kwargs):
         if self.date_of_birth and self.date_of_admission:
             dob = self.date_of_birth
             doa = self.date_of_admission
-            age = doa.year - dob.year - ((doa.month, doa.day) < (dob.month, dob.day))
-            self.age_on_admission = age
+            self.age_on_admission = (
+                    doa.year - dob.year
+                    - ((doa.month, doa.day) < (dob.month, dob.day))
+            )
         super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f'Prisoner No. {self.prisoner_number} - {self.name} admitted successfully'
+
+
+class Convict(_PrisonerBase):
+    sentence = models.CharField(max_length=255)
+    epd = models.DateField()
+    lpd = models.DateField()
 
     @property
     def prisoner_status(self):
@@ -72,76 +104,20 @@ class Convict(models.Model):
             return "Released"
         return "Active"
 
-    def __str__(self):
-        return (f'Prisoner No. {self.prisoner_number} {self.name} was admitted on {self.date_of_admission} on the case of '
-                f' ({self.offence})  and sentenced to ({self.sentence}) to be released on {self.epd}')
 
-
-class Remand(models.Model):
-    GENDER_CHOICES = [
-        ('Male', 'Male'),
-        ('Female', 'Female'),
-    ]
-    prs_id = models.AutoField(primary_key=True)
-    prisoner_number = models.CharField(max_length=10, unique=True)
-    name = models.CharField(max_length=100)
-    son_of = models.CharField(max_length=100)
-    gender = models.CharField(max_length=6, choices=GENDER_CHOICES, null=True, blank=True, default='Male')
-    date_of_admission = models.DateField(default=date.today)
-    court = models.CharField(max_length=20)
-    offence = models.ForeignKey(Offence, on_delete=models.PROTECT, related_name='remands')
-    next_of_kin_name = models.CharField(max_length=100, null=True)
-    relationship = models.CharField(max_length=100, null=True)
-    telephone = models.CharField(max_length=13, null=True)
-    district = models.CharField(max_length=100)
-    subcounty = models.CharField(max_length=100, null=True)
-    village = models.CharField(max_length=100, null=True)
-    parish = models.CharField(max_length=100, null=True)
-    nin = models.CharField(max_length=14, null=True)
-    date_of_birth = models.DateField(null=True, blank=True)
-    age_on_admission = models.IntegerField(null=True, blank=True)
-    place_of_residence = models.CharField(max_length=255, null=True)
-    nationality = models.CharField(max_length=100)
-    tribe = models.CharField(max_length=100, null=True)
-    color_of_hair = models.CharField(max_length=100, null=True)
-    religion = models.CharField(max_length=100, null=True)
-    marital_status = models.CharField(max_length=100, null=True)
-    occupation = models.CharField(max_length=100, null=True)
-    level_of_education = models.CharField(max_length=100, null=True)
-    body_description_of_markings = models.CharField(max_length=255, null=True)
-    ward_allocated = models.ForeignKey(Ward, on_delete=models.PROTECT, related_name='remands')
-    next_court_date = models.DateField(default=date.today)
-
-    def save(self, *args, **kwargs):
-        if self.date_of_birth and self.date_of_admission:
-            dob = self.date_of_birth
-            doa = self.date_of_admission
-            age = doa.year - dob.year - ((doa.month, doa.day) < (dob.month, dob.day))
-            self.age_on_admission = age
-        super().save(*args, **kwargs)
+class Remand(_PrisonerBase):
+    next_court_date = models.DateField(null=True, blank=True)
 
     @property
     def remand_status(self):
-        if self.next_court_date:
-            if self.next_court_date >= date.today():
-                return f"Pending Hearing on {self.next_court_date}"
-            else:
-                return f"Session Skipped on {self.next_court_date}"
-        return "No court date scheduled"
+        if not self.next_court_date:
+            return "No court date scheduled"
 
+        if self.next_court_date >= date.today():
+            return f"Pending Hearing on {self.next_court_date}"
+        else:
+            return f"Session Skipped on {self.next_court_date}"
 
-    def __str__(self):
-        return (f'Prisoner No. {self.prisoner_number} {self.name} was admitted on {self.date_of_admission} on the case of '
-                f' ({self.offence})')
-
-
-class Prison(models.Model):
-    prison_name = models.CharField(max_length=100)
-    is_default = models.BooleanField(default=False)
-    # prison_image = models.ImageField(upload_to='convicts/static/images', null=True)
-
-    def __str__(self):
-        return self.prison_name
 
 
 # class Children(models.Model):
