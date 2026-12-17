@@ -8,25 +8,6 @@ from .models import Convict,Remand, Offence, Ward
 _REQUIRED_CONVICT = ('prisoner_number', 'name', 'son_of', 'sentence', 'court')
 _REQUIRED_REMAND = ('prisoner_number', 'name', 'son_of', 'date_of_admission', 'court')
 
-
-class CreatableModelChoiceField(forms.ModelChoiceField):
-    widget = forms.TextInput
-
-    def __init__(self, queryset, label_field, **kwargs):
-        self.label_field = label_field
-        kwargs.setdefault('widget', forms.TextInput(attrs={'list': 'autocomplete-list'}))
-        super().__init__(queryset, **kwargs)
-
-    def prepare_value(self, value):
-        if hasattr(value, self.label_field):
-            return getattr(value, self.label_field)
-        return value
-
-    def clean(self, value):
-        if value in self.empty_values and self.required:
-            raise forms.ValidationError(self.error_messages['required'], code='required')
-
-
 class OffenceForm(forms.ModelForm):
     class Meta:
         model = Offence
@@ -92,17 +73,6 @@ class WardForm(forms.ModelForm):
 
 
 class ConvictForm(forms.ModelForm):
-    offence = CreatableModelChoiceField(
-        queryset=Offence.objects.all(),
-        label_field='Offence',
-        required=False,
-    )
-    ward = CreatableModelChoiceField(
-        queryset=Ward.objects.all(),
-        label_field='ward_name',
-        required=False,
-    )
-
     class Meta:
         model = Convict
         fields = '__all__'
@@ -254,43 +224,6 @@ class ConvictForm(forms.ModelForm):
 
         return num
 
-    def clean_offence(self):
-        cleaned_offence = self.cleaned_data.get['offence']
-        if isinstance(cleaned_offence, str):
-            cleaned_offence = cleaned_offence.title()
-        return cleaned_offence
-
-    def clean_ward(self):
-        cleaned_ward = self.cleaned_data.get['offence']
-        if isinstance(cleaned_ward, str):
-            cleaned_ward = cleaned_ward.title()
-        return cleaned_ward
-
-    def save(self, commit=True):
-        instance = super().save(commit=True)
-
-        offence = self.cleaned_data.get('offence')
-        if isinstance(offence, str):
-            offence, _ = Offence.objects.get_or_create(
-                offence__iexact=offence,
-                defaults={'offence': offence}
-            )
-        instance.offence = offence
-
-        ward = self.cleaned_data.get('ward')
-        if isinstance(ward, str):
-            ward, _ = Ward.objects.get_or_create(
-                ward__iexact=ward,
-                defaults={'ward': ward}
-            )
-        instance.ward = ward
-
-        if commit:
-            instance.save()
-            self.save_m2m()
-        return instance
-
-
 class ConvictViewForm(ConvictForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -303,17 +236,6 @@ class ConvictViewForm(ConvictForm):
 
 
 class RemandForm(forms.ModelForm):
-    offence = CreatableModelChoiceField(
-        queryset=Offence.objects.all(),
-        label_field='Offence',
-        required=False,
-    )
-    ward = CreatableModelChoiceField(
-        queryset=Ward.objects.all(),
-        label_field='ward_name',
-        required=False,
-    )
-
     class Meta:
         model = Remand
         fields = '__all__'
@@ -460,42 +382,6 @@ class RemandForm(forms.ModelForm):
             )
 
         return num
-
-    def clean_offence(self):
-        cleaned_offence = self.cleaned_data.get['offence']
-        if isinstance(cleaned_offence, str):
-            cleaned_offence = cleaned_offence.title()
-        return cleaned_offence
-
-    def clean_ward(self):
-        cleaned_ward = self.cleaned_data.get['offence']
-        if isinstance(cleaned_ward, str):
-            cleaned_ward = cleaned_ward.title()
-        return cleaned_ward
-
-    def save(self, commit=True):
-        instance = super().save(commit=True)
-
-        offence = self.cleaned_data.get('offence')
-        if isinstance(offence, str):
-            offence, _ = Offence.objects.get_or_create(
-                offence__iexact=offence,
-                defaults={'offence': offence}
-            )
-        instance.offence = offence
-
-        ward = self.cleaned_data.get('ward')
-        if isinstance(ward, str):
-            ward, _ = Ward.objects.get_or_create(
-                ward__iexact=ward,
-                defaults={'ward': ward}
-            )
-        instance.ward = ward
-
-        if commit:
-            instance.save()
-            self.save_m2m()
-        return instance
 
 
 class RemandViewForm(RemandForm):
