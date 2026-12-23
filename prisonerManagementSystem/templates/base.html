@@ -63,7 +63,7 @@
             </div>
 
             <div class="px-3 mt-2">
-                    <form method="POST" action="{% url 'logout' %}" class="m-0">
+                    <form method="POST" action="{% url 'logout' %}" class="d-block d-md-none align-items-center m-0">
                         {% csrf_token %}
                         <button class="btn btn-outline-light btn-sm rounded-pill px-3 d-flex align-items-center gap-2" id="logout-btn">
                             <i class="bi bi-lock me-1"></i> Logout
