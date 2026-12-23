@@ -39,7 +39,7 @@ def login_view(request):
         messages.error(request, f'Invalid username or password.')
     else:
         form = UserLoginForm()
-    return render(request, 'user/accounts/login.html', {'form': form})
+    return render(request, 'registration/login.html', {'form': form})
 
 
 @require_POST

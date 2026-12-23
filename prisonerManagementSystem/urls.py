@@ -1,7 +1,10 @@
 from django.urls import path, include
+from django.views.generic import RedirectView
+
 from . import views
 
 urlpatterns = [
+    path('', RedirectView.as_view(pattern_name='login', permanent=False)),
     # __USER__
     path('accounts/', include('django.contrib.auth.urls')),
     path('accounts/register/', views.register_view, name='register'),
