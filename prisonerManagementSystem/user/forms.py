@@ -1,5 +1,3 @@
-from idlelib import autocomplete
-
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth.models import User
 from django import forms
@@ -25,5 +23,5 @@ class UserLoginForm(AuthenticationForm):
     def __init__(self, *args, **kwargs):
         super(UserLoginForm, self).__init__(*args, **kwargs)
         self.fields['username'].widget.attrs.update({'class': 'form-control', 'placeholder': 'Username', 'autocomplete': 'off'})
-        self.fields['password'].widget.attrs.update({'class': 'form-control', 'placeholder': 'Password', 'autocomplete': 'new-password'})
+        self.fields['password'].widget.attrs.update({'class': 'form-control', 'placeholder': 'Password', 'autocomplete': 'current-password'})
 

@@ -2,112 +2,350 @@
 {% load tz %}
 
 {% block content %}
-    <div class="row mb-3">
-        <div class="col-12 d-flex justify-content-end">
-            <h6 class="mb-0">
-                <span class="badge bg-secondary rounded-pill px-3 py-2">
-                    Today - {% now "l, d M Y" %}
+<div class="row mb-3">
+    <div class="col-12 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h4 class="fw-bold mb-0">Prisoner Management System</h4>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'add_convict' %}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-person-plus me-1"></i> Admit Convict
+            </a>
+            <a href="{% url 'add_remand' %}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-person-plus me-1"></i> Admit Remand
+            </a>
+            <a href="{% url 'add_offence' %}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-file-earmark-plus me-1"></i> Offence
+            </a>
+            <a href="{% url 'add_ward' %}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-building-add me-1"></i> Ward
+            </a>
+            <span class="badge bg-secondary rounded-pill px-3 py-2 align-self-center">
+                {% now "l, d M Y" %}
+            </span>
+        </div>
+    </div>
+</div>
+
+<p class="text-secondary mb-3">
+    Welcome to the Prisoner Management System dashboard.
+    Use the sidebar to navigate through different sections.
+</p>
+
+{% if releasing_today or overdue_hearings %}
+<div class="alert alert-info d-flex align-items-center gap-3 mb-4 pms-alert" role="alert">
+    <i class="bi bi-info-circle-fill fs-4"></i>
+    <div class="flex-grow-1">
+        {% if releasing_today %}
+            <strong>{{ releasing_today }}</strong>
+            Prisoner{{ releasing_today|pluralize }} due for release today.
+        {% endif %}
+        {% if overdue_hearings %}
+            {% if releasing_today %}&nbsp; &bull; &nbsp;{% endif %}
+            <strong>{{ overdue_hearings }}</strong>
+            Remand{{ overdue_hearings|pluralize }} with an overdue court date.
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<div class="row g-3 g-md-4 mb-4">
+    <div class="col-6 col-lg-3">
+        <a href="{% url 'convicts_list' %}" class="text-decoration-none text-reset d-block h-100">
+            <div class="card stat-card h-100">
+                <div class="card-body bg-primary bg-opacity-10">
+                    <div class=" stat-icon mb-2">
+                        <i class="bi bi-people fs-4 text-primary"></i>
+                    </div>
+                    <span class="stat-label text-secondary">Total Lock-Up</span>
+                    <h5 class="stat-value mb-0">{{ total_prisoners }}</h5>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a href="{% url 'convicts_list' %}" class="text-decoration-none text-reset d-block h-100">
+            <div class="card stat-card h-100">
+                <div class="card-body bg-success bg-opacity-10">
+                    <div class="stat-icon mb-2">
+                        <i class="bi bi-person-fill-lock fs-4 text-success"></i>
+                    </div>
+                    <span class="stat-label text-secondary">Convicts</span>
+                    <h5 class="stat-value mb-0">{{ total_convicts }}</h5>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a href="{% url 'remands_list' %}" class="text-decoration-none text-reset d-block h-100">
+            <div class="card stat-card h-100">
+                <div class="card-body bg-warning bg-opacity-10">
+                    <div class="stat-icon mb-2">
+                        <i class="bi bi-clipboard-pulse fs-4 text-warning"></i>
+                    </div>
+                    <span class="stat-label text-secondary">Remands</span>
+                    <h5 class="stat-value mb-0">{{ total_remands }}</h5>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a href="{% url 'wards_list' %}" class="text-decoration-none text-reset d-block h-100">
+            <div class="card stat-card h-100">
+                <div class="card-body bg-info bg-opacity-10">
+                    <div class="stat-icon mb-2">
+                        <i class="bi bi-building fs-4 text-info"></i>
+                    </div>
+                    <span class="stat-label text-secondary">Wards</span>
+                    <h5 class="stat-value mb-0">{{ total_wards }}</h5>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 g-md-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card pms-card h-100  bg-dark  bg-opacity-10">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="fw-bold">
+                    <i class="bi bi-door-open text-danger me-1"></i>
+                    Due for Release <span class="text-secondary small fw-normal">(next 30 days)</span>
                 </span>
-            </h6>
-        </div>
-    </div>
-
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h4 class="fw-bold mb-0">
-            Prisoner Management System
-        </h4>
-    </div>
-    <p class="text-secondary">
-        Welcome to the Prisoner Management System dashboard.
-        Use the sidebar to navigate through different sections.
-    </p>
-
-    <div class="px-4 py-4">
-        <div class="row g-3 mt-2">
-            <div class="col-md-3">
-                <div class="card border-top-0 shadow-sm h-100">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center">
-                            <div class="bg-primary bg-opacity-10 rounded-3 p-3 me-3">
-                                <i class="bi bi-people fs-4 text-primary"></i>
-                            </div>
-                            <div>
-                                <span class="text-secondary small">Total Lock Up</span>
-                                <h5 class="mb-0 fw-bold">{{ total_prisoners }}</h5>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <a href="{% url 'convicts_list' %}?sort=epd" class="small text-decoration-none">
+                    View all
+                </a>
             </div>
-            <div class="col-md-3">
-                <div class="card border-top-0 shadow-sm h-100">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center">
-                            <div class="bg-success bg-opacity-10 rounded-3 p-3 me-3">
-                                <i class="bi bi-person-fill-lock fs-4 text-success"></i>
-                            </div>
-                            <div>
-                                <span class="text-secondary small">Convicts</span>
-                                <h5 class="mb-0 fw-bold">{{ total_convicts }}</h5>
-                            </div>
-                        </div>
-                    </div>
+            <div class="card-body p-0">
+                {% if releases_due %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 pms-table">
+                        <thead>
+                            <tr>
+                                <th>Prisoner No.</th>
+                                <th>Name</th>
+                                <th>Ward</th>
+                                <th class="text-end">Release Day</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for c in releases_due %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'convict_details' c.prs_id %}"
+                                       class="fw-semibold text-decoration-none">
+                                        {{ c.prisoner_number }}
+                                    </a>
+                                </td>
+                                <td>{{ c.name }}</td>
+                                <td class="text-secondary small">{{ c.ward_allocated.ward_name|default:"—" }}</td>
+                                <td class="text-end">
+                                    {% if c.epd == today %}
+                                        <span class="badge bg-success">Today</span>
+                                    {% else %}
+                                        <span class="badge bg-primary border">
+                                            {{ c.epd|date:"d M Y" }}
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
                 </div>
-            </div>
-            <div class="col-md-3">
-                <div class="card border-top-0 shadow-sm h-100">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center">
-                            <div class="bg-warning bg-opacity-10 rounded-3 p-3 me-3">
-                                <i class="bi bi-clipboard-pulse fs-4 text-warning"></i>
-                            </div>
-                            <div>
-                                <span class="text-secondary small">Remands</span>
-                                <h5 class="mb-0 fw-bold">{{ total_remands }}</h5>
-                            </div>
-                        </div>
-                    </div>
+                {% else %}
+                <div class="pms-empty">
+                    <i class="bi bi-check-circle fs-2 text-success"></i>
+                    <p class="mb-0 small text-secondary mt-2">
+                        No releases due in the next 30 days.
+                    </p>
                 </div>
-            </div>
-            <div class="col-md-3">
-                <div class="card border-top-0 shadow-sm h-100">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center">
-                            <div class="bg-danger bg-opacity-10 rounded-3 p-3 me-3">
-                                <i class="bi bi-person text-info fs-4"></i>
-                            </div>
-                            <div>
-                                <span class="text-secondary small">Children</span>
-                                <h5 class="mb-0 fw-bold">0</h5>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                {% endif %}
             </div>
         </div>
     </div>
 
-    <h2 class="text-center">Overview</h2>
-    <div class="row g-3 mt-2">
-        <div class="col-md-6">
-            <div class="p-3 bg-light shadow-sm rounded-3">
-                <h6><i class="bi bi-arrow-right-circle text-primary me-2"></i>Recent Activity</h6>
-                <ul class="list-unstyled small">
-                    <li class="py-1"><i class="bi bi-dot text-success"></i> Convict #4523 transferred to Ward B</li>
-                    <li class="py-1"><i class="bi bi-dot text-warning"></i> New remand case filed today</li>
-                    <li class="py-1"><i class="bi bi-dot text-info"></i> Offense record updated for #789</li>
+    <div class="col-lg-6">
+        <div class="card pms-card h-100  bg-dark bg-opacity-10">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="fw-bold">
+                    <i class="bi bi-calendar-event text-primary me-1"></i>
+                    Upcoming Hearings <span class="text-secondary small fw-normal">(next 7 days)</span>
+                </span>
+                <a href="{% url 'remands_list' %}?sort=next_court_date"
+                   class="small text-decoration-none">View all</a>
+            </div>
+            <div class="card-body p-0">
+                {% if hearings_due %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 pms-table">
+                        <thead>
+                            <tr>
+                                <th>Prisoner No.</th>
+                                <th>Name</th>
+                                <th>Court</th>
+                                <th class="text-end">Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for r in hearings_due %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'remand_details' r.prs_id %}"
+                                       class="fw-semibold text-decoration-none">
+                                        {{ r.prisoner_number }}
+                                    </a>
+                                </td>
+                                <td>{{ r.name }}</td>
+                                <td class="text-secondary small">{{ r.court }}</td>
+                                <td class="text-end">
+                                    {% if r.next_court_date == today %}
+                                        <span class="badge bg-success">Today</span>
+                                    {% else %}
+                                        <span class="badge bg-primary">
+                                            {{ r.next_court_date|date:"d M Y" }}
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="pms-empty">
+                    <i class="bi bi-check-circle fs-2 text-success"></i>
+                    <p class="mb-0 small text-secondary mt-2">
+                        No hearings scheduled in the next 7 days.
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="row g-3 g-md-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card pms-card h-100  bg-primary bg-opacity-10">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="fw-bold">
+                    <i class="bi bi-clock-history text-success me-1"></i>
+                    Recent Convict Admissions
+                </span>
+                <a href="{% url 'convicts_list' %}" class="small text-decoration-none">All Convicts</a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_convicts %}
+                <ul class="list-group list-group-flush pms-list">
+                    {% for c in recent_convicts %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+                        <div class="text-truncate">
+                            <a href="{% url 'convict_details' c.prs_id %}"
+                               class="fw-semibold text-decoration-none">
+                                {{ c.prisoner_number }}
+                            </a>
+                            <span class="text-secondary">— {{ c.name }}</span>
+                            {% if c.ward_allocated %}
+                                <span class="badge bg-secondary border ms-1">
+                                    {{ c.ward_allocated.ward_name }}
+                                </span>
+                            {% endif %}
+                        </div>
+                        <small class="text-secondary text-nowrap">
+                            {{ c.date_of_admission|date:"d M Y" }}
+                        </small>
+                    </li>
+                    {% endfor %}
                 </ul>
-            </div>
-        </div>
-        <div class="col-md-6">
-            <div class="p-3 bg-light shadow-sm rounded-3">
-                <h6><i class="bi bi-calendar-event text-primary me-2"></i>Upcoming</h6>
-                <ul class="list-unstyled small">
-                    <li class="py-1"><i class="bi bi-dot text-danger"></i> Hearing scheduled for tomorrow</li>
-                    <li class="py-1"><i class="bi bi-dot text-primary"></i> Ward inspection at 10:00 AM</li>
-                    <li class="py-1"><i class="bi bi-dot text-success"></i> Release processing for #101</li>
-                </ul>
+                {% else %}
+                <div class="pms-empty text-secondary small">
+                    No convict admissions yet.
+                </div>
+                {% endif %}
             </div>
         </div>
     </div>
+
+    <div class="col-lg-6">
+        <div class="card pms-card h-100  bg-primary bg-opacity-10">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="fw-bold">
+                    <i class="bi bi-clock-history text-warning me-1"></i>
+                    Recent Remand Admissions
+                </span>
+                <a href="{% url 'remands_list' %}" class="small text-decoration-none">All Remands</a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_remands %}
+                <ul class="list-group list-group-flush pms-list">
+                    {% for r in recent_remands %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+                        <div class="text-truncate">
+                            <a href="{% url 'remand_details' r.prs_id %}"
+                               class="fw-semibold text-decoration-none">
+                                {{ r.prisoner_number }}
+                            </a>
+                            <span class="text-secondary">— {{ r.name }}</span>
+                            {% if r.ward_allocated %}
+                                <span class="badge bg-secondary border ms-1">
+                                    {{ r.ward_allocated.ward_name }}
+                                </span>
+                            {% endif %}
+                        </div>
+                        <small class="text-secondary text-nowrap">
+                            {{ r.date_of_admission|date:"d M Y" }}
+                        </small>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="pms-empty text-secondary small">
+                    No remand admissions yet.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card pms-card mb-3   bg-danger bg-opacity-10">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-bold">
+            <i class="bi bi-building text-info me-1"></i>
+            Ward Occupancy
+        </span>
+        <a href="{% url 'wards_list' %}" class="small text-decoration-none">Manage wards</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 pms-table">
+            <thead>
+                <tr>
+                    <th>Ward</th>
+                    <th class="text-end">Convicts</th>
+                    <th class="text-end">Remands</th>
+                    <th class="text-end">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for w in wards %}
+                <tr>
+                    <td class="fw-semibold">{{ w.ward_name }}</td>
+                    <td class="text-end">{{ w.convict_count }}</td>
+                    <td class="text-end">{{ w.remand_count }}</td>
+                    <td class="text-end fw-bold">
+                        {{ w.convict_count|add:w.remand_count }}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center text-secondary py-3 small">
+                        No wards configured yet.
+                        <a href="{% url 'add_ward' %}" class="ms-1">Create the first ward →</a>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
 {% endblock %}

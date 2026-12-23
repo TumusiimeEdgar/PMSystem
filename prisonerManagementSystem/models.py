@@ -52,7 +52,7 @@ class _PrisonerBase(models.Model):
     gender = models.CharField(max_length=6, choices=GENDER_CHOICES, default='Male')
     date_of_admission = models.DateField(default=date.today)
     court = models.CharField(max_length=20)
-    offence = models.ForeignKey(Offence, on_delete=models.PROTECT, related_name='%(class)ss')
+    offence = models.ForeignKey(Offence, on_delete=models.PROTECT, related_name='%(class)s_set')
     next_of_kin_name = models.CharField(max_length=100, null=True, blank=True)
     relationship = models.CharField(max_length=100, null=True, blank=True)
     telephone = models.CharField(max_length=13, null=True, blank=True)
@@ -72,8 +72,8 @@ class _PrisonerBase(models.Model):
     occupation = models.CharField(max_length=100, null=True, blank=True)
     level_of_education = models.CharField(max_length=100, null=True, blank=True)
     body_description_of_markings = models.CharField(max_length=255, null=True, blank=True)
-    ward_allocated = models.ForeignKey(Ward, on_delete=models.PROTECT, related_name='%(class)ss')
-    prison = models.ForeignKey(Prison, on_delete=models.PROTECT, null=True, blank=True)
+    ward_allocated = models.ForeignKey(Ward, on_delete=models.PROTECT, related_name='%(class)s_set')
+    prison = models.ForeignKey(Prison, on_delete=models.PROTECT, null=True, blank=True, related_name='%(class)s_set')
 
 
     class Meta:

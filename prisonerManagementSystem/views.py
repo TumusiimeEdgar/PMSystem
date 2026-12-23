@@ -1,12 +1,11 @@
-from functools import wraps
-
+import logging
+from datetime import date, timedelta
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth import login, logout, authenticate
-from django.db.models import ProtectedError
+from django.contrib.auth import login, logout
+from django.db.models import F
 from django.contrib import messages
-from django.db.models import ProtectedError, Q
-from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
-from django.core.cache import cache
+from django.db.models import Count, ProtectedError, Q
+from django.core.paginator import Paginator
 from django.views.decorators.http import require_POST
 
 from prisonerManagementSystem.user.forms import UserRegisterForm, UserLoginForm
@@ -14,6 +13,7 @@ from django.contrib.auth.decorators import login_required
 from prisonerManagementSystem import admission_forms
 from prisonerManagementSystem.models import Convict, Remand, Ward, Offence
 
+logger = logging.getLogger(__name__)
 
 
 def register_view(request):
@@ -52,9 +52,71 @@ def logout_view(request):
 
 @login_required
 def home_view(request):
-    return render(request, 'home.html')
+    today = date.today()
+    in_7_days = today + timedelta(days=7)
+    in_30_days = today + timedelta(days=30)
+
+    releases_due = list(
+        Convict.objects
+        .select_related("ward_allocated")
+        .filter(epd__isnull=False, epd__lte=in_30_days)
+        .order_by("epd")[:5]
+    )
+
+    hearings_due = list(
+        Remand.objects
+        .select_related("ward_allocated")
+        .filter(next_court_date__isnull=False, next_court_date__lte=in_7_days)
+        .order_by("next_court_date")[:5]
+    )
+
+    releasing_today = Convict.objects.filter(epd=today).count()
+
+    overdue_hearings = Remand.objects.filter(
+        next_court_date__isnull=False,
+        next_court_date__lt=today,
+    ).count()
+
+    recent_convicts = (
+        Convict.objects
+        .select_related("ward_allocated")
+        .order_by("-date_of_admission", "-prs_id")[:5]
+    )
+    recent_remands = (
+        Remand.objects
+        .select_related("ward_allocated")
+        .order_by("-date_of_admission", "-prs_id")[:5]
+    )
+
+    wards = (
+        Ward.objects
+        .annotate(
+            convict_count=Count("convict_set", distinct=True),
+            remand_count=Count("remand_set", distinct=True),
+        )
+        .order_by("-convict_count", "-remand_count", "ward_name")
+    )
+
+    return render(request, 'home.html', {
+        "today": today,
+        "releases_due": releases_due,
+        "hearings_due": hearings_due,
+        "releasing_today": releasing_today,
+        "overdue_hearings": overdue_hearings,
+        "recent_convicts": recent_convicts,
+        "recent_remands": recent_remands,
+        "wards": wards,
+    })
 
 # ___CONVICTS___
+
+# def _default_prison(request):
+#     """Best-effort prison assignment for a new prisoner record."""
+#     return (
+#         getattr(getattr(request.user, "profile", None), "prison", None)
+#         or Prison.objects.filter(is_default=True).first()
+#         or Prison.objects.first()
+#     )
 
 @login_required
 def convict_create_view(request):
@@ -90,6 +152,17 @@ def convicts_list_view(request):
             Q(ward_allocated__ward_name__icontains=query)
         )
 
+    sort_map = {
+        'epd': F('epd').asc(nulls_last=True),
+        'admission': '-date_of_admission',
+        'name': 'name',
+        'number': 'prisoner_number',
+    }
+    sort_param = request.GET.get('sort', '')
+    sort_key = sort_map.get(sort_param, "-date_of_admission")
+    convicts_list = convicts_list.order_by(sort_key)
+
+
     paginator = Paginator(convicts_list, 10)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
@@ -99,6 +172,7 @@ def convicts_list_view(request):
                       'convicts_list': page_obj,
                       'total_convicts': Paginator.count,
                       'query': query,
+                      'sort': sort_param,
                   })
 
 
