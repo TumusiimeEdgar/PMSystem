@@ -1,11 +1,10 @@
-from django.urls import path
+from django.urls import path, include
 from . import views
 
 urlpatterns = [
     # __USER__
-    path('', views.login_view, name='login'),
-    path('register/', views.register_view, name='register'),
-    path('logout/', views.logout_view, name='logout'),
+    path('accounts/', include('django.contrib.auth.urls')),
+    path('accounts/register/', views.register_view, name='register'),
 
     path('home/', views.home_view, name='home'),
 
