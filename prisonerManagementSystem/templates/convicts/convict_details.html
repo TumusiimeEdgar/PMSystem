@@ -158,4 +158,46 @@
         </div>
     </div>
 
+    <hr>
+    <div class="d-flex gap-2 flex-wrap mb-3">
+        <a href="{% url 'prisoner_audit' 'convict' convict_details.prs_id %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-clock-history me-1"></i> Audit Trail</a>
+        <a href="{% url 'add_photo' 'convict' convict_details.prs_id %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-camera me-1"></i> Add Photo</a>
+        <a href="{% url 'add_marking' 'convict' convict_details.prs_id %}" class="btn btn-outline-info btn-sm"><i class="bi bi-pen me-1"></i> Add Marking</a>
+
+        {% comment %}
+        <a href="{% url 'add_fingerprint' 'convict' convict_details.prs_id %}" class="btn btn-outline-dark btn-sm"><i class="bi bi-fingerprint me-1"></i> Add Fingerprint</a>
+        {% endcomment %}
+
+        {% if not convict_details.release_record %}
+        <a href="{% url 'release_convict' convict_details.prs_id %}" class="btn btn-danger btn-sm"><i class="bi bi-door-open me-1"></i> Release</a>
+        {% else %}
+        <a href="{% url 'release_certificate' convict_details.prs_id %}" class="btn btn-success btn-sm"><i class="bi bi-file-earmark-check me-1"></i> Release Certificate</a>
+        {% endif %}
+    </div>
+
+    {# Show photos #}
+    {% if convict_details.photos %}
+    <hr>
+    <h6 class="fw-bold">Photos</h6>
+    <div class="d-flex flex-wrap gap-2">
+        {% for p in convict_details.photos %}
+        <div class="card" style="width: 140px;">
+            <img src="{{ p.image.url }}" class="card-img-top" alt="{{ p.caption }}">
+            <div class="card-body p-1 small text-center">{{ p.get_photo_type_display }}</div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {# Show body markings #}
+    {% if convict_details.markings %}
+    <hr>
+    <h6 class="fw-bold">Body Markings</h6>
+    <ul>
+        {% for m in convict_details.markings %}
+        <li>{{ m.get_body_part_display }} — {{ m.get_marking_type_display }}: {{ m.description }}</li>
+        {% endfor %}
+    </ul>
+{% endif %}
+
 {% endblock %}

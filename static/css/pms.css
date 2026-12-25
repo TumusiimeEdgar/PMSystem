@@ -1,3 +1,13 @@
+:root {
+    --ups-maroon: #8b0000;
+    --ups-maroon-dark: #6d0000;
+    --ups-ink: #1f2937;
+    --ups-label: #374151;
+    --ups-muted: #6b7280;
+    --ups-border: #d1d5db;
+    --ups-label-bg: #f8f9fa;
+}
+
 body {
     overflow-x: hidden;
     background-color: #eef2f7;
@@ -276,6 +286,194 @@ min-height: auto !important;
     }
 }
 
+body {
+    background-color: #f3f4f6;
+    color: var(--ups-ink);
+    font-family: "Georgia", "Times New Roman", "Liberation Serif", serif;
+    min-height: 100vh;
+}
+
+.certificate-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2.5rem 1rem;
+}
+
+.certificate-container {
+    width: 100%;
+    max-width: 1040px;
+    background: #ffffff;
+    padding: 3rem 3.5rem;
+    border: 1px solid var(--ups-border);
+    border-top: 6px solid var(--ups-maroon);
+    border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.07);
+}
+
+.certificate-header {
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
+.certificate-title {
+    font-family: "Georgia", "Times New Roman", serif;
+    font-weight: 700;
+    font-size: 1.9rem;
+    letter-spacing: 0.8px;
+    color: var(--ups-ink);
+    margin-bottom: 0.35rem;
+}
+
+.certificate-subtitle {
+    font-size: 0.88rem;
+    color: var(--ups-muted);
+    letter-spacing: 1.2px;
+    margin: 0;
+}
+
+.divider {
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--ups-maroon), transparent);
+    margin: 1.25rem 0 2rem;
+    border: 0;
+    opacity: 0.5;
+}
+
+.certificate-table {
+    margin-bottom: 0;
+    border-color: var(--ups-border);
+    font-family: "Georgia", "Times New Roman", serif;
+}
+
+.certificate-table th {
+    width: 34%;
+    background-color: var(--ups-label-bg);
+    font-weight: 700;
+    color: var(--ups-label);
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    letter-spacing: 0.8px;
+    padding: 1rem 1.35rem;
+    vertical-align: middle;
+    border-color: var(--ups-border);
+}
+
+.certificate-table td {
+    padding: 1rem 1.5rem;
+    color: var(--ups-ink);
+    font-size: 1.05rem;
+    font-weight: 400;
+    vertical-align: middle;
+    border-color: var(--ups-border);
+}
+
+.signature-section {
+    margin-top: 4rem;
+    padding-top: 1rem;
+}
+
+.signature-box {
+    text-align: left;
+}
+
+.signature-line {
+    border-top: 2px solid var(--ups-ink);
+    padding-top: 0.55rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--ups-label);
+    letter-spacing: 0.3px;
+    margin-top: 3.5rem;
+}
+
+.signature-sub {
+    font-size: 0.8rem;
+    color: var(--ups-muted);
+    font-weight: 400;
+    margin-top: 0.15rem;
+}
+
+.print-btn {
+    background-color: var(--ups-maroon);
+    border: none;
+    color: #fff;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    font-weight: 600;
+    padding: 0.65rem 1.75rem;
+    border-radius: 6px;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.certificate-logo {
+    display: block;
+    max-height: 72px;
+    width: auto;
+    margin: 0 auto 0.75rem;
+}
+
+.print-btn:hover {
+    background-color: var(--ups-maroon-dark);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+
+@media print {
+    .certificate-logo {
+        max-height: 64px;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}
+
+@media print {
+    body {
+        background: #ffffff !important;
+        margin: 0 !important;
+    }
+    .certificate-wrapper {
+        padding: 0 !important;
+    }
+    .certificate-container {
+        box-shadow: none !important;
+        border: none !important;
+        border-top: 6px solid var(--ups-maroon) !important;
+        max-width: 100% !important;
+        padding: 1.25rem 1.75rem !important;
+        border-radius: 0 !important;
+    }
+    .certificate-table th {
+        background-color: var(--ups-label-bg) !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+    .d-print-none {
+        display: none !important;
+    }
+    @page {
+        size: A4 portrait;
+        margin: 12mm;
+    }
+}
+
+@media (max-width: 576px) {
+    .certificate-container {
+        padding: 2rem 1.25rem;
+    }
+    .certificate-title {
+        font-size: 1.45rem;
+    }
+    .certificate-table th {
+        width: 42%;
+        font-size: 0.72rem;
+        padding: 0.75rem;
+    }
+    .certificate-table td {
+        padding: 0.75rem;
+        font-size: 0.92rem;
+    }
+}
 
 @media print {
     #print, #edit, #delete,

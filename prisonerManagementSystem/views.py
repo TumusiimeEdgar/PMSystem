@@ -1,17 +1,21 @@
 import logging
 from datetime import date, timedelta
+
+from django.http import HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login, logout
 from django.db.models import F
 from django.contrib import messages
 from django.db.models import Count, ProtectedError, Q
 from django.core.paginator import Paginator
+from django.template.loader import render_to_string
 from django.views.decorators.http import require_POST
 
 from prisonerManagementSystem.user.forms import UserRegisterForm, UserLoginForm
 from django.contrib.auth.decorators import login_required
 from prisonerManagementSystem import admission_forms
-from prisonerManagementSystem.models import Convict, Remand, Ward, Offence
+from prisonerManagementSystem.models import (Convict, Remand, Ward, Offence, Release, PrisonerPhoto,
+                                             BodyMarking, PrisonerEvent) #  # FingerprintRecord,
 
 logger = logging.getLogger(__name__)
 
@@ -180,9 +184,25 @@ def convicts_list_view(request):
 def convict_detail_view(request, prs_id):
     convict_details = get_object_or_404(Convict.objects.select_related('offence', 'ward_allocated'), prs_id=prs_id)
     form = admission_forms.ConvictViewForm(instance=convict_details)
+
+    photos = PrisonerPhoto.objects.filter(
+        prisoner_type="convict", prisoner_id=prs_id
+    )
+
+    markings = BodyMarking.objects.filter(
+        prisoner_type="convict", prisoner_id=prs_id
+    )
+
+    # fingerprints = FingerprintRecord.objects.filter(
+    #     prisoner_type="convict", prisoner_id=prs_id
+    # )
+
     return render(request, 'convicts/convict_details.html', {
         'form': form,
-        'convict_details': convict_details
+        'convict_details': convict_details,
+        "photos": photos,
+        "markings": markings,
+        # "fingerprints": fingerprints,
     })
 
 
@@ -265,9 +285,25 @@ def remands_list_view(request):
 def remand_detail_view(request, prs_id):
     remand_details = get_object_or_404(Remand.objects.select_related('offence', 'ward_allocated'), prs_id=prs_id)
     form = admission_forms.RemandViewForm(instance=remand_details)
+
+    photos = PrisonerPhoto.objects.filter(
+        prisoner_type="convict", prisoner_id=prs_id
+    )
+
+    markings = BodyMarking.objects.filter(
+        prisoner_type="convict", prisoner_id=prs_id
+    )
+
+    # fingerprints = FingerprintRecord.objects.filter(
+    #     prisoner_type="convict", prisoner_id=prs_id
+    # )
+
     return render(request, 'remands/remand_details.html', {
         'form': form,
-        'remand_details': remand_details
+        'remand_details': remand_details,
+        "photos": photos,
+        "markings": markings,
+        # "fingerprints": fingerprints,
     })
 
 
@@ -401,3 +437,201 @@ def ward_delete_view(request, ward_id):
             messages.error(request, f"Can't delete {ward.ward_name} - linked a prisoner record")
             return redirect('wards_list')
     return render(request, 'wards/ward_delete.html', {'ward': ward})
+
+
+@login_required
+def release_convict_view(request, prs_id):
+    convict = get_object_or_404(Convict, prs_id=prs_id)
+    if hasattr(convict, "release_record"):
+        messages.info(request, f"{convict.prisoner_number} is already released.")
+        return redirect("convict_details", prs_id=prs_id)
+
+    if request.method == "POST":
+        form = admission_forms.ReleaseForm(request.POST, convict=convict, user=request.user)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f"{convict.prisoner_number} released successfully.")
+            return redirect("convict_details", prs_id=prs_id)
+    else:
+        form = admission_forms.ReleaseForm(convict=convict, user=request.user)
+
+    return render(request, "convicts/release_form.html", {
+        "form": form,
+        "convict": convict,
+    })
+
+
+@login_required
+def release_certificate_view(request, prs_id):
+    convict = get_object_or_404(Convict, prs_id=prs_id)
+    release = get_object_or_404(Release, convict=convict)
+    html = render_to_string("convicts/release_certificate.html", {
+        "convict": convict,
+        "release": release,
+        "station_name": None,
+    }, request=request)
+    return HttpResponse(html)
+
+
+@login_required
+@login_required
+def add_photo_view(request, prisoner_type, prs_id):
+    if prisoner_type == "convict":
+        prisoner = get_object_or_404(Convict, prs_id=prs_id)
+    else:
+        prisoner = get_object_or_404(Remand, prs_id=prs_id)
+
+    if request.method == "POST":
+        print("POST keys:", list(request.POST.keys()))
+        print("FILES keys:", list(request.FILES.keys()))
+        form = admission_forms.PrisonerPhotoForm(request.POST, request.FILES)
+        if form.is_valid():
+            photo = form.save(commit=False)
+            photo.prisoner_type = prisoner_type
+            photo.prisoner_id = prisoner.prs_id
+            photo.prisoner_number = prisoner.prisoner_number
+            photo.uploaded_by = request.user
+            photo.save()
+            print("SAVED:", photo.photo_id, photo.image.path)
+            messages.success(request, "Photo uploaded.")
+            if prisoner_type == "convict":
+                return redirect("convict_details", prs_id=prs_id)
+            return redirect("remand_details", prs_id=prs_id)
+        else:
+            print("FORM INVALID:", form.errors)
+            messages.error(request, f"Upload failed: {form.errors}")
+    else:
+        form = admission_forms.PrisonerPhotoForm()
+
+    return render(request, "prisoners/add_photo.html", {
+        "form": form,
+        "prisoner": prisoner,
+        "prisoner_type": prisoner_type,
+    })
+
+
+@login_required
+@require_POST
+def delete_photo_view(request, photo_id):
+    photo = get_object_or_404(PrisonerPhoto, photo_id=photo_id)
+    ptype, pid = photo.prisoner_type, photo.prisoner_id
+    photo.delete()
+    messages.success(request, "Photo deleted.")
+    if ptype == "convict":
+        return redirect("convict_details", prs_id=pid)
+    return redirect("remand_details", prs_id=pid)
+
+
+# ---------- Fingerprints ----------
+# @login_required
+# def add_fingerprint_view(request, prisoner_type, prs_id):
+#     if prisoner_type == "convict":
+#         prisoner = get_object_or_404(Convict, prs_id=prs_id)
+#     else:
+#         prisoner = get_object_or_404(Remand, prs_id=prs_id)
+#
+#     if request.method == "POST":
+#         form = admission_forms.FingerprintRecordForm(request.POST)
+#         if form.is_valid():
+#             fp = form.save(commit=False)
+#             fp.prisoner_type = prisoner_type
+#             fp.prisoner_id = prisoner.prs_id
+#             fp.prisoner_number = prisoner.prisoner_number
+#             fp.captured_by = request.user
+#             fp.save()
+#             messages.success(request, "Fingerprint recorded.")
+#             if prisoner_type == "convict":
+#                 return redirect("convict_details", prs_id=prs_id)
+#             return redirect("remand_details", prs_id=prs_id)
+#     else:
+#         form = admission_forms.FingerprintRecordForm()
+#
+#     return render(request, "prisoners/add_fingerprint.html", {
+#         "form": form, "prisoner": prisoner, "prisoner_type": prisoner_type,
+#     })
+
+
+# ---------- FEATURE #48: Body Markings ----------
+
+@login_required
+def add_marking_view(request, prisoner_type, prs_id):
+    if prisoner_type == "convict":
+        prisoner = get_object_or_404(Convict, prs_id=prs_id)
+    else:
+        prisoner = get_object_or_404(Remand, prs_id=prs_id)
+
+    if request.method == "POST":
+        form = admission_forms.BodyMarkingForm(request.POST, request.FILES)
+        if form.is_valid():
+            marking = form.save(commit=False)
+            marking.prisoner_type = prisoner_type
+            marking.prisoner_id = prisoner.prs_id
+            marking.prisoner_number = prisoner.prisoner_number
+            marking.recorded_by = request.user
+            marking.save()
+            messages.success(request, "Body marking recorded.")
+            if prisoner_type == "convict":
+                return redirect("convict_details", prs_id=prs_id)
+            return redirect("remand_details", prs_id=prs_id)
+    else:
+        form = admission_forms.BodyMarkingForm()
+
+    return render(request, "prisoners/add_marking.html", {
+        "form": form,
+        "prisoner": prisoner,
+        "prisoner_type": prisoner_type,
+    })
+
+
+@login_required
+def prisoner_audit_view(request, prisoner_type, prs_id):
+    events = PrisonerEvent.objects.filter(
+        prisoner_type=prisoner_type, prisoner_id=prs_id
+    ).select_related("user")
+    if prisoner_type == "convict":
+        prisoner = get_object_or_404(Convict, prs_id=prs_id)
+    else:
+        prisoner = get_object_or_404(Remand, prs_id=prs_id)
+    return render(request, "prisoners/audit_trail.html", {
+        "events": events, "prisoner": prisoner, "prisoner_type": prisoner_type,
+    })
+
+
+@login_required
+def search_prisoners_view(request):
+    q = request.GET.get("q", "").strip()
+    fp_hash = request.GET.get("fp", "").strip()
+    results_convict = Convict.objects.none()
+    results_remand = Remand.objects.none()
+    fp_matches = []
+
+    if q:
+        base_conv = Convict.objects.filter(
+            Q(nin__iexact=q) | Q(prisoner_number__icontains=q) |
+            Q(name__icontains=q)
+        ).select_related("ward_allocated", "offence")
+        base_rem = Remand.objects.filter(
+            Q(nin__iexact=q) | Q(prisoner_number__icontains=q) |
+            Q(name__icontains=q)
+        ).select_related("ward_allocated", "offence")
+        results_convict = base_conv
+        results_remand = base_rem
+
+    # FingerPrint Gadget needed
+    # if fp_hash:
+    #     fps = FingerprintRecord.objects.filter(template_hash__iexact=fp_hash)
+    #     for fp in fps:
+    #         if fp.prisoner_type == "convict":
+    #             obj = Convict.objects.filter(prs_id=fp.prisoner_id).first()
+    #         else:
+    #             obj = Remand.objects.filter(prs_id=fp.prisoner_id).first()
+    #         if obj:
+    #             fp_matches.append({"fp": fp, "prisoner": obj})
+
+    return render(request, "prisoners/search.html", {
+        "q": q, # "fp": fp_hash,
+        "results_convict": results_convict,
+        "results_remand": results_remand,
+        "fp_matches": fp_matches,
+    })
+

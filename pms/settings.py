@@ -53,6 +53,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'prisonerManagementSystem.middleware.CurrentUserMiddleware',
 ]
 
 ROOT_URLCONF = 'pms.urls'
@@ -142,6 +143,9 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
 
 MESSAGE_TAGS = {
     messages.DEBUG: 'secondary',

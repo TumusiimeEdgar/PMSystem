@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold mb-0">Audit Trail On — {{ prisoner.prisoner_number }} {{ prisoner.name }}</h5>
+    <a href="{% if prisoner_type == 'convict' %}{% url 'convict_details' prisoner.prs_id %}{% else %}{% url 'remand_details' prisoner.prs_id %}{% endif %}"
+       class="btn btn-outline-secondary btn-sm">Back</a>
+</div>
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+            <thead class="table-light">
+            <tr>
+                <th>Date</th>
+                <th>Action</th>
+                <th>By</th>
+                <th>Description</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for e in events %}
+            <tr>
+                <td class="text-secondary small text-nowrap">{{ e.timestamp|date:"Y-m-d H:i" }}</td>
+                <td><span class="badge bg-secondary">{{ e.get_action_display }}</span></td>
+                <td>{{ e.user.username|default:"system" }}</td>
+                <td>{{ e.description }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" class="text-center text-secondary py-3">No events yet.</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

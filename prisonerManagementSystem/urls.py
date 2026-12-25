@@ -34,4 +34,24 @@ urlpatterns = [
     path('ward/add/', views.ward_create_view, name='add_ward'),
     path('wards/', views.wards_list_view, name='wards_list'),
     path('ward/delete/<int:ward_id>/', views.ward_delete_view, name='delete_ward'),
+
+    # ___RELEASE___
+    path("convict/<int:prs_id>/release/", views.release_convict_view, name="release_convict"),
+    path("convict/<int:prs_id>/release/certificate/", views.release_certificate_view, name="release_certificate"),
+
+    # ___PHOTOS___
+    path("<str:prisoner_type>/<int:prs_id>/photo/add/", views.add_photo_view, name="add_photo"),
+    path("photo/delete/<int:photo_id>/", views.delete_photo_view, name="delete_photo"),
+
+    # ___FINGERPRINTS___
+    # path("<str:prisoner_type>/<int:prs_id>/fingerprint/add/", views.add_fingerprint_view, name="add_fingerprint"),
+
+    # ___BODY MARKINGS___
+    path("<str:prisoner_type>/<int:prs_id>/marking/add/", views.add_marking_view, name="add_marking"),
+
+    # ___AUDIT LOG___
+    path("<str:prisoner_type>/<int:prs_id>/audit/", views.prisoner_audit_view, name="prisoner_audit"),
+
+    # ___SEARCH (NIN + Fingerprint)___
+    path("search/", views.search_prisoners_view, name="search_prisoners"),
 ]

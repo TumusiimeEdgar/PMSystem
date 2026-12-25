@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold mb-0 text-danger"><i class="bi bi-door-open me-1"></i> Release {{ convict.prisoner_number }} - {{ convict.name }}</h5>
+    <a href="{% url 'convict_details' convict.prs_id %}" class="btn btn-outline-secondary btn-sm">Back</a>
+</div>
+<div class="alert alert-warning">
+    You are about to mark <strong>{{ convict.name }}</strong> as released. This cannot be undone.
+</div>
+<form method="post" class="card p-3 shadow-sm">
+    {% csrf_token %}
+
+    {% crispy form %}
+<!--    <button type="submit" class="btn btn-danger mt-3">Confirm Release</button>-->
+</form>
+{% endblock %}

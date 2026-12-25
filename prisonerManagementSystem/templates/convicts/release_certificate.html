@@ -1,0 +1,110 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certificate of Release | Uganda Prison Service</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/font/bootstrap-icons.min.css' %}">
+    <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/pms.css' %}">
+</head>
+<body class="bg-light">
+
+<main class="certificate-wrapper">
+    <div class="certificate-container">
+
+        <div class="certificate-header">
+            <img src="{% static 'images/upslogo.png' %}" alt="Uganda Prison Service Logo" class="certificate-logo">
+            <h1 class="certificate-title">Uganda Prison Service</h1>
+            <p class="certificate-subtitle">Certificate of Release</p>
+        </div>
+
+        <hr class="divider">
+
+        <div class="table-responsive">
+            <table class="table table-bordered certificate-table align-middle">
+                <tbody>
+                <tr>
+                    <th scope="row">Prisoner Number</th>
+                    <td>{{ convict.prisoner_number }}</td>
+                </tr>
+                <tr>
+                    <th scope="row">Name</th>
+                    <td>{{ convict.name }}</td>
+                </tr>
+                <tr>
+                    <th scope="row">Son/Daughter of</th>
+                    <td>{{ convict.son_of }}</td>
+                </tr>
+                <tr>
+                    <th scope="row">Release Date</th>
+                    <td>{{ release.release_date }}</td>
+                </tr>
+                <tr>
+                    <th scope="row">Release Type</th>
+                    <td>{{ release.get_release_type_display }}</td>
+                </tr>
+                <tr>
+                    <th scope="row">Authority</th>
+                    <td>{{ release.authority }}</td>
+                </tr>
+                <tr>
+                    <th scope="row">Conditions</th>
+                    <td>{{ release.conditions|default:"None" }}</td>
+                </tr>
+                <tr>
+                    <th scope="row">Released By</th>
+                    <td>{{ release.released_by.username }}</td>
+                </tr>
+                <tr>
+                    <th scope="row">Witness</th>
+                    <td>
+                        {{ release.witness_name|default:"—" }}
+                        {% if release.witness_contact %}
+                        <span class="text-muted ms-2">({{ release.witness_contact }})</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="row signature-section gx-5">
+            <div class="col-6 signature-box">
+                <div class="signature-line">
+                    Officer Signature
+                    <div class="signature-sub">Authorized Officer</div>
+                </div>
+            </div>
+            <div class="col-6 signature-box">
+                <div class="signature-line">
+                    Prisoner Signature / Thumbprint
+                    <div class="signature-sub">Released Individual</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-5 d-print-none">
+            <div class="d-inline-flex gap-3">
+                <button class="btn print-btn" onclick="window.print()">
+                    <i class="bi bi-printer me-2"></i> Print Certificate
+                </button>
+                <button class="btn btn-outline-secondary px-4 py-2" onclick="history.back()">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-ENjdO4Dr2bkBIFxQpeoYz1HIJIdLLu6c1q6+2W3k7s2Bv7c4k8c8x5tX1l6y2x8"
+        crossorigin="anonymous"></script>
+</body>
+</html>
