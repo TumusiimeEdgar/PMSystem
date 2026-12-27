@@ -4,7 +4,6 @@
 {% block title %} Update {% endblock %}
 
 {% block content %}
-    <div class="container mt-4" style="max-width: 1000px">
         <h2 class="fw-bold">Update Remand: {{ form.instance.prisoner_number }} {{ form.instance.name}}</h2>
 
         <form method="post">
@@ -13,6 +12,5 @@
             {% crispy form %}
 
         </form>
-    </div>
 
 {% endblock %}

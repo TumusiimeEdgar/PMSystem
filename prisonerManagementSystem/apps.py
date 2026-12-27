@@ -5,5 +5,5 @@ class PrisonerManagementSystemConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
     name = 'prisonerManagementSystem'
 
-    def ready(self):
-        from . import signals
+def ready(self):
+    import prisonerManagementSystem.signals  # noqa: F401

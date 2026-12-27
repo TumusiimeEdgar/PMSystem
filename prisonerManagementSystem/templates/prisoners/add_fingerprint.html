@@ -5,7 +5,7 @@
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h5 class="fw-bold mb-0">Record Fingerprint Of — {{ prisoner.prisoner_number }} {{ prisoner.name }}</h5>
     <a href="{% if prisoner_type == 'convict' %}{% url 'convict_details' prisoner.prs_id %}{% else %}{% url 'remand_details' prisoner.prs_id %}{% endif %}"
-       class="btn btn-outline-secondary btn-sm">Back</a>
+       class="btn btn-outline-secondary" id="back">Back</a>
 </div>
 <form method="post" class="card p-3 shadow-sm">
     {% csrf_token %}

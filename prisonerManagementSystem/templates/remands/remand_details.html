@@ -1,185 +1,225 @@
 {% extends 'base.html' %}
 
-{% block title %} Form View {% endblock %}
+{% block title %}Remand Details{% endblock %}
 
 {% block content %}
-    <div class="d-flex gap-2 justify-content-center justify-content-md-end mb-3">
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 d-print-none">
+    <div class="d-flex gap-2 flex-wrap">
+        <a href="{% url 'prisoner_audit' 'remand' remand_details.prs_id %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-clock-history me-1"></i> Audit Trail</a>
+        <a href="{% url 'add_photo' 'remand' remand_details.prs_id %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-camera me-1"></i> Add Photo</a>
+        <a href="{% url 'add_marking' 'remand' remand_details.prs_id %}" class="btn btn-outline-info btn-sm"><i class="bi bi-pen me-1"></i> Add Marking</a>
+        {% if not remand_details.discharge_record %}
+        <a href="{% url 'discharge_remand' remand_details.prs_id %}" class="btn btn-danger btn-sm"><i class="bi bi-door-open me-1"></i> Discharge To Court</a>
+        {% else %}
+        <a href="{% url 'discharge_certificate' remand_details.prs_id %}" class="btn btn-success btn-sm"><i class="bi bi-file-earmark-check me-1"></i> Discharge Certificate</a>
+        {% endif %}
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
         <a href="{% url 'update_remand' remand_details.prs_id %}" class="btn btn-outline-primary" id="edit">Edit</a>
         <button onclick="window.print()" class="btn btn-outline-dark" id="print">Print</button>
         <a href="{% url 'delete_remand' remand_details.prs_id %}" class="btn btn-outline-danger" id="delete">Delete</a>
         <a href="{% url 'remands_list' %}" class="btn btn-outline-secondary" id="back">Back</a>
     </div>
-    <h6 style="text-align: center">
-        {{ station_name.prison_name|default:"Uganda Prison Service" }}
-    </h6>
-    <hr>
-    <div class="card shadow-sm p-4" id="details_card">
-        <h4>Remand Details - {{ form.instance.prisoner_number }} {{ form.instance.name }}</h4>
-        <hr>
+</div>
 
-        <div class="row g-3">
-            <h6>Personal Details</h6>
-            <div class="col-md-4">
-                <label class="fw-bold">Prisoner Number</label>
-                <input type="text" value="{{ remand_details.prisoner_number }}" disabled class="form-control">
+<div class="card shadow-sm p-4" id="details_card">
+    <div class="pf4-card">
+        <div class="pf4-topline">
+            <span>UGANDA PRISONS SERVICE</span>
+            <span>PRISONS FORM 4</span>
+        </div>
+        <div class="pf4-topline">
+            <span>PRISON ..................................... {{ station_name.prison_name|default:"" }}</span>
+            <span></span>
+        </div>
+        <div class="pf4-center-title">SHORT SENTENCE</div>
+        <div class="pf4-center-title">PRISONER'S RECORD FORM</div>
+        <div class="pf4-rule"></div>
+
+        <div class="pf4-row">
+            <div class="pf4-col-left">
+                <div class="pf4-field-line">
+                    <span class="pf4-label">Name:</span>
+                    <span class="pf4-value">{{ form.name.value|default_if_none:"" }}</span>
+                </div>
+                <div class="pf4-field-line">
+                    <span class="pf4-label">S/O</span>
+                    <span class="pf4-value">{{ form.son_of.value|default_if_none:"" }}</span>
+                </div>
+                <div class="pf4-field-line">
+                    <span class="pf4-label">Date of Admission</span>
+                    <span class="pf4-value">{{ form.date_of_admission.value|default_if_none:"" }}</span>
+                </div>
+                <div class="pf4-field-line">
+                    <span class="pf4-label">Court</span>
+                    <span class="pf4-value">{{ form.court.value|default_if_none:"" }}</span>
+                </div>
+                <div class="pf4-field-line">
+                    <span class="pf4-label">Offence (s)</span>
+                    <span class="pf4-value">{{ form.offence.value|default_if_none:"" }}</span>
+                </div>
+                <div class="pf4-field-line">
+                    <span class="pf4-label">Next Court Date</span>
+                    <span class="pf4-value">{{ form.next_court_date.value|default_if_none:"" }}</span>
+                </div>
             </div>
-            <div class="col-md-4">
-                <label class="fw-bold">Name</label>
-                <input type="text" value="{{ remand_details.name }}" disabled class="form-control">
-            </div>
-            <div class="col-md-4">
-                <label class="fw-bold">NIN</label>
-                <input type="text" value="{{ remand_details.nin }}" disabled class="form-control">
-            </div>
-            <div class="col-md-4">
-                <label class="fw-bold">Date Of Birth</label>
-                <input type="text" value="{{ remand_details.date_of_birth }}" disabled class="form-control">
-            </div>
-            <div class="col-md-4">
-                <label class="fw-bold">Age On Admission</label>
-                <input type="text" value="{{ remand_details.age_on_admission }}" disabled class="form-control">
-            </div>
-            <div class="col-md-4">
-                <label class="fw-bold">Son Of</label>
-                <input type="text" value="{{ remand_details.son_of }}" disabled class="form-control">
-            </div>
-            <div class="col-md-4">
-                <label class="fw-bold">Gender</label>
-                <input type="text" value="{{ remand_details.gender }}" disabled class="form-control">
+
+            <div class="pf4-col-right">
+                <div class="pf4-field-line">
+                    <span class="pf4-label">Prisoner's Number</span>
+                    <span class="pf4-value">{{ form.prisoner_number.value|default_if_none:"" }}</span>
+                </div>
+                <div class="pf4-field-line">
+                    <span class="pf4-label">Property Book Number</span>
+                    <span class="pf4-value"></span>
+                </div>
+                {% if photos %}
+                <div class="mt-2">
+                    {% for p in photos %}
+                        {% if forloop.first %}
+                        <div class="pf4-photo-box">
+                            <img src="{{ p.image.url }}" alt="{{ p.caption }}">
+                        </div>
+                        <div class="pf4-photo-caption">{{ p.get_photo_type_display }} — {{ p.prisoner_number }}</div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                <div class="d-flex flex-wrap gap-2 justify-content-md-end mt-2 d-print-none">
+                    {% for p in photos %}
+                    <form method="post" action="{% url 'delete_photo' p.photo_id %}" onsubmit="return confirm('Delete this photo?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-danger">{{ p.get_photo_type_display }} Delete</button>
+                    </form>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="pf4-photo-box mt-2"></div>
+                {% endif %}
             </div>
         </div>
-        <hr>
 
-        <div class="row g-3 mt-3">
-            <h6>Case & Sentence Details</h6>
-            <div class="col-md-4">
-                <label class="fw-bold">Date Of Admission</label>
-                <input type="text" value="{{ remand_details.date_of_admission }}" disabled class="form-control">
+        <div class="pf4-field-line">
+            <span class="pf4-label">Next of Kin Information</span>
+        </div>
+        <div class="pf4-field-line">
+            <span class="pf4-label">Name</span>
+            <span class="pf4-value">{{ form.next_of_kin_name.value|default_if_none:"" }}</span>
+        </div>
+        <div class="pf4-subline">
+            <div class="pf4-field-line">
+                <span class="pf4-label">Relationship</span>
+                <span class="pf4-value">{{ form.relationship.value|default_if_none:"" }}</span>
             </div>
-            <div class="col-md-4">
-                <label class="fw-bold">Court</label>
-                <input type="text" value="{{ remand_details.court }}" disabled class="form-control">
-            </div>
-            <div class="col-md-4">
-                <label class="fw-bold">Offence</label>
-                <input type="text" value="{{ remand_details.offence }}" disabled class="form-control">
+            <div class="pf4-field-line">
+                <span class="pf4-label">Tel. No.</span>
+                <span class="pf4-value">{{ form.telephone.value|default_if_none:"" }}</span>
             </div>
         </div>
-        <hr>
-
-        <div class="row g-3 mt-3">
-            <h6>Residence/Description & Other Information</h6>
-            <div class="col-md-4">
-                <label class="fw-bold">Next Of Kin</label>
-                <input type="text" value="{{ remand_details.next_of_kin_name }}" disabled class="form-control">
+        <div class="pf4-subline">
+            <div class="pf4-field-line">
+                <span class="pf4-label">District</span>
+                <span class="pf4-value">{{ form.district.value|default_if_none:"" }}</span>
             </div>
-            <div class="col-md-4">
-                <label class="fw-bold">Relationship</label>
-                <input type="text" value="{{ remand_details.relationship }}" disabled class="form-control">
-            </div>
-            <div class="col-md-4">
-                <label class="fw-bold">Telephone</label>
-                <input type="text" value="{{ remand_details.telephone }}" disabled class="form-control">
-            </div>
-            <div class="col-md-4">
-                <label class="fw-bold">District</label>
-                <input type="text" value="{{ remand_details.district }}" disabled class="form-control">
-            </div>
-            <div class="col-md-4">
-                <label class="fw-bold">Subcounty</label>
-                <input type="text" value="{{ remand_details.subcounty }}" disabled class="form-control">
-            </div>
-            <div class="col-md-4">
-                <label class="fw-bold">Parish</label>
-                <input type="text" value="{{ remand_details.parish }}" disabled class="form-control">
-            </div>
-            <div class="col-md-4">
-                <label class="fw-bold">Village</label>
-                <input type="text" value="{{ remand_details.village }}" disabled class="form-control">
-            </div>
-            <div class="col-md-4">
-                <label class="fw-bold">Place Of Residence</label>
-                <input type="text" value="{{ remand_details.place_of_residence }}" disabled class="form-control">
-            </div>
-            <div class="col-md-4">
-                <label class="fw-bold">Nationality</label>
-                <input type="text" value="{{ remand_details.nationality }}" disabled class="form-control">
+            <div class="pf4-field-line">
+                <span class="pf4-label">Sub county</span>
+                <span class="pf4-value">{{ form.subcounty.value|default_if_none:"" }}</span>
             </div>
         </div>
-        <hr>
-
-        <div class="row g-3 mt-3">
-            <div class="col-md-4">
-                <label class="fw-bold">Tribe</label>
-                <input type="text" value="{{ remand_details.tribe }}" disabled class="form-control">
+        <div class="pf4-subline">
+            <div class="pf4-field-line">
+                <span class="pf4-label">Village</span>
+                <span class="pf4-value">{{ form.village.value|default_if_none:"" }}</span>
             </div>
-            <div class="col-md-4">
-                <label class="fw-bold">Color Of Hair</label>
-                <input type="text" value="{{ remand_details.color_of_hair }}" disabled class="form-control">
-            </div>
-            <div class="col-md-4">
-                <label class="fw-bold">Religion</label>
-                <input type="text" value="{{ remand_details.religion }}" disabled class="form-control">
-            </div>
-            <div class="col-md-4">
-                <label class="fw-bold">Marital Status</label>
-                <input type="text" value="{{ remand_details.marital_status }}" disabled class="form-control">
-            </div>
-            <div class="col-md-6">
-                <label class="fw-bold">Occupation</label>
-                <input type="text" value="{{ remand_details.occupation }}" disabled class="form-control">
-            </div>
-            <div class="col-md-6">
-                <label class="fw-bold">Level Of Education</label>
-                <input type="text" value="{{ remand_details.level_of_education }}" disabled class="form-control">
-            </div>
-            <div class="col-md-12">
-                <label class="fw-bold">Body Description Of Markings</label>
-                <input type="text" value="{{ remand_details.body_description_of_markings }}" disabled class="form-control">
-            </div>
-
-            <div class="col-md-4">
-                <label class="fw-bold">Ward Allocated</label>
-                <input type="text" value="{{ remand_details.ward_allocated }}" disabled class="form-control">
+            <div class="pf4-field-line">
+                <span class="pf4-label">Parish</span>
+                <span class="pf4-value">{{ form.parish.value|default_if_none:"" }}</span>
             </div>
         </div>
-    </div>
 
+        <div class="pf4-rule"></div>
+        <div class="pf4-section-title">PERSONAL DESCRIPTION</div>
 
-    <hr>
-    <div class="d-flex gap-2 flex-wrap mb-3">
-        <a href="{% url 'prisoner_audit' 'remand' remand_details.prs_id %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-clock-history me-1"></i> Audit Trail</a>
-        <a href="{% url 'add_photo' 'remand' remand_details.prs_id %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-camera me-1"></i> Add Photo</a>
-        <a href="{% url 'add_marking' 'remand' remand_details.prs_id %}" class="btn btn-outline-info btn-sm"><i class="bi bi-pen me-1"></i> Add Marking</a>
+        <div class="pf4-subline">
+            <div class="pf4-field-line">
+                <span class="pf4-label">NIN</span>
+                <span class="pf4-value">{{ form.nin.value|default_if_none:"" }}</span>
+            </div>
+            <div class="pf4-field-line">
+                <span class="pf4-label">Date of Birth</span>
+                <span class="pf4-value">{{ form.date_of_birth.value|default_if_none:"" }}</span>
+            </div>
+            <div class="pf4-field-line">
+                <span class="pf4-label">Age on Admission</span>
+                <span class="pf4-value">{{ form.age_on_admission.value|default_if_none:"" }}</span>
+            </div>
+            <div class="pf4-field-line">
+                <span class="pf4-label">Gender</span>
+                <span class="pf4-value">{{ form.gender.value|default_if_none:"" }}</span>
+            </div>
+        </div>
 
-        {% comment %}
-        <a href="{% url 'add_fingerprint' 'remand' remand_details.prs_id %}" class="btn btn-outline-dark btn-sm"><i class="bi bi-fingerprint me-1"></i> Add Fingerprint</a>
-        {% endcomment %}
-    </div>
+        <div class="pf4-field-line">
+            <span class="pf4-label">Place of residence (District, County, Sub county, Village, and Parish)</span>
+        </div>
+        <div class="pf4-full-line">{{ form.place_of_residence.value|default_if_none:"" }}</div>
 
-    {# Show photos #}
-    {% if remand_details.photos %}
-    <hr>
-    <h6 class="fw-bold">Photos</h6>
-    <div class="d-flex flex-wrap gap-2">
-        {% for p in remand_details.photos %}
-        <div class="card" style="width: 140px;">
-            <img src="{{ p.image.url }}" class="card-img-top" alt="{{ p.caption }}">
-            <div class="card-body p-1 small text-center">{{ p.get_photo_type_display }}</div>
+        <div class="pf4-subline">
+            <div class="pf4-field-line">
+                <span class="pf4-label">Nationality</span>
+                <span class="pf4-value">{{ form.nationality.value|default_if_none:"" }}</span>
+            </div>
+            <div class="pf4-field-line">
+                <span class="pf4-label">Tribe</span>
+                <span class="pf4-value">{{ form.tribe.value|default_if_none:"" }}</span>
+            </div>
+            <div class="pf4-field-line">
+                <span class="pf4-label">Colour of hair</span>
+                <span class="pf4-value">{{ form.color_of_hair.value|default_if_none:"" }}</span>
+            </div>
+        </div>
+
+        <div class="pf4-subline">
+            <div class="pf4-field-line">
+                <span class="pf4-label">Religion</span>
+                <span class="pf4-value">{{ form.religion.value|default_if_none:"" }}</span>
+            </div>
+            <div class="pf4-field-line">
+                <span class="pf4-label">Marital Status</span>
+                <span class="pf4-value">{{ form.marital_status.value|default_if_none:"" }}</span>
+            </div>
+        </div>
+
+        <div class="pf4-subline">
+            <div class="pf4-field-line">
+                <span class="pf4-label">Occupation</span>
+                <span class="pf4-value">{{ form.occupation.value|default_if_none:"" }}</span>
+            </div>
+            <div class="pf4-field-line">
+                <span class="pf4-label">Level of Education</span>
+                <span class="pf4-value">{{ form.level_of_education.value|default_if_none:"" }}</span>
+            </div>
+        </div>
+
+        <div class="pf4-field-line">
+            <span class="pf4-label">Ward Allocated</span>
+            <span class="pf4-value">{{ remand_details.ward_allocated|default_if_none:"" }}</span>
+        </div>
+
+        <div class="pf4-field-line mt-2">
+            <span class="pf4-label">Description of marking on the body:</span>
+        </div>
+
+        {% if markings %}
+        {% for m in markings %}
+        <div class="pf4-marking-row">
+            <span class="pf4-marking-label">{{ m.get_body_part_display }} — {{ m.get_marking_type_display }}{% if m.size_cm %} ({{ m.size_cm }} cm){% endif %}:</span>
+            <span class="pf4-marking-value">{{ m.description }}</span>
         </div>
         {% endfor %}
+        {% else %}
+        <div class="pf4-full-line">{{ form.body_description_of_markings.value|default_if_none:"" }}</div>
+        {% endif %}
     </div>
-    {% endif %}
-
-    {# Show body markings #}
-    {% if remand_details.markings %}
-    <hr>
-    <h6 class="fw-bold">Body Markings</h6>
-    <ul>
-        {% for m in remand_details.markings %}
-        <li>{{ m.get_body_part_display }} — {{ m.get_marking_type_display }}: {{ m.description }}</li>
-        {% endfor %}
-    </ul>
-    {% endif %}
-
+</div>
 {% endblock %}

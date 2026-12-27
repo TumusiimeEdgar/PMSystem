@@ -6,7 +6,10 @@ class CurrentUserMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
-        set_current_user(getattr(request, "user", None))
+        user = getattr(request, "user", None)
+        if user is not None and not getattr(user, "is_authenticated", False):
+            user = None
+        set_current_user(user)
         try:
             response = self.get_response(request)
         finally:

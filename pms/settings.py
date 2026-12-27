@@ -140,9 +140,18 @@ LOGOUT_REDIRECT_URL = '/accounts/login/'
 
 MAILERS = {
     'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+        'OPTIONS': {
+            'host': 'smtp.gmail.com',
+            'port': 587,
+            'use_tls': True,
+            'username': 'edgertusiime@gmail.com',
+            'password': 'evov rrat xtmn npxp',
+            'timeout': 10,
+        },
     },
 }
+DEFAULT_FROM_EMAIL = 'edgertusiime@gmail.com'
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"

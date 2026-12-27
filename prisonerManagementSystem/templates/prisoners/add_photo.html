@@ -1,23 +1,69 @@
 {% extends 'base.html' %}
-{% load crispy_forms_tags %}
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h5 class="fw-bold mb-0">Upload Photo Of — {{ prisoner.prisoner_number }} {{ prisoner.name }}</h5>
     <a href="{% if prisoner_type == 'convict' %}{% url 'convict_details' prisoner.prs_id %}{% else %}{% url 'remand_details' prisoner.prs_id %}{% endif %}"
-       class="btn btn-outline-secondary btn-sm">Back</a>
+       class="btn btn-outline-secondary" id="back">Back</a>
 </div>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    {% endfor %}
+{% endif %}
+
+{% if form.errors %}
+    <div class="alert alert-danger" role="alert">
+        <strong>Please correct the following:</strong>
+        <ul class="mb-0 mt-2">
+            {% for field in form %}
+                {% for error in field.errors %}
+                    <li>{{ field.label }}: {{ error }}</li>
+                {% endfor %}
+            {% endfor %}
+            {% for error in form.non_field_errors %}
+                <li>{{ error }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endif %}
+
 <form method="post" enctype="multipart/form-data" class="card p-3 shadow-sm">
     {% csrf_token %}
 
-    {% crispy form %}
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label">{{ form.image.label }}</label>
+            {{ form.image }}
+            {% if form.image.errors %}<div class="text-danger small">{{ form.image.errors }}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">{{ form.photo_type.label }}</label>
+            {{ form.photo_type }}
+            {% if form.photo_type.errors %}<div class="text-danger small">{{ form.photo_type.errors }}</div>{% endif %}
+        </div>
+        <div class="col-md-8">
+            <label class="form-label">{{ form.caption.label }}</label>
+            {{ form.caption }}
+            {% if form.caption.errors %}<div class="text-danger small">{{ form.caption.errors }}</div>{% endif %}
+        </div>
+        <div class="col-md-4">
+            <div class="form-check mt-4">
+                {{ form.is_primary }}
+                <label class="form-check-label">{{ form.is_primary.label }}</label>
+            </div>
+            {% if form.is_primary.errors %}<div class="text-danger small">{{ form.is_primary.errors }}</div>{% endif %}
+        </div>
+    </div>
 
-    <div class="text-center mt-5 d-print-none">
+    <div class="text-center mt-4">
         <div class="d-inline-flex gap-3">
             <button type="submit" class="btn btn-primary px-4 py-2">Save</button>
-            <button class="btn btn-outline-secondary px-4 py-2" onclick="history.back()">
-                Cancel
-            </button>
+            <button type="button" class="btn btn-outline-secondary px-4 py-2" onclick="history.back()">Cancel</button>
         </div>
     </div>
 </form>

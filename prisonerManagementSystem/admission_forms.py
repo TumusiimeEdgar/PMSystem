@@ -1,12 +1,14 @@
+from crispy_forms.templatetags.crispy_forms_field import css_class
 from django import forms
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Submit, Layout, Row, Column, HTML, Div
 from django.core.exceptions import ValidationError
 
-from .models import Convict,Remand, Offence, Ward, Release, PrisonerPhoto, BodyMarking #FingerprintRecord
+from .models import Convict, Remand, Offence, Contact, Ward, Release, PrisonerPhoto, BodyMarking, \
+    RemandDischarge  # FingerprintRecord
 
 _REQUIRED_CONVICT = ('prisoner_number', 'name', 'son_of', 'sentence', 'court')
-_REQUIRED_REMAND = ('prisoner_number', 'name', 'son_of', 'date_of_admission', 'court')
+_REQUIRED_REMAND = ('prisoner_number', 'name', 'son_of', 'date_of_admission', 'offence', 'court')
 
 class OffenceForm(forms.ModelForm):
     class Meta:
@@ -70,6 +72,45 @@ class WardForm(forms.ModelForm):
                 )
 
             )
+
+class ContactForm(forms.ModelForm):
+    class Meta:
+        model = Contact
+        fields = '__all__'
+        widgets = {
+            'name': forms.TextInput(attrs={'class': 'form-control'}),
+            'email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'example@gmail.com'}),
+            'subject': forms.TextInput(attrs={'class': 'form-control'}),
+            'message': forms.Textarea(attrs={'class': 'form-control', 'rows': 5}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+            Div(
+                Row(
+                    Column('name', css_class="col-md-12")
+                ),
+                Row(
+                    Column('subject', css_class="col-md-12")
+                ),
+                Row(
+                    Column('email', css_class="col-md-12")
+                ),
+                Row(
+                    Column('message', css_class="col-md-12")
+                ),
+            ),
+            # Div(
+            #     Submit('submit', 'Send Message', css_class='btn btn-outline-primary w-50'),
+            #     HTML('<a href="{% url \'home\' %}" class="btn btn-outline-secondary w-50">Cancel</a>'),
+            #     css_class='d-flex gap-2 mt-4',
+            # ),
+        )
+
 
 
 class ConvictForm(forms.ModelForm):
@@ -190,9 +231,8 @@ class ConvictForm(forms.ModelForm):
                         Column('occupation', css_class='col-md-3'),
                     ),
                     Row(
-                        Column('level_of_education', css_class='col-md-4'),
-                        Column('body_description_of_markings', css_class='col-md-4'),
-                        Column('ward_allocated', css_class='col-md-4'),
+                        Column('level_of_education', css_class='col-md-6'),
+                        Column('ward_allocated', css_class='col-md-6'),
                     ),
                     css_class='tab-pane fade p-3',
                     css_id='description'
@@ -225,6 +265,10 @@ class ConvictForm(forms.ModelForm):
         return num
 
 class ConvictViewForm(ConvictForm):
+    class Meta:
+        model = Convict
+        fields = "__all__"
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for field in self.fields.values():
@@ -349,9 +393,8 @@ class RemandForm(forms.ModelForm):
                         Column('occupation', css_class='col-md-3'),
                     ),
                     Row(
-                        Column('level_of_education', css_class='col-md-4'),
-                        Column('body_description_of_markings', css_class='col-md-4'),
-                        Column('ward_allocated', css_class='col-md-4'),
+                        Column('level_of_education', css_class='col-md-6'),
+                        Column('ward_allocated', css_class='col-md-6'),
                     ),
                     css_class='tab-pane fade p-3',
                     css_id='description'
@@ -385,6 +428,10 @@ class RemandForm(forms.ModelForm):
 
 
 class RemandViewForm(RemandForm):
+    class Meta:
+        model = Remand
+        fields = "__all__"
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for field in self.fields.values():
@@ -399,53 +446,53 @@ class ReleaseForm(forms.ModelForm):
     class Meta:
         model = Release
         fields = (
-            'release_date', 'release_type', 'authority', 'conditions',
-            'witness_name', 'witness_contact', 'next_of_kin_notified',
-            'properties_returned', 'remarks',
+            "release_date",
+            "release_type",
+            "witness_name",
+            "witness_contact",
+            "next_of_kin_notified",
+            "properties_returned",
+            "remarks",
         )
         widgets = {
-            'release_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
-            'conditions': forms.Textarea(attrs={'class': 'form-control', 'rows': 2}),
-            'properties_returned': forms.Textarea(attrs={'class': 'form-control', 'rows': 2}),
-            'remarks': forms.Textarea(attrs={'class': 'form-control', 'rows': 2}),
+            "release_date": forms.DateInput(
+                attrs={"class": "form-control", "type": "date"}
+            ),
+            "release_type": forms.Select(attrs={"class": "form-control"}),
+            "witness_name": forms.TextInput(attrs={"class": "form-control"}),
+            "witness_contact": forms.TextInput(attrs={"class": "form-control"}),
+            "next_of_kin_notified": forms.CheckboxInput(
+                attrs={"class": "form-check-input"}
+            ),
+            "properties_returned": forms.Textarea(
+                attrs={"class": "form-control", "rows": 2}
+            ),
+            "remarks": forms.Textarea(
+                attrs={"class": "form-control", "rows": 2}
+            ),
+        }
+        labels = {
+            "release_date": "Release Date",
+            "release_type": "Release Type",
+            "witness_name": "Witness Name",
+            "witness_contact": "Witness Contact",
+            "next_of_kin_notified": "Next Of Kin Notified",
+            "properties_returned": "Properties Returned",
+            "remarks": "Remarks",
         }
 
     def __init__(self, *args, convict=None, user=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.convict = convict
         self.user = user
-        self.fields['authority'].widget.attrs.update({'class': 'form-control'})
-        self.fields['witness_name'].widget.attrs.update({'class': 'form-control'})
-        self.fields['witness_contact'].widget.attrs.update({'class': 'form-control'})
 
-        self.helper = FormHelper()
-        self.helper.form_method = 'post'
-        self.helper.form_tag = False
-        self.helper.disable_csrf = True
-        self.helper.layout = Layout(
-            Row(
-                Column('release_date', css_class='col-md-4'),
-                Column('release_type', css_class='col-md-4'),
-                Column('authority', css_class='col-md-4'),
-            ),
-            Row(
-                Column('witness_name', css_class='col-md-6'),
-                Column('witness_contact', css_class='col-md-6'),
-            ),
-            Row(
-                Column('conditions', css_class='col-md-6'),
-                Column('properties_returned', css_class='col-md-6'),
-            ),
-            Row(
-                Column('remarks', css_class='col-md-8'),
-                Column('next_of_kin_notified', css_class='col-md-4'),
-            ),
-            Div(
-                Submit('submit', 'Confirm Release', css_class='btn btn-danger px-4'),
-                HTML("<a href='{% url \'convict_details\' convict.prs_id %}' class='btn btn-outline-secondary'>Cancel</a>"),
-                css_class='d-flex gap-2 mt-4',
-            ),
-        )
+    def clean(self):
+        cleaned = super().clean()
+        if self.convict is None:
+            raise forms.ValidationError("A convict is required for release.")
+        if self.user is None or not getattr(self.user, "is_authenticated", False):
+            raise forms.ValidationError("An authenticated user is required.")
+        return cleaned
 
     def save(self, commit=True):
         obj = super().save(commit=False)
@@ -456,14 +503,133 @@ class ReleaseForm(forms.ModelForm):
         return obj
 
 
+class RemandDischargeForm(forms.ModelForm):
+    class Meta:
+        model = RemandDischarge
+        fields = (
+            "discharge_date",
+            "discharge_type",
+            "court",
+            "witness_name",
+            "witness_contact",
+            "next_of_kin_notified",
+            "properties_returned",
+            "remarks",
+        )
+        widgets = {
+            "discharge_date": forms.DateInput(
+                attrs={"class": "form-control", "type": "date"}
+            ),
+            "discharge_type": forms.Select(attrs={"class": "form-control"}),
+            "court": forms.TextInput(attrs={"class": "form-control"}),
+            "witness_name": forms.TextInput(attrs={"class": "form-control"}),
+            "witness_contact": forms.TextInput(attrs={"class": "form-control"}),
+            "next_of_kin_notified": forms.CheckboxInput(
+                attrs={"class": "form-check-input"}
+            ),
+            "properties_returned": forms.Textarea(
+                attrs={"class": "form-control", "rows": 2}
+            ),
+            "remarks": forms.Textarea(
+                attrs={"class": "form-control", "rows": 2}
+            ),
+        }
+        labels = {
+            "discharge_date": "Discharge Date",
+            "discharge_type": "Discharge Type",
+            "court": "Court",
+            "witness_name": "Witness Name",
+            "witness_contact": "Witness Contact",
+            "next_of_kin_notified": "Next Of Kin Notified",
+            "properties_returned": "Properties Returned",
+            "remarks": "Remarks",
+        }
+
+    def __init__(self, *args, remand=None, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.remand = remand
+        self.user = user
+
+    def clean(self):
+        cleaned = super().clean()
+        if self.remand is None:
+            raise forms.ValidationError("A remand is required for discharge.")
+        if self.user is None or not getattr(self.user, "is_authenticated", False):
+            raise forms.ValidationError("An authenticated user is required.")
+        return cleaned
+
+    def save(self, commit=True):
+        obj = super().save(commit=False)
+        obj.remand = self.remand
+        obj.discharged_by = self.user
+        if commit:
+            obj.save()
+        return obj
+
+
 class PrisonerPhotoForm(forms.ModelForm):
     class Meta:
         model = PrisonerPhoto
-        fields = ('image', 'photo_type', 'caption', 'is_primary')
+        fields = ("image", "photo_type", "caption", "is_primary")
         widgets = {
-            'caption': forms.TextInput(attrs={'class': 'form-control'}),
-            'image': forms.ClearableFileInput(attrs={'class': 'form-control'}),
+            "image": forms.ClearableFileInput(
+                attrs={"class": "form-control", "accept": "image/*"}
+            ),
+            "photo_type": forms.Select(attrs={"class": "form-control"}),
+            "caption": forms.TextInput(attrs={"class": "form-control"}),
+            "is_primary": forms.CheckboxInput(
+                attrs={"class": "form-check-input"}
+            ),
         }
+        labels = {
+            "image": "Image",
+            "photo_type": "Photo Type",
+            "caption": "Caption",
+            "is_primary": "Is Primary",
+        }
+
+    def clean_image(self):
+        image = self.cleaned_data.get("image")
+        if image is None:
+            raise forms.ValidationError("Please select an image file.")
+        if image.size > 5 * 1024 * 1024:
+            raise forms.ValidationError(
+                "Image is too large. Maximum allowed size is 5 MB."
+            )
+        return image
+
+
+class BodyMarkingForm(forms.ModelForm):
+    class Meta:
+        model = BodyMarking
+        fields = (
+            "body_part", "marking_type", "description", "size_cm", "photo",
+        )
+        widgets = {
+            "body_part": forms.Select(attrs={"class": "form-control"}),
+            "marking_type": forms.Select(attrs={"class": "form-control"}),
+            "description": forms.TextInput(attrs={"class": "form-control"}),
+            "size_cm": forms.TextInput(attrs={"class": "form-control"}),
+            "photo": forms.ClearableFileInput(
+                attrs={"class": "form-control", "accept": "image/*"}
+            ),
+        }
+        labels = {
+            "body_part": "Body Part",
+            "marking_type": "Marking Type",
+            "description": "Description",
+            "size_cm": "Size (Cm)",
+            "photo": "Photo",
+        }
+
+    def clean_photo(self):
+        photo = self.cleaned_data.get("photo")
+        if photo and photo.size > 5 * 1024 * 1024:
+            raise forms.ValidationError(
+                "Photo is too large. Maximum allowed size is 5 MB."
+            )
+        return photo
+
 
 
 # class FingerprintRecordForm(forms.ModelForm):
@@ -475,13 +641,3 @@ class PrisonerPhotoForm(forms.ModelForm):
 #             'afis_id': forms.TextInput(attrs={'class': 'form-control'}),
 #         }
 
-
-class BodyMarkingForm(forms.ModelForm):
-    class Meta:
-        model = BodyMarking
-        fields = ('body_part', 'marking_type', 'description', 'size_cm', 'photo')
-        widgets = {
-            'description': forms.TextInput(attrs={'class': 'form-control'}),
-            'size_cm': forms.TextInput(attrs={'class': 'form-control'}),
-            'photo': forms.ClearableFileInput(attrs={'class': 'form-control'}),
-        }

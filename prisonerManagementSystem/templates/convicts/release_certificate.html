@@ -1,5 +1,6 @@
-{% load static %}
 <!DOCTYPE html>
+{% load static %}
+
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -49,14 +50,6 @@
                 <tr>
                     <th scope="row">Release Type</th>
                     <td>{{ release.get_release_type_display }}</td>
-                </tr>
-                <tr>
-                    <th scope="row">Authority</th>
-                    <td>{{ release.authority }}</td>
-                </tr>
-                <tr>
-                    <th scope="row">Conditions</th>
-                    <td>{{ release.conditions|default:"None" }}</td>
                 </tr>
                 <tr>
                     <th scope="row">Released By</th>

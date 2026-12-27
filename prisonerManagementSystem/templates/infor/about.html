@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+
+{% block title %}About | Uganda Prisons Service{% endblock %}
+
+{% block content %}
+
+<div class="about-page">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div>
+            <div class="about-title">{{ about.title }}</div>
+            <div class="about-title-rule"></div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="about-text">
+                {{ about.about_text|linebreaks }}
+            </div>
+
+            {% if about.challenges_text %}
+            <div class="about-highlight-heading">{{ about.challenges_title }}</div>
+            <div class="about-text">
+                {{ about.challenges_text|linebreaks }}
+            </div>
+            {% endif %}
+
+            {% if about.modern_era_text %}
+            <div class="about-highlight-heading">{{ about.modern_era_title }}</div>
+            <div class="about-text">
+                {{ about.modern_era_text|linebreaks }}
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="col-lg-5">
+            <div class="about-accordion mb-4">
+                <div class="about-accordion-item">
+                    <button class="about-accordion-header" type="button" data-bs-toggle="collapse" data-bs-target="#visionCollapse">
+                        <span class="about-accordion-icon">+</span>
+                        <span>OUR VISION</span>
+                    </button>
+                    <div id="visionCollapse" class="collapse">
+                        <div class="about-accordion-body">
+                            {{ about.vision|default:"To be a center of excellence in correctional services."|linebreaks }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="about-accordion-item">
+                    <button class="about-accordion-header" type="button" data-bs-toggle="collapse" data-bs-target="#missionCollapse">
+                        <span class="about-accordion-icon">+</span>
+                        <span>OUR MISSION</span>
+                    </button>
+                    <div id="missionCollapse" class="collapse">
+                        <div class="about-accordion-body">
+                            {{ about.mission|default:"To provide safe, secure, and humane custody and rehabilitation of offenders."|linebreaks }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="about-accordion-item">
+                    <button class="about-accordion-header" type="button" data-bs-toggle="collapse" data-bs-target="#goalCollapse">
+                        <span class="about-accordion-icon">+</span>
+                        <span>GOAL</span>
+                    </button>
+                    <div id="goalCollapse" class="collapse">
+                        <div class="about-accordion-body">
+                            {{ about.goal|default:"To promote rehabilitation, reintegration, and public safety."|linebreaks }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="about-values-box mb-4">
+                <div class="about-values-header">Core Values</div>
+                <div class="about-values-body">
+                    <p><strong>Professionalism:</strong> We shall adhere to the professional codes of conduct, exhibit a high degree of competence and best practices as prescribed for a given profession in the Public Service.</p>
+                    <p><strong>Reliability:</strong> We shall be accountable, trustworthy, effective and efficient in conducting our work.</p>
+                    <p><strong>Integrity:</strong> We shall uphold our ethical values, serve with honesty and maintain zero tolerance to corruption.</p>
+                    <p><strong>Security:</strong> We shall at all times ensure safety and security of our clients and the safety of prisons property.</p>
+                    <p><strong>Oneness:</strong> We shall exhibit unity of purpose in all aspects of prisons work.</p>
+                    <p><strong>Nationalistic:</strong> We shall be nationalistic in outlook, character and practices.</p>
+                    <p><strong>Discipline:</strong> We shall always behave in a manner that conforms with the rules, regulations, codes of conduct and ethics.</p>
+                </div>
+            </div>
+
+            <div class="row g-3">
+    <div class="col-md-6">
+        <div class="about-stats-box h-100">
+            <h6>Current Structure &amp; Statistics</h6>
+            <ul>
+                <li><strong>Prison Units:</strong> {{ stats.prison_units }}</li>
+                <li><strong>Regional Administration:</strong> {{ stats.regional_administration }}</li>
+                <li><strong>Academy &amp; Training School:</strong> {{ stats.academy_training_school }}</li>
+                <li><strong>District Administrative Units:</strong> {{ stats.district_administrative_units }}</li>
+            </ul>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="about-stats-box h-100">
+            <h6>Staff Category</h6>
+            <ul>
+                <li><strong>Uniformed:</strong> {{ stats.uniformed_percent }}%</li>
+                <li><strong>Non-Uniformed:</strong> {{ stats.non_uniformed_percent }}%</li>
+            </ul>
+            <h6 class="mt-3">Staff Proportion by Gender</h6>
+            <ul>
+                <li><strong>Male:</strong> {{ stats.male_percent }}%</li>
+                <li><strong>Female:</strong> {{ stats.female_percent }}%</li>
+            </ul>
+        </div>
+    </div>
+</div>
+        </div>
+    </div>
+
+    <hr class="my-4">
+
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <div class="about-values-box">
+                <div class="about-values-header">Functions Of Uganda Prisons Service</div>
+            </div>
+        </div>
+        <div class="col-lg-9">
+            <div class="about-section-heading">Functions Of Uganda Prisons Service</div>
+            <div class="about-title-rule"></div>
+            <ul class="about-objective-list">
+                <li>To ensure that every person retained legally in a prison is kept in humane, safe custody, provided in court when required until lawfully discharged or removed from prison.</li>
+                <li>To facilitate the social rehabilitation and reformation of prisoners through specific training and educational programmes.</li>
+                <li>To facilitate the reintegration of prisoners into their communities.</li>
+                <li>To ensure performance by prisoners of work reasonably necessary for the effective management of prisons.</li>
+                <li>To perform other such functions as the Minister after consultation with the Prisons Authority, may from time to time assign to the service.</li>
+            </ul>
+
+            <div class="about-highlight-heading mt-4">Key Strategic Objectives</div>
+            <ul class="about-objective-list">
+                <li>Provide safe, secure and humane custodial services for transformation of prisoners.</li>
+                <li>Provide rehabilitation and reintegration services for the transformation of offenders.</li>
+                <li>Promote access to Justice.</li>
+                <li>Enhance prison production and productivity while facilitating the delivery of correctional services.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

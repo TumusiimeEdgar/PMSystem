@@ -27,6 +27,85 @@ class Offence(models.Model):
     def __str__(self):
         return self.offence
 
+class About(models.Model):
+    title = models.CharField(max_length=200, default="About Uganda Prisons Service")
+    about_text = models.TextField(
+        help_text="Main about message (supports line breaks)"
+    )
+    challenges_title = models.CharField(
+        max_length=200,
+        default="Challenges and Reforms (1958–1988)",
+    )
+    challenges_text = models.TextField(
+        blank=True,
+        help_text="Challenges and reforms content",
+    )
+    modern_era_title = models.CharField(
+        max_length=200,
+        default="Modern Era and Transformation (1988–Present)",
+    )
+    modern_era_text = models.TextField(
+        blank=True,
+        help_text="Modern era and transformation content",
+    )
+    vision = models.TextField(blank=True)
+    mission = models.TextField(blank=True)
+    goal = models.TextField(blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "About Page"
+        verbose_name_plural = "About Page"
+
+    def __str__(self):
+        return self.title
+
+class AboutStatistics(models.Model):
+    about = models.OneToOneField(
+        About,
+        on_delete=models.CASCADE,
+        related_name="statistics",
+    )
+    prison_units = models.PositiveIntegerField(default=266)
+    regional_administration = models.PositiveIntegerField(default=19)
+    academy_training_school = models.PositiveIntegerField(default=3333)
+    district_administrative_units = models.PositiveIntegerField(default=43)
+
+    uniformed_percent = models.DecimalField(
+        max_digits=5, decimal_places=1, default=96.4
+    )
+    non_uniformed_percent = models.DecimalField(
+        max_digits=5, decimal_places=1, default=3.6
+    )
+    male_percent = models.DecimalField(
+        max_digits=5, decimal_places=1, default=70.3
+    )
+    female_percent = models.DecimalField(
+        max_digits=5, decimal_places=1, default=29.7
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "About Statistics"
+        verbose_name_plural = "About Statistics"
+
+    def __str__(self):
+        return f"Statistics for {self.about.title}"
+
+class Contact(models.Model):
+    id = models.AutoField(primary_key=True)
+    name = models.CharField(max_length=50)
+    email = models.EmailField()
+    subject =models.CharField(max_length=200, blank=True)
+    message = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    is_read = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ['created_at']
+
+    def __str__(self):
+        return f'New Message From {self.name} - {self.subject}'
 
 class Prison(models.Model):
     prison_name = models.CharField(max_length=100, unique=True)
@@ -75,7 +154,6 @@ class _PrisonerBase(models.Model):
     marital_status = models.CharField(max_length=100, null=True, blank=True)
     occupation = models.CharField(max_length=100, null=True, blank=True)
     level_of_education = models.CharField(max_length=100, null=True, blank=True)
-    body_description_of_markings = models.CharField(max_length=255, null=True, blank=True, help_text="BodyMarking records.",)
     ward_allocated = models.ForeignKey(Ward, on_delete=models.PROTECT, related_name='%(class)s_set')
     prison = models.ForeignKey(Prison, on_delete=models.PROTECT, null=True, blank=True, related_name='%(class)s_set')
 
@@ -142,7 +220,6 @@ class SoftDeleteQuerySet(models.QuerySet):
     def dead(self):
         return self.filter(deleted_at__isnull=False)
 
-
 class SoftDeleteManager(models.Manager):
     def get_queryset(self):
         return SoftDeleteQuerySet(self.model, using=self._db).filter(
@@ -177,6 +254,7 @@ class PrisonerEvent(models.Model):
         ("deleted", "Soft-deleted"),
         ("restored", "Restored"),
         ("released", "Released"),
+        ("discharged", "Discharged"),
         ("transferred", "Transferred"),
         ("photo_added", "Photo added"),
         ("marking_added", "Body marking added"),
@@ -217,31 +295,20 @@ class PrisonerEvent(models.Model):
 
 class Release(models.Model):
     RELEASE_TYPE_CHOICES = [
-        ("sentence_completed", "Sentence completed"),
-        ("court_order", "Court order / acquittal"),
-        ("bail", "Bail / bond"),
-        ("compassionate", "Compassionate release"),
-        ("transfer", "Transferred out"),
+        ("sentence_completed", "Sentence Completed"),
+        ("court_order", "Court Order / Acquittal"),
+        ("bail", "Bail / Bond"),
+        ("transfer", "Transferred"),
         ("death", "Deceased"),
     ]
 
     release_id = models.AutoField(primary_key=True)
     convict = models.OneToOneField(
-        Convict,
-        on_delete=models.PROTECT,
-        related_name="release_record",
+        Convict, on_delete=models.PROTECT, related_name="release_record"
     )
     release_date = models.DateField(default=date.today)
     release_type = models.CharField(
         max_length=30, choices=RELEASE_TYPE_CHOICES, default="sentence_completed"
-    )
-    authority = models.CharField(
-        max_length=200,
-        help_text="Court order number, File, or Officer's instruction",
-    )
-    conditions = models.TextField(
-        blank=True,
-        help_text="Any conditions on release",
     )
     released_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -251,9 +318,7 @@ class Release(models.Model):
     witness_name = models.CharField(max_length=100, blank=True)
     witness_contact = models.CharField(max_length=30, blank=True)
     next_of_kin_notified = models.BooleanField(default=False)
-    properties_returned = models.TextField(
-        blank=True, help_text="Items returned to prisoner on release"
-    )
+    properties_returned = models.TextField(blank=True)
     remarks = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -264,6 +329,46 @@ class Release(models.Model):
         return f"Release {self.convict.prisoner_number} on {self.release_date}"
 
 
+class RemandDischarge(models.Model):
+    DISCHARGE_TYPE_CHOICES = [
+        ("m_court_session", "Magistrate Court Session (G1)"),
+        ("cm_court_session", "Chief Magistrate Court Session"),
+        ("h_court_session", "High Court Session"),
+        ("ca_court_session", "Court Of Appeal Session"),
+        ("civil_court_session", "Civil Court Session"),
+        ("pw", "Production Warrant"),
+        ("court_acquittal", "Court Acquittal"),
+        ("other", "Other"),
+    ]
+
+    discharge_id = models.AutoField(primary_key=True)
+    remand = models.OneToOneField(
+        Remand, on_delete=models.PROTECT, related_name="discharge_record"
+    )
+    discharge_date = models.DateField(default=date.today)
+    discharge_type = models.CharField(
+        max_length=30, choices=DISCHARGE_TYPE_CHOICES, default="court_acquittal"
+    )
+    court = models.CharField(max_length=200)
+    discharged_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="remand_discharges_performed",
+    )
+    witness_name = models.CharField(max_length=100, blank=True)
+    witness_contact = models.CharField(max_length=30, blank=True)
+    next_of_kin_notified = models.BooleanField(default=False)
+    properties_returned = models.TextField(blank=True)
+    remarks = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("-discharge_date",)
+
+    def __str__(self):
+        return f"Discharge {self.remand.prisoner_number} on {self.discharge_date}"
+
+
 def prisoner_photo_upload_to(instance, filename):
     safe_num = re.sub(r"[^A-Za-z0-9_-]", "_", str(instance.prisoner_number))
     return f"photos/{safe_num}/{filename}"
@@ -272,15 +377,19 @@ def prisoner_photo_upload_to(instance, filename):
 class PrisonerPhoto(models.Model):
     PHOTO_TYPE_CHOICES = [
         ("face", "Face"),
-        ("full_body", "Full body"),
-        ("marking", "Body marking"),
+        ("full_body", "Full Body"),
+        ("marking", "Body Marking"),
         ("other", "Other"),
+    ]
+    PRISONER_TYPE_CHOICES = [
+        ("convict", "Convict"),
+        ("remand", "Remand"),
     ]
 
     photo_id = models.AutoField(primary_key=True)
     prisoner_type = models.CharField(
         max_length=10,
-        choices=[("Convict", "Convict"), ("Remand", "Remand")],
+        choices=PRISONER_TYPE_CHOICES,
         db_index=True,
     )
     prisoner_id = models.IntegerField(db_index=True)
@@ -320,11 +429,11 @@ class PrisonerPhoto(models.Model):
 class BodyMarking(models.Model):
     BODY_PART_CHOICES = [
         ("head", "Head"), ("face", "Face"), ("neck", "Neck"),
-        ("left_arm", "Left arm"), ("right_arm", "Right arm"),
-        ("left_hand", "Left hand"), ("right_hand", "Right hand"),
+        ("left_arm", "Left Arm"), ("right_arm", "Right Arm"),
+        ("left_hand", "Left Hand"), ("right_hand", "Right Hand"),
         ("chest", "Chest"), ("abdomen", "Abdomen"), ("back", "Back"),
-        ("left_leg", "Left leg"), ("right_leg", "Right leg"),
-        ("left_foot", "Left foot"), ("right_foot", "Right foot"),
+        ("left_leg", "Left Leg"), ("right_leg", "Right Leg"),
+        ("left_foot", "Left Foot"), ("right_foot", "Right Foot"),
         ("other", "Other"),
     ]
     MARKING_TYPE_CHOICES = [
@@ -337,26 +446,31 @@ class BodyMarking(models.Model):
         ("deformity", "Deformity"),
         ("other", "Other"),
     ]
+    PRISONER_TYPE_CHOICES = [
+        ("convict", "Convict"),
+        ("remand", "Remand"),
+    ]
 
     marking_id = models.AutoField(primary_key=True)
     prisoner_type = models.CharField(
         max_length=10,
-        choices=[("convict", "Convict"), ("remand", "Remand")],
+        choices=PRISONER_TYPE_CHOICES,
         db_index=True,
     )
     prisoner_id = models.IntegerField(db_index=True)
     prisoner_number = models.CharField(max_length=10, db_index=True)
 
-    body_part = models.CharField(max_length=20, choices=BODY_PART_CHOICES, db_index=True)
-    marking_type = models.CharField(max_length=20, choices=MARKING_TYPE_CHOICES, db_index=True)
-    description = models.CharField(max_length=255)
-    size_cm = models.CharField(
-        max_length=30, blank=True,
-        help_text="Approximate size, e.g. '3x2' or 'small'",
+    body_part = models.CharField(
+        max_length=20, choices=BODY_PART_CHOICES, db_index=True
     )
+    marking_type = models.CharField(
+        max_length=20, choices=MARKING_TYPE_CHOICES, db_index=True
+    )
+    description = models.CharField(max_length=255)
+    size_cm = models.CharField(max_length=30, blank=True)
     photo = models.ImageField(
-        upload_to=prisoner_photo_upload_to, null=True, blank=True,
-        help_text="Optional close-up photo of the marking",
+        upload_to=prisoner_photo_upload_to,
+        null=True, blank=True,
     )
     recorded_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -373,7 +487,11 @@ class BodyMarking(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.prisoner_number} — {self.get_marking_type_display()} on {self.get_body_part_display()}"
+        return (
+            f"{self.prisoner_number} — "
+            f"{self.get_marking_type_display()} on "
+            f"{self.get_body_part_display()}"
+        )
 
 
 # class FingerprintRecord(models.Model):
