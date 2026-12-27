@@ -13,13 +13,12 @@
     <link rel="stylesheet" href="{% static 'css/pms.css' %}">
 </head>
 <body>
-
     <div class="offcanvas offcanvas-start text-white" tabindex="-1" id="sidebarOffcanvas" aria-labelledby="sidebarOffcanvasLabel">
         <div class="offcanvas-header border-bottom border-secondary bg-dark">
             <div>
-                <small class="text-secondary d-block">
-                    {{ station_name.prison_name|default:"Uganda Prison Service" }}
-                </small>
+                <h5 class="offcanvas-title text-secondary d-block fw-bold">
+                    <i class="bi bi-building-lock me-2"></i>Main Menu
+                </h5>
             </div>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
         </div>
@@ -58,7 +57,7 @@
                     </a>
                 </li>
             </ul>
-            <hr class="text-secondary mx-3">
+            <hr class="text-secondary mx-3 my-2">
             <ul class="nav flex-column navv-pills p-3">
                 <li class="nav-item mb-1">
                     <a class="nav-link text-white d-flex align-items-center gap-3 rounded-3 px-3 py-2" href="{% url 'about_us' %}">
@@ -88,7 +87,6 @@
             </div>
         </div>
     </div>
-
 
     <div class="container-fluid p-0">
         <nav class="navbar navbar-expand-lg bg-dark sticky-top px-3 px-sm-4 py-3 shadow-sm">
@@ -153,39 +151,41 @@
             </div>
 
             <div class="text-center text-secondary small mt-4 py-3 border-top">
-    <footer class="pms-footer d-print-none">
-        <div class="pms-footer-line">
-            PMS &copy; ReneTechHub 2026 &bull; {{ station_name.prison_name|default:"Uganda Prison Service" }}
-        </div>
+                <footer class="pms-footer d-print-none">
+                    <div class="pms-footer-line">
+                        PMS &copy; ReneTechHub 2026 &bull; {{ station_name.prison_name|default:"Uganda Prison Service"
+                        }}
+                    </div>
 
-        <ul class="pms-footer-links">
-            <li>
-                <i class="bi bi-telephone"></i>
-                <a href="tel:+256783717404">+256 783 717 404</a>
-            </li>
-            <li>
-                <i class="bi bi-whatsapp"></i>
-                <a href="https://wa.me/256704823503" target="_blank" rel="noopener">+256 704 823 503</a>
-            </li>
-            <li>
-                <i class="bi bi-facebook"></i>
-                <a href="https://facebook.com/tumusiime.edgar.54" target="_blank" rel="noopener">Facebook</a>
-            </li>
-            <li>
-                <i class="bi bi-twitter-x"></i>
-                <a href="https://x.com/tumusiime_ed" target="_blank" rel="noopener">Tweet</a>
-            </li>
-            <li>
-                <i class="bi bi-linkedin"></i>
-                <a href="https://linkedin.com/in/tumusiime-edgar-42b09b122/" target="_blank" rel="noopener">LinkedIn</a>
-            </li>
-            <li>
-                <i class="bi bi-github"></i>
-                <a href="https://github.com/TumusiimeEdgar" target="_blank" rel="noopener">GitHub</a>
-            </li>
-        </ul>
-    </footer>
-</div>
+                    <ul class="pms-footer-links">
+                        <li>
+                            <i class="bi bi-telephone"></i>
+                            <a href="tel:+256783717404">+256 783 717 404</a>
+                        </li>
+                        <li>
+                            <i class="bi bi-whatsapp"></i>
+                            <a href="https://wa.me/256704823503" target="_blank" rel="noopener">+256 704 823 503</a>
+                        </li>
+                        <li>
+                            <i class="bi bi-facebook"></i>
+                            <a href="https://facebook.com/tumusiime.edgar.54" target="_blank"
+                               rel="noopener">Facebook</a>
+                        </li>
+                        <li>
+                            <i class="bi bi-twitter-x"></i>
+                            <a href="https://x.com/tumusiime_ed" target="_blank" rel="noopener">Tweet</a>
+                        </li>
+                        <li>
+                            <i class="bi bi-linkedin"></i>
+                            <a href="https://linkedin.com/in/tumusiime-edgar-42b09b122/" target="_blank" rel="noopener">LinkedIn</a>
+                        </li>
+                        <li>
+                            <i class="bi bi-github"></i>
+                            <a href="https://github.com/TumusiimeEdgar" target="_blank" rel="noopener">GitHub</a>
+                        </li>
+                    </ul>
+                </footer>
+            </div>
         </div>
     </div>
 
@@ -225,7 +225,6 @@
             });
         });
     </script>
-
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
             integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
             crossorigin="anonymous"></script>

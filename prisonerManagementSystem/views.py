@@ -112,6 +112,18 @@ def home_view(request):
     active_convicts = Convict.objects.filter(release_record__isnull=True)
     active_remands = Remand.objects.filter(discharge_record__isnull=True)
 
+    discharge_count = PrisonerEvent.objects.filter(
+        action = "discharged", timestamp__date=today
+    ).values("prisoner_number").distinct().count()
+
+    release_count = PrisonerEvent.objects.filter(
+        action = "released", timestamp__date=today
+    ).values("prisoner_number").distinct().count()
+
+    transferred_count = PrisonerEvent.objects.filter(
+        action = "transferred", timestamp__date=today
+    ).values("prisoner_number").distinct().count()
+
     releases_due = (
         active_convicts.filter(epd__gte=today, epd__lte=horizon_release)
         .select_related("ward_allocated")
@@ -176,6 +188,9 @@ def home_view(request):
         "total_convicts": active_convicts.count(),
         "total_remands": active_remands.count(),
         "total_prisoners": active_convicts.count() + active_remands.count(),
+        "discharge_count": discharge_count,
+        "release_count": release_count,
+        "transferred_count": transferred_count,
         "releases_due": releases_due,
         "hearings_due": hearings_due,
         "releasing_today": releasing_today,

@@ -162,6 +162,7 @@ body {
 }
 
 .stat-label {
+    white-space: nowrap;
     font-size: 0.78rem;
     letter-spacing: 0.03em;
     text-transform: uppercase;
@@ -275,14 +276,6 @@ body {
 
     .stat-icon .fs-4 {
         font-size: 1.15rem !important;
-    }
-
-    .stat-value {
-        font-size: 1.25rem;
-    }
-
-    .stat-label {
-        font-size: 0.68rem;
     }
 
     .card.pms-card > .card-header {
@@ -443,9 +436,7 @@ body {
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
     }
-}
 
-@media print {
     body {
         background: #ffffff !important;
         margin: 0 !important;
@@ -478,9 +469,33 @@ body {
         size: A4 portrait;
         margin: 12mm;
     }
+
+    #print, #edit, #delete,
+    #back, #username, #logout,
+    #menu-btn {
+        display: none !important;
+    }
+
+    #details_card {
+        box-shadow: none !important;
+        border: none !important;
+    }
 }
 
+
 @media (max-width: 576px) {
+    .stat-label {
+        font-size: 0.55rem !important;
+    }
+
+    .stat-card .card-body {
+        padding: 0.75rem 0.5rem;
+    }
+
+    .stat-value {
+        font-size: 1.4rem;
+    }
+
     .certificate-container {
         padding: 2rem 1.25rem;
     }
@@ -499,28 +514,11 @@ body {
         padding: 0.75rem;
         font-size: 0.92rem;
     }
-}
 
-@media print {
-    #print, #edit, #delete,
-    #back, #username, #logout,
-    #menu-btn {
-        display: none !important;
-    }
-
-    #details_card {
-        box-shadow: none !important;
-        border: none !important;
-    }
-}
-
-@media (max-width: 576px) {
     .text-xs-mobile {
-        font-size: 0.75rem !important;
+        font-size: 0.65rem !important;
     }
-}
 
-@media (max-width: 576px) {
     .mobile-alert-wrapper {
         width: 96% !important;
         top: 13% !important;
@@ -539,6 +537,8 @@ body {
         opacity: 1 !important;
     }
 }
+
+
 
 
 /*______________ ABOUT PAGE _______________*/
@@ -767,37 +767,50 @@ body {
     color: #6c757d;
 }
 
-
 /*______________ CONVICT & REMAND DETAILS (PF 4 FORM) _______________*/
+
+#details_card {
+    background: #ffffff;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    box-shadow: none !important;
+    padding: 1.5rem 2rem;
+    overflow: hidden;
+}
 
 .pf4-card {
     background: #ffffff;
-    border: 1px solid #d1d5db;
-    border-radius: 4px;
-    padding: 1.5rem 2rem;
+    border: none;
+    padding: 0;
     color: #111827;
     font-size: 0.95rem;
     line-height: 1.5;
+    width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .pf4-topline {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: baseline;
     font-weight: 700;
     font-size: 0.9rem;
     letter-spacing: 0.02em;
-    margin-bottom: 0.75rem;
-    gap: 1rem;
+    margin-bottom: 0.65rem;
+    gap: 0.75rem;
+}
+
+.pf4-topline span {
+    min-width: 0;
 }
 
 .pf4-center-title {
     text-align: center;
     font-weight: 700;
     font-size: 1.05rem;
-    letter-spacing: 0.03em;
-    margin-top: 0.25rem;
-    margin-bottom: 0.25rem;
+    letter-spacing: 0.04em;
+    margin: 0.2rem 0;
     text-transform: uppercase;
 }
 
@@ -810,7 +823,7 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 2rem;
+    gap: 1.75rem;
     margin-bottom: 0.75rem;
 }
 
@@ -830,6 +843,7 @@ body {
     gap: 0.75rem;
     margin-bottom: 0.65rem;
     font-size: 0.93rem;
+    min-width: 0;
 }
 
 .pf4-field-line .pf4-label {
@@ -840,12 +854,14 @@ body {
 }
 
 .pf4-field-line .pf4-value {
-    flex: 1;
+    flex: 1 1 auto;
+    min-width: 0;
     border-bottom: 1px dotted #111827;
-    min-height: 1.25rem;
+    min-height: 1.3rem;
     padding: 0 0.35rem 0.1rem 0.35rem;
     font-weight: 500;
     color: #1f2937;
+    overflow-wrap: anywhere;
     word-break: break-word;
 }
 
@@ -894,6 +910,7 @@ body {
 .pf4-subline .pf4-field-line {
     flex: 1 1 28%;
     margin-bottom: 0;
+    min-width: 0;
 }
 
 .pf4-full-line {
@@ -902,6 +919,8 @@ body {
     margin-bottom: 0.65rem;
     padding: 0 0.35rem;
     font-weight: 500;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .pf4-marking-row {
@@ -909,6 +928,7 @@ body {
     align-items: baseline;
     gap: 0.75rem;
     margin-bottom: 0.55rem;
+    min-width: 0;
 }
 
 .pf4-marking-label {
@@ -918,26 +938,36 @@ body {
 }
 
 .pf4-marking-value {
-    flex: 1;
+    flex: 1 1 auto;
+    min-width: 0;
     border-bottom: 1px dotted #111827;
     padding: 0 0.35rem;
     font-weight: 500;
+    overflow-wrap: anywhere;
     word-break: break-word;
 }
 
+/* Mobile: 332px–767px */
 @media (max-width: 767.98px) {
+    #details_card {
+        padding: 1rem 0.85rem;
+        border-radius: 4px;
+    }
+
     .pf4-card {
-        padding: 1rem 1rem;
-        font-size: 0.9rem;
+        font-size: 0.88rem;
     }
 
     .pf4-topline {
+        flex-direction: column;
+        align-items: flex-start;
         font-size: 0.8rem;
-        flex-wrap: wrap;
+        gap: 0.25rem;
     }
 
     .pf4-center-title {
-        font-size: 0.92rem;
+        font-size: 0.9rem;
+        line-height: 1.35;
     }
 
     .pf4-row {
@@ -952,19 +982,28 @@ body {
     }
 
     .pf4-photo-box {
-        margin-left: 0;
-        width: 130px;
-        height: 150px;
+        margin: 0.5rem auto 0;
+        width: 135px;
+        height: 155px;
+    }
+
+    .pf4-photo-caption {
+        text-align: center;
     }
 
     .pf4-field-line {
         gap: 0.5rem;
-        font-size: 0.88rem;
+        font-size: 0.86rem;
+    }
+
+    .pf4-field-line .pf4-label {
+        white-space: normal;
+        max-width: 52%;
     }
 
     .pf4-subline {
         flex-direction: column;
-        gap: 0.5rem;
+        gap: 0.55rem;
     }
 
     .pf4-subline .pf4-field-line {
@@ -973,7 +1012,7 @@ body {
 
     .pf4-marking-row {
         flex-direction: column;
-        gap: 0.25rem;
+        gap: 0.2rem;
     }
 
     .pf4-marking-label {
@@ -982,9 +1021,14 @@ body {
 }
 
 @media print {
-    .pf4-card {
+    #details_card {
         border: none !important;
         box-shadow: none !important;
+        padding: 0 !important;
+    }
+
+    .pf4-card {
+        border: none !important;
         padding: 0 !important;
     }
 

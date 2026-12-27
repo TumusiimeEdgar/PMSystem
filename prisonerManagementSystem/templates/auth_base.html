@@ -26,8 +26,8 @@
 
         </nav>
 
-        <div class="flex-grow-1 d-flex align-items-center justify-content-center px-md-4 py-4">
-            <div class="w-100" style="max-width: 450px;">
+        <div class="px-4 py-4">
+            <div class="card border-0 shadow-sm dashboard-canvas">
                 {% block content %}
 
                 {% endblock %}
@@ -36,9 +36,40 @@
 
 
         <div class="text-center text-secondary small py-3 border-top bg-white mt-auto">
-            <footer>
-                Prisoner Management System &bull; {{ station_name.prison_name|default:"Uganda Prison Service" }}
-            </footer>
+            <footer class="pms-footer d-print-none">
+                    <div class="pms-footer-line">
+                        PMS &copy; ReneTechHub 2026 &bull; {{ station_name.prison_name|default:"Uganda Prison Service"
+                        }}
+                    </div>
+
+                    <ul class="pms-footer-links">
+                        <li>
+                            <i class="bi bi-telephone"></i>
+                            <a href="tel:+256783717404">+256 783 717 404</a>
+                        </li>
+                        <li>
+                            <i class="bi bi-whatsapp"></i>
+                            <a href="https://wa.me/256704823503" target="_blank" rel="noopener">+256 704 823 503</a>
+                        </li>
+                        <li>
+                            <i class="bi bi-facebook"></i>
+                            <a href="https://facebook.com/tumusiime.edgar.54" target="_blank"
+                               rel="noopener">Facebook</a>
+                        </li>
+                        <li>
+                            <i class="bi bi-twitter-x"></i>
+                            <a href="https://x.com/tumusiime_ed" target="_blank" rel="noopener">Tweet</a>
+                        </li>
+                        <li>
+                            <i class="bi bi-linkedin"></i>
+                            <a href="https://linkedin.com/in/tumusiime-edgar-42b09b122/" target="_blank" rel="noopener">LinkedIn</a>
+                        </li>
+                        <li>
+                            <i class="bi bi-github"></i>
+                            <a href="https://github.com/TumusiimeEdgar" target="_blank" rel="noopener">GitHub</a>
+                        </li>
+                    </ul>
+                </footer>
         </div>
 
     </div>

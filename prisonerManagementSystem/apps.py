@@ -7,3 +7,17 @@ class PrisonerManagementSystemConfig(AppConfig):
 
 def ready(self):
     import prisonerManagementSystem.signals  # noqa: F401
+
+def happiness():
+    return "You"
+
+
+
+
+
+
+
+
+
+
+
