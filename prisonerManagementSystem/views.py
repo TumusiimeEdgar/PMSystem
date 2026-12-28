@@ -30,9 +30,10 @@ MAX_UPLOAD_SIZE = 5 * 1024 * 1024
 ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
 ALLOWED_PIL_FORMATS = {"JPEG", "PNG", "WEBP", "GIF"}
 
+
 def register_view(request):
     if request.method == 'POST':
-        form= UserRegisterForm(request.POST)
+        form = UserRegisterForm(request.POST)
         if form.is_valid():
             user = form.save()
             login(request, user)
@@ -41,6 +42,7 @@ def register_view(request):
     else:
         form = UserRegisterForm()
     return render(request, 'user/accounts/register.html', {'form': form})
+
 
 def login_view(request):
     if request.method == 'POST':
@@ -54,12 +56,14 @@ def login_view(request):
         form = UserLoginForm()
     return render(request, 'registration/login.html', {'form': form})
 
+
 @require_POST
 @login_required
 def logout_view(request):
     if request.method == 'POST':
         logout(request)
         return redirect('login')
+
 
 @login_required
 def about_view(request):
@@ -82,6 +86,7 @@ def about_view(request):
         'stats': stats,
     })
 
+
 @login_required
 def contact_view(request):
     if request.method == 'POST':
@@ -90,18 +95,19 @@ def contact_view(request):
             contact_msg = form.save()
 
             send_mail(
-                subject = f"New Contact: {contact_msg.subject or'No subject'}",
-                message = f"From: {contact_msg.name} <{contact_msg.email}>\n\n{contact_msg.message}",
-                from_email = settings.DEFAULT_FROM_EMAIL,
-                recipient_list = ['edgertusiime@gmail.com', 'edgarmirrors@gmail.com'],
-                fail_silently = True,
+                subject=f"New Contact: {contact_msg.subject or 'No subject'}",
+                message=f"From: {contact_msg.name} <{contact_msg.email}>\n\n{contact_msg.message}",
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                recipient_list=['edgertusiime@gmail.com', 'edgarmirrors@gmail.com'],
+                fail_silently=True,
             )
 
             messages.success(request, 'Message Sent Successfully')
             return redirect('home')
     else:
         form = admission_forms.ContactForm()
-    return render(request, 'infor/contact.html', {'form': form},)
+    return render(request, 'infor/contact.html', {'form': form}, )
+
 
 @login_required
 def home_view(request):
@@ -113,15 +119,15 @@ def home_view(request):
     active_remands = Remand.objects.filter(discharge_record__isnull=True)
 
     discharge_count = PrisonerEvent.objects.filter(
-        action = "discharged", timestamp__date=today
+        action="discharged", timestamp__date=today
     ).values("prisoner_number").distinct().count()
 
     release_count = PrisonerEvent.objects.filter(
-        action = "released", timestamp__date=today
+        action="released", timestamp__date=today
     ).values("prisoner_number").distinct().count()
 
     transferred_count = PrisonerEvent.objects.filter(
-        action = "transferred", timestamp__date=today
+        action="transferred", timestamp__date=today
     ).values("prisoner_number").distinct().count()
 
     releases_due = (
@@ -204,6 +210,7 @@ def home_view(request):
     }
     return render(request, "home.html", context)
 
+
 # ___CONVICTS___
 
 # def _default_prison(request):
@@ -262,7 +269,6 @@ def convicts_list_view(request):
     sort_param = request.GET.get('sort', '')
     sort_key = sort_map.get(sort_param, "-date_of_admission")
     convicts_list = convicts_list.order_by(sort_key)
-
 
     paginator = Paginator(convicts_list, 10)
     page_number = request.GET.get('page')
@@ -326,7 +332,23 @@ def convict_update_view(request, prs_id):
 def convict_delete_view(request, prs_id):
     convict = get_object_or_404(Convict, prs_id=prs_id)
     if request.method == 'POST':
-        convict.delete()
+        try:
+            convict.delete()
+        except ProtectedError:
+            messages.error(
+                request,
+                "This convict can't be deleted - has a release record. "
+                "Release records must be preserved for audit purposes.",
+            )
+            return redirect("convict_details", prs_id=prs_id)
+        except Exception:
+            messages.error(
+                request,
+                "Could not delete this convict due to a system constraint. "
+                "Please try again or contact the administrator.",
+            )
+            return redirect("convict_details", prs_id=prs_id)
+
         messages.success(request, f'Convict num: {convict.prisoner_number} deleted successfully')
         return redirect('convicts_list')
     return render(request, 'convicts/convict_delete.html', {'convict': convict})
@@ -336,7 +358,9 @@ def convict_delete_view(request, prs_id):
 @login_required
 def remand_create_view(request):
     if request.method == "POST":
-        form = admission_forms.RemandsForm(request.POST) if hasattr(admission_forms, "RemandsForm") else admission_forms.RemandForm(request.POST)
+        form = admission_forms.RemandsForm(request.POST) if hasattr(admission_forms,
+                                                                    "RemandsForm") else admission_forms.RemandForm(
+            request.POST)
         if form.is_valid():
             try:
                 with transaction.atomic():
@@ -358,7 +382,8 @@ def remand_create_view(request):
         else:
             messages.error(request, "Please fill in all required fields highlighted below.")
     else:
-        form = admission_forms.RemandsForm() if hasattr(admission_forms, "RemandsForm") else admission_forms.RemandForm()
+        form = admission_forms.RemandsForm() if hasattr(admission_forms,
+                                                        "RemandsForm") else admission_forms.RemandForm()
 
     return render(request, "remands/remand_create.html", {"form": form})
 
@@ -456,7 +481,23 @@ def remand_update_view(request, prs_id):
 def remand_delete_view(request, prs_id):
     remand = get_object_or_404(Remand, prs_id=prs_id)
     if request.method == 'POST':
-        remand.delete()
+        try:
+            remand.delete()
+        except ProtectedError:
+            messages.error(
+                request,
+                "This remand can't be deleted - has a discharge record. "
+                "Discharge records must be preserved for audit purposes.",
+            )
+            return redirect("remand_details", prs_id=prs_id)
+        except Exception:
+            messages.error(
+                request,
+                "Could not delete this remand due to a system constraint. "
+                "Please try again or contact the administrator.",
+            )
+            return redirect("remand_details", prs_id=prs_id)
+
         messages.success(request, f'Remand num: {remand.prisoner_number} deleted successfully')
         return redirect('remands_list')
     return render(request, 'remands/remand_delete.html', {'remand': remand})
@@ -477,6 +518,7 @@ def offence_create_view(request):
     return render(request, 'offences/offence_create.html', {
         'form': offence_form
     })
+
 
 @login_required
 def offences_list_view(request):
@@ -514,6 +556,7 @@ def offence_delete_view(request, offence_id):
 
     return render(request, 'offences/offence_delete.html', {'offence': offence})
 
+
 # ___WARD VIEWS___
 @login_required
 def ward_create_view(request):
@@ -529,6 +572,7 @@ def ward_create_view(request):
     return render(request, 'wards/ward_create.html', {
         'form': ward_form
     })
+
 
 @login_required
 def wards_list_view(request):
@@ -653,6 +697,7 @@ def discharge_remand_view(request, prs_id):
         "remand": remand,
     })
 
+
 @login_required
 def discharge_certificate_view(request, prs_id):
     remand = get_object_or_404(Remand, prs_id=prs_id)
@@ -692,6 +737,7 @@ def _validate_image_upload(uploaded_file):
         return "Unsupported image format. Allowed: JPEG, PNG, WEBP, GIF."
 
     return None
+
 
 @login_required
 def add_photo_view(request, prisoner_type, prs_id):
@@ -747,6 +793,7 @@ def add_photo_view(request, prisoner_type, prs_id):
             "prisoner_type": prisoner_type,
         },
     )
+
 
 @login_required
 @require_POST
@@ -879,9 +926,6 @@ def search_prisoners_view(request):
             "fp_matches": fp_matches,
         },
     )
-
-
-
 
 # ---------- Fingerprints ----------
 # @login_required

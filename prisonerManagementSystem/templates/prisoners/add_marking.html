@@ -8,28 +8,28 @@
 </div>
 
 {% if messages %}
-    {% for message in messages %}
-        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
-            {{ message }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    {% endfor %}
+{% for message in messages %}
+<div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+    {{ message }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+{% endfor %}
 {% endif %}
 
 {% if form.errors %}
-    <div class="alert alert-danger" role="alert">
-        <strong>Please correct the following:</strong>
-        <ul class="mb-0 mt-2">
-            {% for field in form %}
-                {% for error in field.errors %}
-                    <li>{{ field.label }}: {{ error }}</li>
-                {% endfor %}
-            {% endfor %}
-            {% for error in form.non_field_errors %}
-                <li>{{ error }}</li>
-            {% endfor %}
-        </ul>
-    </div>
+<div class="alert alert-danger" role="alert">
+    <strong>Please correct the following:</strong>
+    <ul class="mb-0 mt-2">
+        {% for field in form %}
+        {% for error in field.errors %}
+        <li>{{ field.label }}: {{ error }}</li>
+        {% endfor %}
+        {% endfor %}
+        {% for error in form.non_field_errors %}
+        <li>{{ error }}</li>
+        {% endfor %}
+    </ul>
+</div>
 {% endif %}
 
 <form method="post" enctype="multipart/form-data" class="card p-3 shadow-sm">
@@ -39,29 +39,37 @@
         <div class="col-md-4">
             <label class="form-label">{{ form.body_part.label }}</label>
             {{ form.body_part }}
-            {% if form.body_part.errors %}<div class="text-danger small">{{ form.body_part.errors }}</div>{% endif %}
+            {% if form.body_part.errors %}
+            <div class="text-danger small">{{ form.body_part.errors }}</div>
+            {% endif %}
         </div>
         <div class="col-md-4">
             <label class="form-label">{{ form.marking_type.label }}</label>
             {{ form.marking_type }}
-            {% if form.marking_type.errors %}<div class="text-danger small">{{ form.marking_type.errors }}</div>{% endif %}
+            {% if form.marking_type.errors %}
+            <div class="text-danger small">{{ form.marking_type.errors }}</div>
+            {% endif %}
         </div>
         <div class="col-md-4">
             <label class="form-label">{{ form.size_cm.label }}</label>
             {{ form.size_cm }}
-            {% if form.size_cm.errors %}<div class="text-danger small">{{ form.size_cm.errors }}</div>{% endif %}
+            {% if form.size_cm.errors %}
+            <div class="text-danger small">{{ form.size_cm.errors }}</div>
+            {% endif %}
         </div>
         <div class="col-md-6">
             <label class="form-label">{{ form.description.label }}</label>
             {{ form.description }}
-            {% if form.description.errors %}<div class="text-danger small">{{ form.description.errors }}</div>{% endif %}
+            {% if form.description.errors %}
+            <div class="text-danger small">{{ form.description.errors }}</div>
+            {% endif %}
         </div>
-<!--        UNDER WORKS-->
-<!--        <div class="col-md-6">-->
-<!--            <label class="form-label">{{ form.photo.label }}</label>-->
-<!--            {{ form.photo }}-->
-<!--            {% if form.photo.errors %}<div class="text-danger small">{{ form.photo.errors }}</div>{% endif %}-->
-<!--        </div>-->
+        <!--        UNDER WORKS-->
+        <!--        <div class="col-md-6">-->
+        <!--            <label class="form-label">{{ form.photo.label }}</label>-->
+        <!--            {{ form.photo }}-->
+        <!--            {% if form.photo.errors %}<div class="text-danger small">{{ form.photo.errors }}</div>{% endif %}-->
+        <!--        </div>-->
     </div>
 
     <div class="text-center mt-4">

@@ -10,6 +10,7 @@ from .models import Convict, Remand, Offence, Contact, Ward, Release, PrisonerPh
 _REQUIRED_CONVICT = ('prisoner_number', 'name', 'son_of', 'sentence', 'court')
 _REQUIRED_REMAND = ('prisoner_number', 'name', 'son_of', 'date_of_admission', 'offence', 'court')
 
+
 class OffenceForm(forms.ModelForm):
     class Meta:
         model = Offence
@@ -22,24 +23,24 @@ class OffenceForm(forms.ModelForm):
         }
 
     def __init__(self, *args, **kwargs):
-            super().__init__(*args, **kwargs)
-            self.helper = FormHelper()
-            self.helper.form_method = 'post'
-            self.helper.form_tag = False
-            self.helper.disable_csrf = True
-            self.helper.layout = Layout(
-                Div(
-                    Row(
-                        Column('offence', css_class='col-md-6')
-                    ),
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_method = 'post'
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+            Div(
+                Row(
+                    Column('offence', css_class='col-md-6')
                 ),
-                Div(
-                    Submit('submit', 'Save Offence', css_class='btn btn-primary px-4'),
+            ),
+            Div(
+                Submit('submit', 'Save Offence', css_class='btn btn-primary px-4'),
 
-                    HTML('<a href="{% url \'offences_list\' %}" class="btn btn-outline-secondary px-4">Cancel</a>'),
-                    css_class='d-flex gap-2 mt-4',
-                )
+                HTML('<a href="{% url \'offences_list\' %}" class="btn btn-outline-secondary px-4">Cancel</a>'),
+                css_class='d-flex gap-2 mt-4',
             )
+        )
 
 class WardForm(forms.ModelForm):
     class Meta:
@@ -53,25 +54,25 @@ class WardForm(forms.ModelForm):
         }
 
     def __init__(self, *args, **kwargs):
-            super().__init__(*args, **kwargs)
-            self.helper = FormHelper()
-            self.helper.form_method = 'post'
-            self.helper.form_tag = False
-            self.helper.disable_csrf = True
-            self.helper.layout = Layout(
-                Div(
-                    Row(
-                        Column('ward_name', css_class='col-md-6')
-                    ),
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_method = 'post'
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+            Div(
+                Row(
+                    Column('ward_name', css_class='col-md-6')
                 ),
-                Div(
-                    Submit('submit', 'Save Ward', css_class='btn btn-primary px-4'),
+            ),
+            Div(
+                Submit('submit', 'Save Ward', css_class='btn btn-primary px-4'),
 
-                    HTML('<a href="{% url \'wards_list\' %}" class="btn btn-outline-secondary px-4">Cancel</a>'),
-                    css_class='d-flex gap-2 mt-4',
-                )
-
+                HTML('<a href="{% url \'wards_list\' %}" class="btn btn-outline-secondary px-4">Cancel</a>'),
+                css_class='d-flex gap-2 mt-4',
             )
+
+        )
 
 class ContactForm(forms.ModelForm):
     class Meta:
@@ -111,8 +112,6 @@ class ContactForm(forms.ModelForm):
             # ),
         )
 
-
-
 class ConvictForm(forms.ModelForm):
     class Meta:
         model = Convict
@@ -123,7 +122,8 @@ class ConvictForm(forms.ModelForm):
             'epd': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
             'lpd': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
             'date_of_birth': forms.DateInput(attrs={'class': 'form-control', 'type': 'date', 'id': 'id_dob'}),
-            'age_on_admission': forms.NumberInput(attrs={'class': 'form-control', 'id': 'id_age', 'readonly': True, 'placeholder': 'Auto calculated'}),
+            'age_on_admission': forms.NumberInput(
+                attrs={'class': 'form-control', 'id': 'id_age', 'readonly': True, 'placeholder': 'Auto calculated'}),
             'gender': forms.RadioSelect(attrs={'class': 'form-check-input'}),
         }
 
@@ -142,32 +142,32 @@ class ConvictForm(forms.ModelForm):
         self.helper.form_tag = False
         self.helper.disable_csrf = True
         self.helper.layout = Layout(
-                HTML(
-                    '''
-                        <ul class="nav nav-tabs nav-fill bg-white shadow-sm rounded-top" id="convictTab" role="tablist">
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link active fw-bold" id="personal-tab" data-bs-toggle="tab" data-bs-target="#personal" type="button">
-                                    <i class="bi bi-person me-1"></i>Personal Details
-                                </button>
-                            </li>
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link fw-bold" id="case-tab" data-bs-toggle="tab" data-bs-target="#case" type="button">
-                                    <i class="bi bi-journal-text me-1"></i>Case/Sentence
-                                </button>
-                            </li>
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link fw-bold" id="next_of_kin-tab" data-bs-toggle="tab" data-bs-target="#next_of_kin" type="button">
-                                    <i class="bi bi-geo-alt me-1"></i>Next Of Kin Information
-                                </button>
-                            </li>
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link fw-bold" id="description-tab" data-bs-toggle="tab" data-bs-target="#description" type="button">
-                                    <i class="bi bi- me-1"></i>Residence/Description & Other Information
-                                </button>
-                            </li>
-                        </ul>
-                    '''
-                ),
+            HTML(
+                '''
+                    <ul class="nav nav-tabs nav-fill bg-white shadow-sm rounded-top" id="convictTab" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active fw-bold" id="personal-tab" data-bs-toggle="tab" data-bs-target="#personal" type="button">
+                                <i class="bi bi-person me-1"></i>Personal Details
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link fw-bold" id="case-tab" data-bs-toggle="tab" data-bs-target="#case" type="button">
+                                <i class="bi bi-journal-text me-1"></i>Case/Sentence
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link fw-bold" id="next_of_kin-tab" data-bs-toggle="tab" data-bs-target="#next_of_kin" type="button">
+                                <i class="bi bi-geo-alt me-1"></i>Next Of Kin Information
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link fw-bold" id="description-tab" data-bs-toggle="tab" data-bs-target="#description" type="button">
+                                <i class="bi bi- me-1"></i>Residence/Description & Other Information
+                            </button>
+                        </li>
+                    </ul>
+                '''
+            ),
             Div(
                 Div(
                     Row(
@@ -250,10 +250,10 @@ class ConvictForm(forms.ModelForm):
     def clean_prisoner_number(self):
         num = self.cleaned_data['prisoner_number']
         exists = (
-            Convict.objects.filter(prisoner_number=num)
-            .exclude(pk=self.instance.pk if self.instance.pk else None)
-            .exists()
-            or Remand.objects.filter(prisoner_number=num).exists()
+                Convict.objects.filter(prisoner_number=num)
+                .exclude(pk=self.instance.pk if self.instance.pk else None)
+                .exists()
+                or Remand.objects.filter(prisoner_number=num).exists()
 
         )
 
@@ -278,7 +278,6 @@ class ConvictViewForm(ConvictForm):
             else:
                 field.widget.attrs['class'] = 'form-control'
 
-
 class RemandForm(forms.ModelForm):
     class Meta:
         model = Remand
@@ -287,7 +286,8 @@ class RemandForm(forms.ModelForm):
             'date_of_birth': forms.DateInput(attrs={'class': 'form-control', 'type': 'date', 'id': 'id_dob'}),
             'date_of_admission': forms.DateInput(attrs={'class': 'form-control', 'type': 'date', 'id': 'id_doa'}),
             'next_court_date': forms.DateInput({'class': 'form-control', 'type': 'date'}),
-            'age_on_admission': forms.NumberInput(attrs={'class': 'form-control', 'id': 'id_age', 'readonly': True, 'placeholder': 'Auto calculated'}),
+            'age_on_admission': forms.NumberInput(
+                attrs={'class': 'form-control', 'id': 'id_age', 'readonly': True, 'placeholder': 'Auto calculated'}),
             'gender': forms.RadioSelect(attrs={'class': 'form-check-input'}),
         }
 
@@ -412,10 +412,10 @@ class RemandForm(forms.ModelForm):
     def clean_prisoner_number(self):
         num = self.cleaned_data['prisoner_number']
         exists = (
-            Remand.objects.filter(prisoner_number=num)
-            .exclude(pk=self.instance.pk if self.instance.pk else None)
-            .exists()
-            or Convict.objects.filter(prisoner_number=num).exists()
+                Remand.objects.filter(prisoner_number=num)
+                .exclude(pk=self.instance.pk if self.instance.pk else None)
+                .exists()
+                or Convict.objects.filter(prisoner_number=num).exists()
 
         )
 
@@ -425,7 +425,6 @@ class RemandForm(forms.ModelForm):
             )
 
         return num
-
 
 class RemandViewForm(RemandForm):
     class Meta:
@@ -440,7 +439,6 @@ class RemandViewForm(RemandForm):
                 field.widget.attrs.setdefault('class', 'form-check-input')
             else:
                 field.widget.attrs['class'] = 'form-control'
-
 
 class ReleaseForm(forms.ModelForm):
     class Meta:
@@ -501,7 +499,6 @@ class ReleaseForm(forms.ModelForm):
         if commit:
             obj.save()
         return obj
-
 
 class RemandDischargeForm(forms.ModelForm):
     class Meta:
@@ -566,7 +563,6 @@ class RemandDischargeForm(forms.ModelForm):
             obj.save()
         return obj
 
-
 class PrisonerPhotoForm(forms.ModelForm):
     class Meta:
         model = PrisonerPhoto
@@ -597,7 +593,6 @@ class PrisonerPhotoForm(forms.ModelForm):
                 "Image is too large. Maximum allowed size is 5 MB."
             )
         return image
-
 
 class BodyMarkingForm(forms.ModelForm):
     class Meta:
@@ -630,8 +625,6 @@ class BodyMarkingForm(forms.ModelForm):
             )
         return photo
 
-
-
 # class FingerprintRecordForm(forms.ModelForm):
 #     class Meta:
 #         model = FingerprintRecord
@@ -640,4 +633,3 @@ class BodyMarkingForm(forms.ModelForm):
 #             'template_hash': forms.TextInput(attrs={'class': 'form-control'}),
 #             'afis_id': forms.TextInput(attrs={'class': 'form-control'}),
 #         }
-

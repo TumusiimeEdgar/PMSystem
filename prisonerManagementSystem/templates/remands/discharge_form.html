@@ -7,68 +7,84 @@
 </div>
 
 {% if form.errors %}
-    <div class="alert alert-danger" role="alert">
-        <strong>Please correct the following:</strong>
-        <ul class="mb-0 mt-2">
-            {% for field in form %}
-                {% for error in field.errors %}
-                    <li>{{ field.label }}: {{ error }}</li>
-                {% endfor %}
-            {% endfor %}
-            {% for error in form.non_field_errors %}
-                <li>{{ error }}</li>
-            {% endfor %}
-        </ul>
-    </div>
+<div class="alert alert-danger" role="alert">
+    <strong>Please correct the following:</strong>
+    <ul class="mb-0 mt-2">
+        {% for field in form %}
+        {% for error in field.errors %}
+        <li>{{ field.label }}: {{ error }}</li>
+        {% endfor %}
+        {% endfor %}
+        {% for error in form.non_field_errors %}
+        <li>{{ error }}</li>
+        {% endfor %}
+    </ul>
+</div>
 {% endif %}
 
 <form method="post" class="card p-3 shadow-sm">
     {% csrf_token %}
 
     <div class="row g-3">
-    <div class="col-md-4">
-        <label class="form-label">{{ form.discharge_date.label }}</label>
-        {{ form.discharge_date }}
-        {% if form.discharge_date.errors %}<div class="text-danger small">{{ form.discharge_date.errors }}</div>{% endif %}
-    </div>
-    <div class="col-md-4">
-        <label class="form-label">{{ form.discharge_type.label }}</label>
-        {{ form.discharge_type }}
-        {% if form.discharge_type.errors %}<div class="text-danger small">{{ form.discharge_type.errors }}</div>{% endif %}
-    </div>
-    <div class="col-md-4">
-        <label class="form-label">{{ form.court.label }}</label>
-        {{ form.court }}
-        {% if form.court.errors %}<div class="text-danger small">{{ form.court.errors }}</div>{% endif %}
-    </div>
-    <div class="col-md-6">
-        <label class="form-label">{{ form.witness_name.label }}</label>
-        {{ form.witness_name }}
-        {% if form.witness_name.errors %}<div class="text-danger small">{{ form.witness_name.errors }}</div>{% endif %}
-    </div>
-    <div class="col-md-6">
-        <label class="form-label">{{ form.witness_contact.label }}</label>
-        {{ form.witness_contact }}
-        {% if form.witness_contact.errors %}<div class="text-danger small">{{ form.witness_contact.errors }}</div>{% endif %}
-    </div>
-    <div class="col-md-6">
-        <label class="form-label">{{ form.properties_returned.label }}</label>
-        {{ form.properties_returned }}
-        {% if form.properties_returned.errors %}<div class="text-danger small">{{ form.properties_returned.errors }}</div>{% endif %}
-    </div>
-    <div class="col-md-6">
-        <label class="form-label">{{ form.remarks.label }}</label>
-        {{ form.remarks }}
-        {% if form.remarks.errors %}<div class="text-danger small">{{ form.remarks.errors }}</div>{% endif %}
-    </div>
-    <div class="col-md-4">
-        <div class="form-check mt-4">
-            {{ form.next_of_kin_notified }}
-            <label class="form-check-label">{{ form.next_of_kin_notified.label }}</label>
+        <div class="col-md-4">
+            <label class="form-label">{{ form.discharge_date.label }}</label>
+            {{ form.discharge_date }}
+            {% if form.discharge_date.errors %}
+            <div class="text-danger small">{{ form.discharge_date.errors }}</div>
+            {% endif %}
         </div>
-        {% if form.next_of_kin_notified.errors %}<div class="text-danger small">{{ form.next_of_kin_notified.errors }}</div>{% endif %}
+        <div class="col-md-4">
+            <label class="form-label">{{ form.discharge_type.label }}</label>
+            {{ form.discharge_type }}
+            {% if form.discharge_type.errors %}
+            <div class="text-danger small">{{ form.discharge_type.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">{{ form.court.label }}</label>
+            {{ form.court }}
+            {% if form.court.errors %}
+            <div class="text-danger small">{{ form.court.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">{{ form.witness_name.label }}</label>
+            {{ form.witness_name }}
+            {% if form.witness_name.errors %}
+            <div class="text-danger small">{{ form.witness_name.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">{{ form.witness_contact.label }}</label>
+            {{ form.witness_contact }}
+            {% if form.witness_contact.errors %}
+            <div class="text-danger small">{{ form.witness_contact.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">{{ form.properties_returned.label }}</label>
+            {{ form.properties_returned }}
+            {% if form.properties_returned.errors %}
+            <div class="text-danger small">{{ form.properties_returned.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">{{ form.remarks.label }}</label>
+            {{ form.remarks }}
+            {% if form.remarks.errors %}
+            <div class="text-danger small">{{ form.remarks.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="col-md-4">
+            <div class="form-check mt-4">
+                {{ form.next_of_kin_notified }}
+                <label class="form-check-label">{{ form.next_of_kin_notified.label }}</label>
+            </div>
+            {% if form.next_of_kin_notified.errors %}
+            <div class="text-danger small">{{ form.next_of_kin_notified.errors }}</div>
+            {% endif %}
+        </div>
     </div>
-</div>
 
     <div class="text-center mt-4">
         <div class="d-inline-flex gap-3">

@@ -117,6 +117,7 @@ def log_remand_discharged(sender, instance, created, **kwargs):
         },
     )
 
+
 @receiver(post_save, sender=PrisonerPhoto)
 def log_photo_added(sender, instance, created, **kwargs):
     if not created:
@@ -143,7 +144,6 @@ def log_marking_added(sender, instance, created, **kwargs):
         user=instance.recorded_by or get_current_user(),
         description=str(instance),
     )
-
 
 # @receiver(post_save, sender=FingerprintRecord)
 # def log_fingerprint_added(sender, instance, created, **kwargs):

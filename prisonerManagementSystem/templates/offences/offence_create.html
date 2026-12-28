@@ -4,15 +4,15 @@
 {% block title %} Add New Offence {% endblock %}
 
 {% block content %}
-    <div class="container mt-4" style="max-width: 1000px">
-        <h2 class="fw-bold">Add Offence</h2>
+<div class="container mt-4" style="max-width: 1000px">
+    <h2 class="fw-bold">Add Offence</h2>
 
-        <form method="post">
-            {% csrf_token %}
+    <form method="post">
+        {% csrf_token %}
 
-            {% crispy form %}
+        {% crispy form %}
 
-        </form>
-    </div>
+    </form>
+</div>
 
 {% endblock %}

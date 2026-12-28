@@ -6,7 +6,6 @@ from django.db import models
 from django.db.models import Q
 from django.utils import timezone
 
-
 class Ward(models.Model):
     ward_id = models.AutoField(primary_key=True)
     ward_name = models.CharField(max_length=100, unique=True)
@@ -96,7 +95,7 @@ class Contact(models.Model):
     id = models.AutoField(primary_key=True)
     name = models.CharField(max_length=50)
     email = models.EmailField()
-    subject =models.CharField(max_length=200, blank=True)
+    subject = models.CharField(max_length=200, blank=True)
     message = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
     is_read = models.BooleanField(default=False)
@@ -123,7 +122,6 @@ class Prison(models.Model):
     def __str__(self):
         return self.prison_name
 
-
 class _PrisonerBase(models.Model):
     GENDER_CHOICES = [('Male', 'Male'), ('Female', 'Female')]
 
@@ -143,7 +141,7 @@ class _PrisonerBase(models.Model):
     village = models.CharField(max_length=100, null=True, blank=True)
     parish = models.CharField(max_length=100, null=True, blank=True)
     nin = models.CharField(max_length=14, null=True, blank=True, db_index=True,
-        help_text="National Identification Number",)
+                           help_text="National Identification Number", )
     date_of_birth = models.DateField(null=True, blank=True)
     age_on_admission = models.IntegerField(null=True, blank=True)
     place_of_residence = models.CharField(max_length=255, null=True, blank=True)
@@ -156,7 +154,6 @@ class _PrisonerBase(models.Model):
     level_of_education = models.CharField(max_length=100, null=True, blank=True)
     ward_allocated = models.ForeignKey(Ward, on_delete=models.PROTECT, related_name='%(class)s_set')
     prison = models.ForeignKey(Prison, on_delete=models.PROTECT, null=True, blank=True, related_name='%(class)s_set')
-
 
     class Meta:
         abstract = True
@@ -178,7 +175,6 @@ class _PrisonerBase(models.Model):
     def __str__(self):
         return f'Prisoner No. {self.prisoner_number} - {self.name} admitted successfully'
 
-
 class Convict(_PrisonerBase):
     sentence = models.CharField(max_length=255)
     epd = models.DateField(null=True, blank=True)
@@ -192,7 +188,6 @@ class Convict(_PrisonerBase):
             return "Due for Release"
         return "Active"
 
-
 class Remand(_PrisonerBase):
     next_court_date = models.DateField(null=True, blank=True)
 
@@ -205,7 +200,6 @@ class Remand(_PrisonerBase):
             return f"Pending Hearing on {self.next_court_date}"
         else:
             return f"Session Skipped on {self.next_court_date}"
-
 
 class SoftDeleteQuerySet(models.QuerySet):
     def delete(self):
@@ -245,7 +239,6 @@ class SoftDeleteModel(models.Model):
     def restore(self):
         self.deleted_at = None
         self.save(update_fields=["deleted_at"])
-
 
 class PrisonerEvent(models.Model):
     ACTION_CHOICES = [
@@ -292,7 +285,6 @@ class PrisonerEvent(models.Model):
     def __str__(self):
         return f"[{self.timestamp:%Y-%m-%d %H:%M}] {self.action} {self.prisoner_number}"
 
-
 class Release(models.Model):
     RELEASE_TYPE_CHOICES = [
         ("sentence_completed", "Sentence Completed"),
@@ -327,7 +319,6 @@ class Release(models.Model):
 
     def __str__(self):
         return f"Release {self.convict.prisoner_number} on {self.release_date}"
-
 
 class RemandDischarge(models.Model):
     DISCHARGE_TYPE_CHOICES = [
@@ -368,11 +359,9 @@ class RemandDischarge(models.Model):
     def __str__(self):
         return f"Discharge {self.remand.prisoner_number} on {self.discharge_date}"
 
-
 def prisoner_photo_upload_to(instance, filename):
     safe_num = re.sub(r"[^A-Za-z0-9_-]", "_", str(instance.prisoner_number))
     return f"photos/{safe_num}/{filename}"
-
 
 class PrisonerPhoto(models.Model):
     PHOTO_TYPE_CHOICES = [
@@ -424,7 +413,6 @@ class PrisonerPhoto(models.Model):
 
     def __str__(self):
         return f"{self.prisoner_number} ({self.photo_type})"
-
 
 class BodyMarking(models.Model):
     BODY_PART_CHOICES = [
@@ -493,7 +481,6 @@ class BodyMarking(models.Model):
             f"{self.get_body_part_display()}"
         )
 
-
 # class FingerprintRecord(models.Model):
 #     FINGER_CHOICES = [
 #         ("left_thumb", "Left thumb"),
@@ -544,10 +531,3 @@ class BodyMarking(models.Model):
 #
 #     def __str__(self):
 #         return f"{self.prisoner_number} — {self.finger}"
-
-
-
-
-
-
-

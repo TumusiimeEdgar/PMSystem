@@ -6,19 +6,25 @@
 
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 d-print-none">
     <div class="d-flex gap-2 flex-wrap">
-        <a href="{% url 'prisoner_audit' 'convict' convict_details.prs_id %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-clock-history me-1"></i> Audit Trail</a>
-        <a href="{% url 'add_photo' 'convict' convict_details.prs_id %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-camera me-1"></i> Add Photo</a>
-        <a href="{% url 'add_marking' 'convict' convict_details.prs_id %}" class="btn btn-outline-info btn-sm"><i class="bi bi-pen me-1"></i> Add Marking</a>
+        <a href="{% url 'prisoner_audit' 'convict' convict_details.prs_id %}"
+           class="btn btn-outline-secondary btn-sm"><i class="bi bi-clock-history me-1"></i> Audit Trail</a>
+        <a href="{% url 'add_photo' 'convict' convict_details.prs_id %}" class="btn btn-outline-primary btn-sm"><i
+                class="bi bi-camera me-1"></i> Add Photo</a>
+        <a href="{% url 'add_marking' 'convict' convict_details.prs_id %}" class="btn btn-outline-info btn-sm"><i
+                class="bi bi-pen me-1"></i> Add Marking</a>
         {% if not convict_details.release_record %}
-        <a href="{% url 'release_convict' convict_details.prs_id %}" class="btn btn-danger btn-sm"><i class="bi bi-door-open me-1"></i> Release</a>
+        <a href="{% url 'release_convict' convict_details.prs_id %}" class="btn btn-danger btn-sm"><i
+                class="bi bi-door-open me-1"></i> Release</a>
         {% else %}
-        <a href="{% url 'release_certificate' convict_details.prs_id %}" class="btn btn-success btn-sm"><i class="bi bi-file-earmark-check me-1"></i> Release Certificate</a>
+        <a href="{% url 'release_certificate' convict_details.prs_id %}" class="btn btn-success btn-sm"><i
+                class="bi bi-file-earmark-check me-1"></i> Release Certificate</a>
         {% endif %}
     </div>
     <div class="d-flex gap-2 flex-wrap">
         <a href="{% url 'update_convict' convict_details.prs_id %}" class="btn btn-outline-primary" id="edit">Edit</a>
         <button onclick="window.print()" class="btn btn-outline-dark" id="print">Print</button>
-        <a href="{% url 'delete_convict' convict_details.prs_id %}" class="btn btn-outline-danger" id="delete">Delete</a>
+        <a href="{% url 'delete_convict' convict_details.prs_id %}" class="btn btn-outline-danger"
+           id="delete">Delete</a>
         <a href="{% url 'convicts_list' %}" class="btn btn-outline-secondary" id="back">Back</a>
     </div>
 </div>
@@ -26,12 +32,11 @@
 <div class="card shadow-sm p-4" id="details_card">
     <div class="pf4-card">
         <div class="pf4-topline">
-            <span>UGANDA PRISONS SERVICE</span>
             <span>PRISONS FORM 4</span>
         </div>
-        <div class="pf4-topline">
-            <span>PRISON ..................................... {{ station_name.prison_name|default:"" }}</span>
-            <span></span>
+        <div class="pf4-field-line">
+            <span class="pf4-label">PRISON:</span>
+            <span class="pf4-value">{{ station_name.prison_name|default:"" }}</span>
         </div>
         <div class="pf4-center-title">SHORT SENTENCE</div>
         <div class="pf4-center-title">PRISONER'S RECORD FORM</div>
@@ -85,19 +90,22 @@
                 {% if photos %}
                 <div class="mt-2">
                     {% for p in photos %}
-                        {% if forloop.first %}
-                        <div class="pf4-photo-box">
-                            <img src="{{ p.image.url }}" alt="{{ p.caption }}">
-                        </div>
-                        <div class="pf4-photo-caption">{{ p.get_photo_type_display }} — {{ p.prisoner_number }}</div>
-                        {% endif %}
+                    {% if forloop.first %}
+                    <div class="pf4-photo-box">
+                        <img src="{{ p.image.url }}" alt="{{ p.caption|default:'Photo' }}">
+                    </div>
+                    <div class="pf4-photo-caption">{{ p.get_photo_type_display }} — {{ p.prisoner_number }}</div>
+                    {% endif %}
                     {% endfor %}
                 </div>
                 <div class="d-flex flex-wrap gap-2 justify-content-md-end mt-2 d-print-none">
                     {% for p in photos %}
-                    <form method="post" action="{% url 'delete_photo' p.photo_id %}" onsubmit="return confirm('Delete this photo?');">
+                    <form method="post" action="{% url 'delete_photo' p.photo_id %}"
+                          onsubmit="return confirm('Delete this photo?');">
                         {% csrf_token %}
-                        <button type="submit" class="btn btn-sm btn-outline-danger">{{ p.get_photo_type_display }} Delete</button>
+                        <button type="submit" class="btn btn-sm btn-outline-danger">{{ p.get_photo_type_display }}
+                            Delete
+                        </button>
                     </form>
                     {% endfor %}
                 </div>

@@ -4,13 +4,13 @@
 {% block title %} Admission {% endblock %}
 
 {% block content %}
-        <h2 class="fw-bold">Convict Admission Form</h2>
+<h2 class="fw-bold">Convict Admission Form</h2>
 
-        <form method="post">
-            {% csrf_token %}
+<form method="post">
+    {% csrf_token %}
 
-            {% crispy form %}
+    {% crispy form %}
 
-        </form>
+</form>
 
 {% endblock %}

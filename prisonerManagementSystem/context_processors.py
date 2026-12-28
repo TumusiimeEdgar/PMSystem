@@ -43,7 +43,6 @@ def prisoners_count(request):
         }
 
 
-
 def offences_count(request):
     try:
         value = cache.get("pms:offences_count")
@@ -66,4 +65,3 @@ def wards_count(request):
     except DatabaseError:
         logger.exception("Wards count failed")
         return {"total_wards": 0}
-

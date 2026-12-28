@@ -6,13 +6,18 @@
 
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 d-print-none">
     <div class="d-flex gap-2 flex-wrap">
-        <a href="{% url 'prisoner_audit' 'remand' remand_details.prs_id %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-clock-history me-1"></i> Audit Trail</a>
-        <a href="{% url 'add_photo' 'remand' remand_details.prs_id %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-camera me-1"></i> Add Photo</a>
-        <a href="{% url 'add_marking' 'remand' remand_details.prs_id %}" class="btn btn-outline-info btn-sm"><i class="bi bi-pen me-1"></i> Add Marking</a>
+        <a href="{% url 'prisoner_audit' 'remand' remand_details.prs_id %}" class="btn btn-outline-secondary btn-sm"><i
+                class="bi bi-clock-history me-1"></i> Audit Trail</a>
+        <a href="{% url 'add_photo' 'remand' remand_details.prs_id %}" class="btn btn-outline-primary btn-sm"><i
+                class="bi bi-camera me-1"></i> Add Photo</a>
+        <a href="{% url 'add_marking' 'remand' remand_details.prs_id %}" class="btn btn-outline-info btn-sm"><i
+                class="bi bi-pen me-1"></i> Add Marking</a>
         {% if not remand_details.discharge_record %}
-        <a href="{% url 'discharge_remand' remand_details.prs_id %}" class="btn btn-danger btn-sm"><i class="bi bi-door-open me-1"></i> Discharge To Court</a>
+        <a href="{% url 'discharge_remand' remand_details.prs_id %}" class="btn btn-danger btn-sm"><i
+                class="bi bi-door-open me-1"></i> Discharge To Court</a>
         {% else %}
-        <a href="{% url 'discharge_certificate' remand_details.prs_id %}" class="btn btn-success btn-sm"><i class="bi bi-file-earmark-check me-1"></i> Discharge Certificate</a>
+        <a href="{% url 'discharge_certificate' remand_details.prs_id %}" class="btn btn-success btn-sm"><i
+                class="bi bi-file-earmark-check me-1"></i> Discharge Certificate</a>
         {% endif %}
     </div>
     <div class="d-flex gap-2 flex-wrap">
@@ -30,8 +35,8 @@
             <span>PRISONS FORM 4</span>
         </div>
         <div class="pf4-topline">
-            <span>PRISON ..................................... {{ station_name.prison_name|default:"" }}</span>
-            <span></span>
+            <span class="pf4-label">PRISON: </span>
+            <span class="pf4-value">{{ station_name.prison_name|default:"" }}</span>
         </div>
         <div class="pf4-center-title">SHORT SENTENCE</div>
         <div class="pf4-center-title">PRISONER'S RECORD FORM</div>
@@ -40,7 +45,7 @@
         <div class="pf4-row">
             <div class="pf4-col-left">
                 <div class="pf4-field-line">
-                    <span class="pf4-label">Name:</span>
+                    <span class="pf4-label">Name: </span>
                     <span class="pf4-value">{{ form.name.value|default_if_none:"" }}</span>
                 </div>
                 <div class="pf4-field-line">
@@ -77,19 +82,22 @@
                 {% if photos %}
                 <div class="mt-2">
                     {% for p in photos %}
-                        {% if forloop.first %}
-                        <div class="pf4-photo-box">
-                            <img src="{{ p.image.url }}" alt="{{ p.caption }}">
-                        </div>
-                        <div class="pf4-photo-caption">{{ p.get_photo_type_display }} — {{ p.prisoner_number }}</div>
-                        {% endif %}
+                    {% if forloop.first %}
+                    <div class="pf4-photo-box">
+                        <img src="{{ p.image.url }}" alt="{{ p.caption }}">
+                    </div>
+                    <div class="pf4-photo-caption">{{ p.get_photo_type_display }} — {{ p.prisoner_number }}</div>
+                    {% endif %}
                     {% endfor %}
                 </div>
                 <div class="d-flex flex-wrap gap-2 justify-content-md-end mt-2 d-print-none">
                     {% for p in photos %}
-                    <form method="post" action="{% url 'delete_photo' p.photo_id %}" onsubmit="return confirm('Delete this photo?');">
+                    <form method="post" action="{% url 'delete_photo' p.photo_id %}"
+                          onsubmit="return confirm('Delete this photo?');">
                         {% csrf_token %}
-                        <button type="submit" class="btn btn-sm btn-outline-danger">{{ p.get_photo_type_display }} Delete</button>
+                        <button type="submit" class="btn btn-sm btn-outline-danger">{{ p.get_photo_type_display }}
+                            Delete
+                        </button>
                     </form>
                     {% endfor %}
                 </div>

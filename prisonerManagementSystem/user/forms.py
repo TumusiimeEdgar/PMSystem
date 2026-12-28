@@ -2,6 +2,7 @@ from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth.models import User
 from django import forms
 
+
 class UserRegisterForm(UserCreationForm):
     email = forms.EmailField(required=True)
 
@@ -18,10 +19,18 @@ class UserRegisterForm(UserCreationForm):
             self.fields['password1'].help_text = None
             self.fields['password2'].help_text = None
 
+        self.fields['username'].widget.attrs.update({
+            'class': 'form-control', 'autocomplete': 'username', 'autofocus': True,
+        })
+        self.fields['email'].widget.attrs['autocomplete'] = 'email',
+        self.fields['password1'].widget.attrs['autocomplete'] = 'password1',
+        self.fields['password2'].widget.attrs['autocomplete'] = 'password2'
+
 
 class UserLoginForm(AuthenticationForm):
     def __init__(self, *args, **kwargs):
         super(UserLoginForm, self).__init__(*args, **kwargs)
-        self.fields['username'].widget.attrs.update({'class': 'form-control', 'placeholder': 'Username', 'autocomplete': 'off'})
-        self.fields['password'].widget.attrs.update({'class': 'form-control', 'placeholder': 'Password', 'autocomplete': 'current-password'})
-
+        self.fields['username'].widget.attrs.update(
+            {'class': 'form-control', 'autocomplete': 'username', 'autofocus': True,})
+        self.fields['password'].widget.attrs.update(
+            {'class': 'form-control', 'autocomplete': 'current-password', })

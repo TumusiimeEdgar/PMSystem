@@ -258,13 +258,6 @@ body {
 }
 
 @media (max-width: 767.98px) {
-    .container-fluid > .px-4 {
-        padding-left: 0.75rem !important;
-        padding-right: 0.75rem !important;
-        padding-top: 0.75rem !important;
-        padding-bottom: 0.75rem !important;
-    }
-
     .container-fluid > .px-4 > .card > .card-body {
         padding: 1rem !important;
     }
@@ -538,7 +531,9 @@ body {
     }
 }
 
-
+.auth-form {
+    max-width: 450px;
+}
 
 
 /*______________ ABOUT PAGE _______________*/
