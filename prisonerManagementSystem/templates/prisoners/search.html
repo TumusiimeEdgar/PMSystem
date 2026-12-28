@@ -1,19 +1,35 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<h5 class="fw-bold mb-3"><i class="bi bi-search me-1"></i> Search Prisoner by NIN, Number, Name or Fingerprint</h5>
+<h5 class="fw-bold mb-3"><i class="bi bi-search me-1"></i> Search for Prisoner's Records</h5>
 <form method="get" class="card p-3 shadow-sm mb-3">
     <div class="row g-2">
-        <div class="col-md-6"><input name="q" value="{{ q }}" class="form-control"
-                                     placeholder="NIN, prisoner number, or name"></div>
-        <div class="col-md-4"><input name="fp" value="{{ fp }}" class="form-control"
-                                     placeholder="Fingerprint template hash"></div>
+        <div class="col-md-6">
+            <input name="q" value="{{ q }}" class="form-control" placeholder="NIN, Prisoner Number, or Name">
+        </div>
+<!--        <div class="col-md-4">-->
+<!--            <input name="fp" value="{{ fp }}" class="form-control" placeholder="Fingerprint template hash">-->
+<!--        </div>-->
         <div class="col-md-2">
             <button class="btn btn-primary w-100">Search</button>
         </div>
     </div>
 </form>
 
+{# --- Search errors --- #}
+{% if errors %}
+<div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <strong><i class="bi bi-exclamation-triangle me-1"></i> Search error:</strong>
+    <ul class="mb-0 mt-2">
+        {% for err in errors %}
+        <li>{{ err }}</li>
+        {% endfor %}
+    </ul>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+{% endif %}
+
+{% comment %}
 {% if fp_matches %}
 <div class="card border-danger shadow-sm mb-3">
     <div class="card-header bg-danger text-white fw-bold">Fingerprint Matches</div>
@@ -27,6 +43,7 @@
     </ul>
 </div>
 {% endif %}
+{% endcomment %}
 
 {% if results_convict or results_remand %}
 <div class="row g-3">
@@ -35,8 +52,9 @@
             <div class="card-header fw-bold">Convicts ({{ results_convict|length }})</div>
             <ul class="list-group list-group-flush">
                 {% for c in results_convict %}
-                <li class="list-group-item"><a href="{% url 'convict_details' c.prs_id %}">{{ c.prisoner_number }} — {{
-                    c.name }}</a></li>
+                <li class="list-group-item">
+                    <a href="{% url 'convict_details' c.prs_id %}">{{ c.prisoner_number }} — {{ c.name }}</a>
+                </li>
                 {% empty %}
                 <li class="list-group-item text-secondary">None</li>
                 {% endfor %}
@@ -48,8 +66,9 @@
             <div class="card-header fw-bold">Remands ({{ results_remand|length }})</div>
             <ul class="list-group list-group-flush">
                 {% for r in results_remand %}
-                <li class="list-group-item"><a href="{% url 'remand_details' r.prs_id %}">{{ r.prisoner_number }} — {{
-                    r.name }}</a></li>
+                <li class="list-group-item">
+                    <a href="{% url 'remand_details' r.prs_id %}">{{ r.prisoner_number }} — {{ r.name }}</a>
+                </li>
                 {% empty %}
                 <li class="list-group-item text-secondary">None</li>
                 {% endfor %}
@@ -58,4 +77,13 @@
     </div>
 </div>
 {% endif %}
+
+{# --- No record found --- #}
+{% if searched and not has_results and not errors %}
+<div class="alert alert-warning text-center" role="alert">
+    <i class="bi bi-info-circle me-1"></i>
+    No record found{% if q %} for <strong>"{{ q }}"</strong>{% endif %}.
+</div>
+{% endif %}
+
 {% endblock %}

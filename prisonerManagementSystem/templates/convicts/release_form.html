@@ -3,7 +3,6 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h5 class="fw-bold mb-0">Release Convict — {{ convict.prisoner_number }} {{ convict.name }}</h5>
-    <a href="{% url 'convict_details' convict.prs_id %}" class="btn btn-outline-secondary" id="back">Back</a>
 </div>
 
 {% if form.errors %}

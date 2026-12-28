@@ -62,4 +62,7 @@ urlpatterns = [
     # __INFOR___
     path("about/", views.about_view, name="about_us"),
     path("contact/", views.contact_view, name="contact_us"),
+
+# __TOTAL LOCK-UP___
+    path("total-lockup/", views.total_lockup_view, name="total_lockup"),
 ]

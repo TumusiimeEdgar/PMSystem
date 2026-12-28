@@ -10,7 +10,7 @@
             Manage Offences
         </small>
     </div>
-    <a href="{% url 'add_offence' %}" class="btn btn-secondary btn-sm rounded-pill px-3 shadow-sm">
+    <a href="{% url 'add_offence' %}" class="btn btn-outline-secondary btn-sm rounded-pill px-3 shadow-sm">
         <i class="bi bi-plus me-1"></i> Add New Offence
     </a>
 </div>
@@ -61,34 +61,5 @@
         </tbody>
     </table>
 </div>
-
-<script>
-    const searchBox = document.getElementById('q');
-    const searchForm = document.getElementById('searchForm');
-    const rows = document.querySelectorAll('#table tbody tr');
-
-    searchBox.addEventListener('input', () => {
-        const text = searchBox.value.toLowerCase();
-
-        rows.forEach(row => {
-            const matches = row.textContent.toLowerCase().includes(text);
-            row.style.display = matches ? '' : 'none';
-        });
-    });
-
-    let typingTimer;
-
-    searchBox.addEventListener('keyup', () => {
-        clearTimeout(typingTimer);
-
-        typingTimer = setTimeout(() => {
-            const len = searchBox.value.length;
-            if (len === 0 || len >= 3) {
-                searchForm.submit();
-            }
-        }, 1000);
-    });
-
-</script>
 
 {% endblock %}

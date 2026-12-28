@@ -43,7 +43,6 @@ def register_view(request):
         form = UserRegisterForm()
     return render(request, 'user/accounts/register.html', {'form': form})
 
-
 def login_view(request):
     if request.method == 'POST':
         form = UserLoginForm(request, data=request.POST)
@@ -56,14 +55,12 @@ def login_view(request):
         form = UserLoginForm()
     return render(request, 'registration/login.html', {'form': form})
 
-
 @require_POST
 @login_required
 def logout_view(request):
     if request.method == 'POST':
         logout(request)
         return redirect('login')
-
 
 @login_required
 def about_view(request):
@@ -86,7 +83,6 @@ def about_view(request):
         'stats': stats,
     })
 
-
 @login_required
 def contact_view(request):
     if request.method == 'POST':
@@ -107,7 +103,6 @@ def contact_view(request):
     else:
         form = admission_forms.ContactForm()
     return render(request, 'infor/contact.html', {'form': form}, )
-
 
 @login_required
 def home_view(request):
@@ -210,7 +205,6 @@ def home_view(request):
     }
     return render(request, "home.html", context)
 
-
 # ___CONVICTS___
 
 # def _default_prison(request):
@@ -225,7 +219,6 @@ def _add_required_field_errors(form):
     for field_name, field in form.fields.items():
         if field.required and field_name not in form.cleaned_data:
             form.add_error(field_name, f"{field.label} is required.")
-
 
 @login_required
 def convict_create_view(request):
@@ -245,7 +238,6 @@ def convict_create_view(request):
         form = admission_forms.ConvictForm()
 
     return render(request, "convicts/convicts_create.html", {"form": form})
-
 
 @login_required
 def convicts_list_view(request):
@@ -282,7 +274,6 @@ def convicts_list_view(request):
                       'sort': sort_param,
                   })
 
-
 @login_required
 def convict_detail_view(request, prs_id):
     convict_details = get_object_or_404(
@@ -302,7 +293,6 @@ def convict_detail_view(request, prs_id):
         "photos": photos,
         "markings": markings,
     })
-
 
 @login_required
 def convict_update_view(request, prs_id):
@@ -326,7 +316,6 @@ def convict_update_view(request, prs_id):
         "form": form,
         "convict": convict,
     })
-
 
 @login_required
 def convict_delete_view(request, prs_id):
@@ -352,7 +341,6 @@ def convict_delete_view(request, prs_id):
         messages.success(request, f'Convict num: {convict.prisoner_number} deleted successfully')
         return redirect('convicts_list')
     return render(request, 'convicts/convict_delete.html', {'convict': convict})
-
 
 # ___REMAND___
 @login_required
@@ -386,7 +374,6 @@ def remand_create_view(request):
                                                         "RemandsForm") else admission_forms.RemandForm()
 
     return render(request, "remands/remand_create.html", {"form": form})
-
 
 @login_required
 def remands_list_view(request):
@@ -431,7 +418,6 @@ def remands_list_view(request):
         },
     )
 
-
 @login_required
 def remand_detail_view(request, prs_id):
     remand_details = get_object_or_404(
@@ -451,7 +437,6 @@ def remand_detail_view(request, prs_id):
         "photos": photos,
         "markings": markings,
     })
-
 
 @login_required()
 def remand_update_view(request, prs_id):
@@ -475,7 +460,6 @@ def remand_update_view(request, prs_id):
         "form": form,
         "remand": remand,
     })
-
 
 @login_required
 def remand_delete_view(request, prs_id):
@@ -502,7 +486,6 @@ def remand_delete_view(request, prs_id):
         return redirect('remands_list')
     return render(request, 'remands/remand_delete.html', {'remand': remand})
 
-
 # ___OFFENCE VIEWS___
 @login_required
 def offence_create_view(request):
@@ -518,7 +501,6 @@ def offence_create_view(request):
     return render(request, 'offences/offence_create.html', {
         'form': offence_form
     })
-
 
 @login_required
 def offences_list_view(request):
@@ -541,7 +523,6 @@ def offences_list_view(request):
                       'query': query,
                   })
 
-
 @login_required
 def offence_delete_view(request, offence_id):
     offence = get_object_or_404(Offence, offence_id=offence_id)
@@ -555,7 +536,6 @@ def offence_delete_view(request, offence_id):
         return redirect('offences_list')
 
     return render(request, 'offences/offence_delete.html', {'offence': offence})
-
 
 # ___WARD VIEWS___
 @login_required
@@ -572,7 +552,6 @@ def ward_create_view(request):
     return render(request, 'wards/ward_create.html', {
         'form': ward_form
     })
-
 
 @login_required
 def wards_list_view(request):
@@ -595,7 +574,6 @@ def wards_list_view(request):
                       'query': query,
                   })
 
-
 @login_required
 def ward_delete_view(request, ward_id):
     ward = get_object_or_404(Ward, ward_id=ward_id)
@@ -608,7 +586,6 @@ def ward_delete_view(request, ward_id):
             messages.error(request, f"Can't delete {ward.ward_name} - linked a prisoner record")
             return redirect('wards_list')
     return render(request, 'wards/ward_delete.html', {'ward': ward})
-
 
 @login_required
 @login_required
@@ -647,7 +624,6 @@ def release_convict_view(request, prs_id):
         {"form": form, "convict": convict},
     )
 
-
 @login_required
 def release_certificate_view(request, prs_id):
     convict = get_object_or_404(Convict, prs_id=prs_id)
@@ -658,7 +634,6 @@ def release_certificate_view(request, prs_id):
         request=request,
     )
     return HttpResponse(html)
-
 
 @login_required
 def discharge_remand_view(request, prs_id):
@@ -697,7 +672,6 @@ def discharge_remand_view(request, prs_id):
         "remand": remand,
     })
 
-
 @login_required
 def discharge_certificate_view(request, prs_id):
     remand = get_object_or_404(Remand, prs_id=prs_id)
@@ -712,7 +686,6 @@ def discharge_certificate_view(request, prs_id):
         request=request,
     )
     return HttpResponse(html)
-
 
 def _validate_image_upload(uploaded_file):
     if uploaded_file is None:
@@ -737,7 +710,6 @@ def _validate_image_upload(uploaded_file):
         return "Unsupported image format. Allowed: JPEG, PNG, WEBP, GIF."
 
     return None
-
 
 @login_required
 def add_photo_view(request, prisoner_type, prs_id):
@@ -794,7 +766,6 @@ def add_photo_view(request, prisoner_type, prs_id):
         },
     )
 
-
 @login_required
 @require_POST
 def delete_photo_view(request, photo_id):
@@ -808,7 +779,6 @@ def delete_photo_view(request, photo_id):
     if ptype == "convict":
         return redirect("convict_details", prs_id=pid)
     return redirect("remand_details", prs_id=pid)
-
 
 @login_required
 def add_marking_view(request, prisoner_type, prs_id):
@@ -870,7 +840,6 @@ def add_marking_view(request, prisoner_type, prs_id):
         },
     )
 
-
 @login_required
 def prisoner_audit_view(request, prisoner_type, prs_id):
     prisoner_type = (prisoner_type or "").lower()
@@ -894,27 +863,42 @@ def prisoner_audit_view(request, prisoner_type, prs_id):
         },
     )
 
-
 @login_required
 def search_prisoners_view(request):
-    from django.db.models import Q
-
     q = request.GET.get("q", "").strip()
     results_convict = Convict.objects.none()
     results_remand = Remand.objects.none()
     fp_matches = []
 
+    errors = []
+    searched = False
+    has_results = False
+
     if q:
-        results_convict = Convict.objects.filter(
-            Q(nin__iexact=q)
-            | Q(prisoner_number__icontains=q)
-            | Q(name__icontains=q)
-        ).select_related("ward_allocated", "offence")
-        results_remand = Remand.objects.filter(
-            Q(nin__iexact=q)
-            | Q(prisoner_number__icontains=q)
-            | Q(name__icontains=q)
-        ).select_related("ward_allocated", "offence")
+        searched = True
+        try:
+            results_convict = Convict.objects.filter(
+                Q(nin__iexact=q)
+                | Q(prisoner_number__icontains=q)
+                | Q(name__icontains=q)
+            ).select_related("ward_allocated", "offence")
+            results_remand = Remand.objects.filter(
+                Q(nin__iexact=q)
+                | Q(prisoner_number__icontains=q)
+                | Q(name__icontains=q)
+            ).select_related("ward_allocated", "offence")
+            has_results = results_convict.exists() or results_remand.exists()
+
+            if not has_results:
+                logger.info("Search returned no results for q=%r (user=%s)", q, request.user)
+        except Exception as exc:
+            logger.exception("Search failed for q=%r", q)
+            errors.append(
+                "Search could not be completed. Please check your input and try again."
+            )
+            results_convict = Convict.objects.none()
+            results_remand = Remand.objects.none()
+            has_results = False
 
     return render(
         request,
@@ -924,8 +908,128 @@ def search_prisoners_view(request):
             "results_convict": results_convict,
             "results_remand": results_remand,
             "fp_matches": fp_matches,
+            "errors": errors,
+            "searched": searched,
+            "has_results": has_results,
         },
     )
+
+@login_required
+def total_lockup_view(request):
+    from django.utils import timezone
+    from django.db.models import Count
+    from datetime import date
+
+    today = timezone.localdate()
+    month_start = today.replace(day=1)
+    if today.month == 12:
+        month_end = date(today.year + 1, 1, 1)
+    else:
+        month_end = date(today.year, today.month + 1, 1)
+
+    # --- Currently in lock-up: exclude released convicts & discharged remands ---
+    convicts = Convict.objects.filter(release_record__isnull=True)
+    remands = Remand.objects.filter(discharge_record__isnull=True)
+
+    # --- This month only ---
+    convicts_this_month = Convict.objects.filter(
+        date_of_admission__gte=month_start,
+        date_of_admission__lt=month_end,
+    )
+    remands_this_month = Remand.objects.filter(
+        date_of_admission__gte=month_start,
+        date_of_admission__lt=month_end,
+    )
+
+    released_this_month = Convict.objects.filter(
+        release_record__isnull=False,
+        release_record__release_date__gte=month_start,
+        release_record__release_date__lt=month_end,
+    )
+    discharged_this_month = Remand.objects.filter(
+        discharge_record__isnull=False,
+        discharge_record__discharge_date__gte=month_start,
+        discharge_record__discharge_date__lt=month_end,
+    )
+
+    # --- Breakdown by type (uses the model choices — any option shows up) ---
+    release_type_counts = (
+        released_this_month
+        .values("release_record__release_type")
+        .annotate(total=Count("prs_id"))
+        .order_by("-total")
+    )
+    discharge_type_counts = (
+        discharged_this_month
+        .values("discharge_record__discharge_type")
+        .annotate(total=Count("prs_id"))
+        .order_by("-total")
+    )
+
+    release_type_labels = dict(Release._meta.get_field("release_type").choices)
+    discharge_type_labels = dict(RemandDischarge._meta.get_field("discharge_type").choices)
+
+    release_breakdown = [
+        {
+            "label": release_type_labels.get(row["release_record__release_type"],
+                                              row["release_record__release_type"] or "—"),
+            "count": row["total"],
+        }
+        for row in release_type_counts
+    ]
+    discharge_breakdown = [
+        {
+            "label": discharge_type_labels.get(row["discharge_record__discharge_type"],
+                                                row["discharge_record__discharge_type"] or "—"),
+            "count": row["total"],
+        }
+        for row in discharge_type_counts
+    ]
+
+    context = {
+        # --- Current lock-up ---
+        "total_convicts": convicts.count(),
+        "male_convicts": convicts.filter(gender__iexact="male").count(),
+        "female_convicts": convicts.filter(gender__iexact="female").count(),
+
+        "total_remands": remands.count(),
+        "male_remands": remands.filter(gender__iexact="male").count(),
+        "female_remands": remands.filter(gender__iexact="female").count(),
+
+        # --- This month: admissions ---
+        "convicts_admitted_this_month": convicts_this_month.count(),
+        "male_convicts_admitted_this_month": convicts_this_month.filter(gender__iexact="male").count(),
+        "female_convicts_admitted_this_month": convicts_this_month.filter(gender__iexact="female").count(),
+
+        "remands_admitted_this_month": remands_this_month.count(),
+        "male_remands_admitted_this_month": remands_this_month.filter(gender__iexact="male").count(),
+        "female_remands_admitted_this_month": remands_this_month.filter(gender__iexact="female").count(),
+
+        # --- This month: releases / discharges ---
+        "released_this_month": released_this_month.count(),
+        "discharged_this_month": discharged_this_month.count(),
+        "release_breakdown": release_breakdown,
+        "discharge_breakdown": discharge_breakdown,
+        "month_label": today.strftime("%B %Y"),
+    }
+
+    context["total_lockup"] = context["total_convicts"] + context["total_remands"]
+    context["total_male"] = context["male_convicts"] + context["male_remands"]
+    context["total_female"] = context["female_convicts"] + context["female_remands"]
+
+    context["total_admitted_this_month"] = (
+        context["convicts_admitted_this_month"] + context["remands_admitted_this_month"]
+    )
+    context["total_male_admitted_this_month"] = (
+        context["male_convicts_admitted_this_month"] + context["male_remands_admitted_this_month"]
+    )
+    context["total_female_admitted_this_month"] = (
+        context["female_convicts_admitted_this_month"] + context["female_remands_admitted_this_month"]
+    )
+
+    context["total_left_this_month"] = context["released_this_month"] + context["discharged_this_month"]
+
+    return render(request, "prisoners/total_lockup.html", context)
 
 # ---------- Fingerprints ----------
 # @login_required

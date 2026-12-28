@@ -107,33 +107,4 @@
     </table>
 </div>
 
-<script>
-    const searchBox = document.getElementById('q');
-    const searchForm = document.getElementById('searchForm');
-    const rows = document.querySelectorAll('#table tbody tr');
-
-    searchBox.addEventListener('input', () => {
-        const text = searchBox.value.toLowerCase();
-
-        rows.forEach(row => {
-            const matches = row.textContent.toLowerCase().includes(text);
-            row.style.display = matches ? '' : 'none';
-        });
-    });
-
-    let typingTimer;
-
-    searchBox.addEventListener('keyup', () => {
-        clearTimeout(typingTimer);
-
-        typingTimer = setTimeout(() => {
-            const len = searchBox.value.length;
-            if (len === 0 || len >= 3) {
-                searchForm.submit();
-            }
-        }, 1000);
-    });
-
-</script>
-
 {% endblock %}

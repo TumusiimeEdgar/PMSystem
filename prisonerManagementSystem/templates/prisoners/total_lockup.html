@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+
+{% block title %}Total Lock-Up{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h4 class="fw-bold mb-0">Total Lock-Up</h4>
+    <a href="{% url 'home' %}" class="btn btn-outline-secondary" id="back">Back</a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-dark text-white fw-bold">
+        <i class="bi bi-people-fill me-1"></i> Prisoner Population Breakdown
+    </div>
+    <div class="card-body">
+        <div class="row g-3 align-items-stretch">
+
+            {# --- Convicts (currently in lock-up) --- #}
+            <div class="col-12 col-md-4">
+                <div class="card h-100 border border-primary text-white">
+                    <div class="card-header bg-primary fw-bold">Convicts</div>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Male</span>
+                            <span class="fw-bold">{{ male_convicts }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Female</span>
+                            <span class="fw-bold">{{ female_convicts }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between bg-light">
+                            <span class="fw-bold">Total</span>
+                            <span class="fw-bold">{{ total_convicts }}</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            {# --- Remands (currently in lock-up) --- #}
+            <div class="col-12 col-md-4">
+                <div class="card h-100 border border-primary">
+                    <div class="card-header bg-primary fw-bold text-white">Remands</div>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Male</span>
+                            <span class="fw-bold">{{ male_remands }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Female</span>
+                            <span class="fw-bold">{{ female_remands }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between bg-light">
+                            <span class="fw-bold">Total</span>
+                            <span class="fw-bold">{{ total_remands }}</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            {# --- Overall (currently in lock-up) --- #}
+            <div class="col-12 col-md-4">
+                <div class="card h-100 border border-secondarisss">
+                    <div class="card-header fw-bold bg-secondary text-white">Overall</div>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Male</span>
+                            <span class="fw-bold">{{ total_male }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Female</span>
+                            <span class="fw-bold">{{ total_female }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between bg-light">
+                            <span class="fw-bold">Total</span>
+                            <span class="fw-bold fs-5">{{ total_lockup }}</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+
+                {# --- This Month: Admissions --- #}
+        <hr class="my-4">
+
+        <div class="row g-3 align-items-stretch">
+            <div class="col-12 col-lg-6">
+                <div class="card h-100 border border-info">
+                    <div class="card-header fw-bold bg-info text-white">
+                        Admissions — {{ month_label }}
+                        <span class="badge bg-light text-dark ms-2">{{ total_admitted_this_month }}</span>
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Convicts Admitted</span>
+                            <span class="fw-bold">{{ convicts_admitted_this_month }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between ps-4 small text-secondary">
+                            <span>Male / Female</span>
+                            <span>{{ male_convicts_admitted_this_month }} / {{ female_convicts_admitted_this_month }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Remands Admitted</span>
+                            <span class="fw-bold">{{ remands_admitted_this_month }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between ps-4 small text-secondary">
+                            <span>Male / Female</span>
+                            <span>{{ male_remands_admitted_this_month }} / {{ female_remands_admitted_this_month }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between bg-light">
+                            <span class="fw-bold">Total This Month</span>
+                            <span class="fw-bold fs-5">{{ total_admitted_this_month }}</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            {# Placeholder for symmetry; the release & discharge cards go below in their own row #}
+            <div class="col-12 col-lg-6">
+                <div class="card h-100 border border-info">
+                    <div class="card-header fw-bold bg-info text-white">
+                        Admissions By Gender — {{ month_label }}
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Male</span>
+                            <span class="fw-bold">{{ total_male_admitted_this_month }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Female</span>
+                            <span class="fw-bold">{{ total_female_admitted_this_month }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between bg-light">
+                            <span class="fw-bold">Total</span>
+                            <span class="fw-bold fs-5">{{ total_admitted_this_month }}</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        {# --- Released / Discharged this month, broken down by type --- #}
+        <hr class="my-4">
+
+        <div class="row g-3 align-items-stretch">
+
+            {# --- Release types (Convicts) --- #}
+            <div class="col-12 col-lg-6">
+                <div class="card h-100 border border-success">
+                    <div class="card-header fw-bold bg-success text-white">
+                        Convicts Released — {{ month_label }}
+                        <span class="badge bg-light text-dark ms-2">{{ released_this_month }}</span>
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        {% for r in release_breakdown %}
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>{{ r.label }}</span>
+                            <span class="fw-bold">{{ r.count }}</span>
+                        </li>
+                        {% empty %}
+                        <li class="list-group-item text-secondary text-center">
+                            No releases this month.
+                        </li>
+                        {% endfor %}
+                        {% if release_breakdown %}
+                        <li class="list-group-item d-flex justify-content-between bg-light">
+                            <span class="fw-bold">Total</span>
+                            <span class="fw-bold fs-5">{{ released_this_month }}</span>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+
+            {# --- Discharge types (Remands) --- #}
+            <div class="col-12 col-lg-6">
+                <div class="card h-100 border border-success">
+                    <div class="card-header fw-bold bg-success text-white">
+                        Remands Discharged — {{ month_label }}
+                        <span class="badge bg-light text-dark ms-2">{{ discharged_this_month }}</span>
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        {% for d in discharge_breakdown %}
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>{{ d.label }}</span>
+                            <span class="fw-bold">{{ d.count }}</span>
+                        </li>
+                        {% empty %}
+                        <li class="list-group-item text-secondary text-center">
+                            No discharges this month.
+                        </li>
+                        {% endfor %}
+                        {% if discharge_breakdown %}
+                        <li class="list-group-item d-flex justify-content-between bg-light">
+                            <span class="fw-bold">Total</span>
+                            <span class="fw-bold fs-5">{{ discharged_this_month }}</span>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+{% endblock %}
