@@ -84,7 +84,7 @@
                     {% for p in photos %}
                     {% if forloop.first %}
                     <div class="pf4-photo-box">
-                        <img src="{{ p.image.url }}" alt="{{ p.caption }}">
+                        <img src="{% url 'private_media' p.image.name %}" alt="{{ p.caption }}">
                     </div>
                     <div class="pf4-photo-caption">{{ p.get_photo_type_display }} — {{ p.prisoner_number }}</div>
                     {% endif %}

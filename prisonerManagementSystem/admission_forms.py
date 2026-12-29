@@ -80,7 +80,7 @@ class WardForm(forms.ModelForm):
 class ContactForm(forms.ModelForm):
     class Meta:
         model = Contact
-        fields = '__all__'
+        fields = ('name', 'email', 'subject', 'message')
         widgets = {
             'name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter full name'}),
             'email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'example@gmail.com'}),
@@ -119,7 +119,7 @@ class ContactForm(forms.ModelForm):
 class ConvictForm(forms.ModelForm):
     class Meta:
         model = Convict
-        fields = '__all__'
+        exclude = ('prison',)
         widgets = {
             'prisoner_number': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'eg. UPS 001/26c'}),
             'date_of_admission': forms.DateInput(attrs={'class': 'form-control', 'type': 'date', 'id': 'id_doa'}),
@@ -272,7 +272,7 @@ class ConvictForm(forms.ModelForm):
 class ConvictViewForm(ConvictForm):
     class Meta:
         model = Convict
-        fields = "__all__"
+        exclude = ('prison',)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -287,7 +287,7 @@ class ConvictViewForm(ConvictForm):
 class RemandForm(forms.ModelForm):
     class Meta:
         model = Remand
-        fields = '__all__'
+        exclude = ('prison',)
         widgets = {
             'date_of_birth': forms.DateInput(attrs={'class': 'form-control', 'type': 'date', 'id': 'id_dob'}),
             'date_of_admission': forms.DateInput(attrs={'class': 'form-control', 'type': 'date', 'id': 'id_doa'}),
@@ -436,7 +436,7 @@ class RemandForm(forms.ModelForm):
 class RemandViewForm(RemandForm):
     class Meta:
         model = Remand
-        fields = "__all__"
+        exclude = ('prison',)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

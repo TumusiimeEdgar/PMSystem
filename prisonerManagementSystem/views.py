@@ -1,4 +1,6 @@
 import logging
+import mimetypes
+import smtplib
 from PIL import Image, UnidentifiedImageError
 from datetime import timedelta
 from django.utils import timezone
@@ -8,6 +10,7 @@ from django.db import transaction, IntegrityError
 from django.http import HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login, logout
+from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.core.mail import send_mail
 from django.conf import settings
@@ -15,15 +18,18 @@ from django.db.models import Count, ProtectedError, F, Q
 from django.core.paginator import Paginator
 from django.template.loader import render_to_string
 from django.http import JsonResponse
+from django.core.files.storage import default_storage
+from django.http import FileResponse, Http404
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from prisonerManagementSystem.admission_forms import PunishmentForm, VisitationForm
 from prisonerManagementSystem.user.forms import UserRegisterForm, UserLoginForm
-from django.contrib.auth.decorators import login_required
 from prisonerManagementSystem import admission_forms
+from prisonerManagementSystem.decorators import staff_required
 from prisonerManagementSystem.models import (
-    Convict, Remand, Ward, Offence, Contact, Release, PrisonerPhoto, BodyMarking, PrisonerEvent, RemandDischarge, About,
-    AboutStatistics, Punishment, Visitation
+    Convict, Remand, Ward, Offence, Contact, Prison, Release, PrisonerPhoto, BodyMarking, PrisonerEvent,
+    RemandDischarge, About, AboutStatistics, Punishment, Visitation
 )  # FingerprintRecord,
 
 logger = logging.getLogger(__name__)
@@ -33,7 +39,41 @@ ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
 ALLOWED_PIL_FORMATS = {"JPEG", "PNG", "WEBP", "GIF"}
 
 
+def _convicts(request):
+    return Convict.objects.filter(prison=request.prison)
+
+
+def _remands(request):
+    return Remand.objects.filter(prison=request.prison)
+
+
+@staff_required
+def private_media_view(request, path):
+    prisoner_media = (
+        Q(prisoner_type="convict", prisoner_id__in=_convicts(request).values("prs_id"))
+        | Q(prisoner_type="remand", prisoner_id__in=_remands(request).values("prs_id"))
+    )
+    allowed = (
+        PrisonerPhoto.objects.filter(prisoner_media, image=path).exists()
+        or BodyMarking.objects.filter(prisoner_media, photo=path).exists()
+    )
+    if not allowed:
+        raise Http404
+    try:
+        file_handle = default_storage.open(path, "rb")
+    except (OSError, ValueError):
+        raise Http404
+    response = FileResponse(
+        file_handle,
+        content_type=mimetypes.guess_type(path)[0] or "application/octet-stream",
+    )
+    response["Cache-Control"] = "private, no-store"
+    return response
+
+
 def register_view(request):
+    if not settings.ALLOW_REGISTRATION:
+        return HttpResponse(status=404)
     if request.method == 'POST':
         form = UserRegisterForm(request.POST)
         if form.is_valid():
@@ -51,8 +91,14 @@ def login_view(request):
         form = UserLoginForm(request, data=request.POST)
         if form.is_valid():
             login(request, form.get_user())
-            next_url = request.GET.get('next') or 'home'
-            return redirect(next_url)
+            next_url = request.GET.get('next', '')
+            if next_url and url_has_allowed_host_and_scheme(
+                next_url,
+                allowed_hosts={request.get_host()},
+                require_https=request.is_secure(),
+            ):
+                return redirect(next_url)
+            return redirect('home')
         messages.error(request, f'Invalid username or password.')
     else:
         form = UserLoginForm()
@@ -67,7 +113,7 @@ def logout_view(request):
         return redirect('login')
 
 
-@login_required
+@staff_required
 def about_view(request):
     about = About.objects.prefetch_related("statistics").first()
     if about is None:
@@ -89,46 +135,55 @@ def about_view(request):
     })
 
 
-@login_required
+@staff_required
 def contact_view(request):
     if request.method == 'POST':
         form = admission_forms.ContactForm(request.POST)
         if form.is_valid():
             contact_msg = form.save()
 
-            send_mail(
-                subject=f"New Contact: {contact_msg.subject or 'No subject'}",
-                message=f"From: {contact_msg.name} <{contact_msg.email}>\n\n{contact_msg.message}",
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=['edgertusiime@gmail.com', 'edgarmirrors@gmail.com'],
-                fail_silently=True,
-            )
+            if settings.CONTACT_RECIPIENTS:
+                try:
+                    send_mail(
+                        subject=f"New Contact: {contact_msg.subject or 'No subject'}",
+                        message=f"From: {contact_msg.name} <{contact_msg.email}>\n\n{contact_msg.message}",
+                        from_email=settings.DEFAULT_FROM_EMAIL,
+                        recipient_list=settings.CONTACT_RECIPIENTS,
+                    )
+                except (OSError, smtplib.SMTPException):
+                    logger.exception("Contact email delivery failed")
+                    messages.warning(request, "Message saved, but email delivery failed.")
 
-            messages.success(request, 'Message Sent Successfully')
+            else:
+                messages.success(request, 'Message Sent Successfully')
             return redirect('home')
     else:
         form = admission_forms.ContactForm()
     return render(request, 'infor/contact.html', {'form': form}, )
 
 
-@login_required
+@staff_required
 def home_view(request):
     today = timezone.localdate()
     horizon_release = today + timedelta(days=30)
     horizon_hearing = today + timedelta(days=7)
 
-    active_convicts = Convict.objects.filter(release_record__isnull=True)
-    active_remands = Remand.objects.filter(discharge_record__isnull=True)
+    active_convicts = _convicts(request).filter(release_record__isnull=True)
+    active_remands = _remands(request).filter(discharge_record__isnull=True)
 
-    discharge_count = PrisonerEvent.objects.filter(
+    station_events = PrisonerEvent.objects.filter(
+        Q(prisoner_type="convict", prisoner_id__in=_convicts(request).values("prs_id"))
+        | Q(prisoner_type="remand", prisoner_id__in=_remands(request).values("prs_id"))
+    )
+    discharge_count = station_events.filter(
         action="discharged", timestamp__date=today
     ).values("prisoner_number").distinct().count()
 
-    release_count = PrisonerEvent.objects.filter(
+    release_count = station_events.filter(
         action="released", timestamp__date=today
     ).values("prisoner_number").distinct().count()
 
-    transferred_count = PrisonerEvent.objects.filter(
+    transferred_count = station_events.filter(
         action="transferred", timestamp__date=today
     ).values("prisoner_number").distinct().count()
 
@@ -157,12 +212,18 @@ def home_view(request):
         Ward.objects.annotate(
             convict_count=Count(
                 "convict_set",
-                filter=Q(convict_set__release_record__isnull=True),
+                filter=Q(
+                    convict_set__prison=request.prison,
+                    convict_set__release_record__isnull=True,
+                ),
                 distinct=True,
             ),
             remand_count=Count(
                 "remand_set",
-                filter=Q(remand_set__discharge_record__isnull=True),
+                filter=Q(
+                    remand_set__prison=request.prison,
+                    remand_set__discharge_record__isnull=True,
+                ),
                 distinct=True,
             ),
         )
@@ -173,12 +234,18 @@ def home_view(request):
         Offence.objects.annotate(
             convict_count=Count(
                 "convict_set",
-                filter=Q(convict_set__release_record__isnull=True),
+                filter=Q(
+                    convict_set__prison=request.prison,
+                    convict_set__release_record__isnull=True,
+                ),
                 distinct=True,
             ),
             remand_count=Count(
                 "remand_set",
-                filter=Q(remand_set__discharge_record__isnull=True),
+                filter=Q(
+                    remand_set__prison=request.prison,
+                    remand_set__discharge_record__isnull=True,
+                ),
                 distinct=True,
             ),
         )
@@ -229,14 +296,16 @@ def _add_required_field_errors(form):
             form.add_error(field_name, f"{field.label} is required.")
 
 
-@login_required
+@staff_required
 def convict_create_view(request):
     if request.method == "POST":
         form = admission_forms.ConvictForm(request.POST)
         if form.is_valid():
             try:
                 with transaction.atomic():
-                    form.save()
+                    convict = form.save(commit=False)
+                    convict.prison = request.prison
+                    convict.save()
                 messages.success(request, "Convict admitted successfully.")
                 return redirect("convicts_list")
             except (IntegrityError, ValidationError, DatabaseError) as exc:
@@ -249,10 +318,10 @@ def convict_create_view(request):
     return render(request, "convicts/convicts_create.html", {"form": form})
 
 
-@login_required
+@staff_required
 def convicts_list_view(request):
     query = request.GET.get('q', '').strip()
-    convicts_list = Convict.objects.select_related('offence', 'ward_allocated').all().order_by('-date_of_admission')
+    convicts_list = _convicts(request).select_related('offence', 'ward_allocated').order_by('-date_of_admission')
 
     if query:
         convicts_list = convicts_list.filter(
@@ -285,10 +354,10 @@ def convicts_list_view(request):
                   })
 
 
-@login_required
+@staff_required
 def convict_detail_view(request, prs_id):
     convict_details = get_object_or_404(
-        Convict.objects.select_related("offence", "ward_allocated", "release_record"),
+        _convicts(request).select_related("offence", "ward_allocated", "release_record"),
         prs_id=prs_id,
     )
     form = admission_forms.ConvictViewForm(instance=convict_details)
@@ -306,15 +375,17 @@ def convict_detail_view(request, prs_id):
     })
 
 
-@login_required
+@staff_required
 def convict_update_view(request, prs_id):
-    convict = get_object_or_404(Convict, prs_id=prs_id)
+    convict = get_object_or_404(_convicts(request), prs_id=prs_id)
     if request.method == "POST":
         form = admission_forms.ConvictForm(request.POST, instance=convict)
         if form.is_valid():
             try:
                 with transaction.atomic():
-                    form.save()
+                    updated_convict = form.save(commit=False)
+                    updated_convict.prison = request.prison
+                    updated_convict.save()
                 messages.success(request, "Convict updated successfully.")
                 return redirect("convict_details", prs_id=prs_id)
             except (IntegrityError, ValidationError, DatabaseError) as exc:
@@ -330,9 +401,9 @@ def convict_update_view(request, prs_id):
     })
 
 
-@login_required
+@staff_required
 def convict_delete_view(request, prs_id):
-    convict = get_object_or_404(Convict, prs_id=prs_id)
+    convict = get_object_or_404(_convicts(request), prs_id=prs_id)
     if request.method == 'POST':
         try:
             convict.delete()
@@ -357,7 +428,7 @@ def convict_delete_view(request, prs_id):
 
 
 # ___REMAND___
-@login_required
+@staff_required
 def remand_create_view(request):
     if request.method == "POST":
         form = admission_forms.RemandsForm(request.POST) if hasattr(admission_forms,
@@ -366,7 +437,9 @@ def remand_create_view(request):
         if form.is_valid():
             try:
                 with transaction.atomic():
-                    form.save()
+                    remand = form.save(commit=False)
+                    remand.prison = request.prison
+                    remand.save()
                 messages.success(request, "Remand admitted successfully.")
                 return redirect("remands_list")
             except IntegrityError as e:
@@ -390,13 +463,13 @@ def remand_create_view(request):
     return render(request, "remands/remand_create.html", {"form": form})
 
 
-@login_required
+@staff_required
 def remands_list_view(request):
     query = request.GET.get("q", "").strip()
     sort = request.GET.get("sort", "").strip()
     today = timezone.localdate()
 
-    remands_list = Remand.objects.select_related(
+    remands_list = _remands(request).select_related(
         "offence", "ward_allocated", "discharge_record"
     ).all()
 
@@ -434,10 +507,10 @@ def remands_list_view(request):
     )
 
 
-@login_required
+@staff_required
 def remand_detail_view(request, prs_id):
     remand_details = get_object_or_404(
-        Remand.objects.select_related("offence", "ward_allocated", "discharge_record"),
+        _remands(request).select_related("offence", "ward_allocated", "discharge_record"),
         prs_id=prs_id,
     )
     form = admission_forms.RemandViewForm(instance=remand_details)
@@ -455,15 +528,17 @@ def remand_detail_view(request, prs_id):
     })
 
 
-@login_required()
+@staff_required
 def remand_update_view(request, prs_id):
-    remand = get_object_or_404(Remand, prs_id=prs_id)
+    remand = get_object_or_404(_remands(request), prs_id=prs_id)
     if request.method == "POST":
         form = admission_forms.RemandForm(request.POST, instance=remand)
         if form.is_valid():
             try:
                 with transaction.atomic():
-                    form.save()
+                    updated_remand = form.save(commit=False)
+                    updated_remand.prison = request.prison
+                    updated_remand.save()
                 messages.success(request, "Remand updated successfully.")
                 return redirect("remand_details", prs_id=prs_id)
             except (IntegrityError, ValidationError, DatabaseError) as exc:
@@ -479,9 +554,9 @@ def remand_update_view(request, prs_id):
     })
 
 
-@login_required
+@staff_required
 def remand_delete_view(request, prs_id):
-    remand = get_object_or_404(Remand, prs_id=prs_id)
+    remand = get_object_or_404(_remands(request), prs_id=prs_id)
     if request.method == 'POST':
         try:
             remand.delete()
@@ -506,7 +581,7 @@ def remand_delete_view(request, prs_id):
 
 
 # ___OFFENCE VIEWS___
-@login_required
+@staff_required
 def offence_create_view(request):
     offence_form = admission_forms.OffenceForm()
     if request.method == 'POST':
@@ -522,7 +597,7 @@ def offence_create_view(request):
     })
 
 
-@login_required
+@staff_required
 def offences_list_view(request):
     query = request.GET.get('q', '').strip()
     offences_list = Offence.objects.all()
@@ -544,7 +619,7 @@ def offences_list_view(request):
                   })
 
 
-@login_required
+@staff_required
 def offence_delete_view(request, offence_id):
     offence = get_object_or_404(Offence, offence_id=offence_id)
     if request.method == 'POST':
@@ -560,7 +635,7 @@ def offence_delete_view(request, offence_id):
 
 
 # ___WARD VIEWS___
-@login_required
+@staff_required
 def ward_create_view(request):
     ward_form = admission_forms.WardForm()
     if request.method == 'POST':
@@ -576,7 +651,7 @@ def ward_create_view(request):
     })
 
 
-@login_required
+@staff_required
 def wards_list_view(request):
     query = request.GET.get('q', '').strip()
     wards_list = Ward.objects.all()
@@ -598,7 +673,7 @@ def wards_list_view(request):
                   })
 
 
-@login_required
+@staff_required
 def ward_delete_view(request, ward_id):
     ward = get_object_or_404(Ward, ward_id=ward_id)
     if request.method == 'POST':
@@ -612,10 +687,9 @@ def ward_delete_view(request, ward_id):
     return render(request, 'wards/ward_delete.html', {'ward': ward})
 
 
-@login_required
-@login_required
+@staff_required
 def release_convict_view(request, prs_id):
-    convict = get_object_or_404(Convict, prs_id=prs_id)
+    convict = get_object_or_404(_convicts(request), prs_id=prs_id)
     if hasattr(convict, "release_record"):
         messages.info(request, f"{convict.prisoner_number} is already released.")
         return redirect("convict_details", prs_id=prs_id)
@@ -650,9 +724,9 @@ def release_convict_view(request, prs_id):
     )
 
 
-@login_required
+@staff_required
 def release_certificate_view(request, prs_id):
-    convict = get_object_or_404(Convict, prs_id=prs_id)
+    convict = get_object_or_404(_convicts(request), prs_id=prs_id)
     release = get_object_or_404(Release, convict=convict)
     html = render_to_string(
         "convicts/release_certificate.html",
@@ -662,9 +736,9 @@ def release_certificate_view(request, prs_id):
     return HttpResponse(html)
 
 
-@login_required
+@staff_required
 def discharge_remand_view(request, prs_id):
-    remand = get_object_or_404(Remand, prs_id=prs_id)
+    remand = get_object_or_404(_remands(request), prs_id=prs_id)
     if hasattr(remand, "discharge_record"):
         messages.info(request, f"{remand.prisoner_number} is already discharged.")
         return redirect("remand_details", prs_id=prs_id)
@@ -700,9 +774,9 @@ def discharge_remand_view(request, prs_id):
     })
 
 
-@login_required
+@staff_required
 def discharge_certificate_view(request, prs_id):
-    remand = get_object_or_404(Remand, prs_id=prs_id)
+    remand = get_object_or_404(_remands(request), prs_id=prs_id)
     discharge = get_object_or_404(RemandDischarge, remand=remand)
     html = render_to_string(
         "remands/discharge_certificate.html",
@@ -741,13 +815,13 @@ def _validate_image_upload(uploaded_file):
     return None
 
 
-@login_required
+@staff_required
 def add_photo_view(request, prisoner_type, prs_id):
     prisoner_type = (prisoner_type or "").lower()
     if prisoner_type == "convict":
-        prisoner = get_object_or_404(Convict, prs_id=prs_id)
+        prisoner = get_object_or_404(_convicts(request), prs_id=prs_id)
     elif prisoner_type == "remand":
-        prisoner = get_object_or_404(Remand, prs_id=prs_id)
+        prisoner = get_object_or_404(_remands(request), prs_id=prs_id)
     else:
         messages.error(request, "Invalid prisoner type.")
         return redirect("search_prisoners")
@@ -797,10 +871,17 @@ def add_photo_view(request, prisoner_type, prs_id):
     )
 
 
-@login_required
+@staff_required
 @require_POST
 def delete_photo_view(request, photo_id):
-    photo = get_object_or_404(PrisonerPhoto, photo_id=photo_id)
+    station_media = (
+        Q(prisoner_type="convict", prisoner_id__in=_convicts(request).values("prs_id"))
+        | Q(prisoner_type="remand", prisoner_id__in=_remands(request).values("prs_id"))
+    )
+    photo = get_object_or_404(
+        PrisonerPhoto.objects.filter(station_media),
+        photo_id=photo_id,
+    )
     ptype, pid = photo.prisoner_type, photo.prisoner_id
     try:
         photo.delete()
@@ -812,13 +893,13 @@ def delete_photo_view(request, photo_id):
     return redirect("remand_details", prs_id=pid)
 
 
-@login_required
+@staff_required
 def add_marking_view(request, prisoner_type, prs_id):
     prisoner_type = (prisoner_type or "").lower()
     if prisoner_type == "convict":
-        prisoner = get_object_or_404(Convict, prs_id=prs_id)
+        prisoner = get_object_or_404(_convicts(request), prs_id=prs_id)
     elif prisoner_type == "remand":
-        prisoner = get_object_or_404(Remand, prs_id=prs_id)
+        prisoner = get_object_or_404(_remands(request), prs_id=prs_id)
     else:
         messages.error(request, "Invalid prisoner type.")
         return redirect("search_prisoners")
@@ -873,19 +954,23 @@ def add_marking_view(request, prisoner_type, prs_id):
     )
 
 
-@login_required
+@staff_required
 def prisoner_audit_view(request, prisoner_type, prs_id):
     prisoner_type = (prisoner_type or "").lower()
-    events = PrisonerEvent.objects.filter(
-        prisoner_type=prisoner_type, prisoner_id=prs_id
-    ).select_related("user")
     if prisoner_type == "convict":
-        prisoner = get_object_or_404(Convict, prs_id=prs_id)
+        prisoner = get_object_or_404(
+            Convict.all_objects.filter(prison=request.prison), prs_id=prs_id
+        )
     elif prisoner_type == "remand":
-        prisoner = get_object_or_404(Remand, prs_id=prs_id)
+        prisoner = get_object_or_404(
+            Remand.all_objects.filter(prison=request.prison), prs_id=prs_id
+        )
     else:
         messages.error(request, "Invalid prisoner type.")
         return redirect("search_prisoners")
+    events = PrisonerEvent.objects.filter(
+        prisoner_type=prisoner_type, prisoner_id=prs_id
+    ).select_related("user")
     return render(
         request,
         "prisoners/audit_trail.html",
@@ -897,11 +982,11 @@ def prisoner_audit_view(request, prisoner_type, prs_id):
     )
 
 
-@login_required
+@staff_required
 def search_prisoners_view(request):
     q = request.GET.get("q", "").strip()
-    results_convict = Convict.objects.none()
-    results_remand = Remand.objects.none()
+    results_convict = _convicts(request).none()
+    results_remand = _remands(request).none()
     fp_matches = []
 
     errors = []
@@ -911,12 +996,12 @@ def search_prisoners_view(request):
     if q:
         searched = True
         try:
-            results_convict = Convict.objects.filter(
+            results_convict = _convicts(request).filter(
                 Q(nin__iexact=q)
                 | Q(prisoner_number__icontains=q)
                 | Q(name__icontains=q)
             ).select_related("ward_allocated", "offence")
-            results_remand = Remand.objects.filter(
+            results_remand = _remands(request).filter(
                 Q(nin__iexact=q)
                 | Q(prisoner_number__icontains=q)
                 | Q(name__icontains=q)
@@ -930,8 +1015,8 @@ def search_prisoners_view(request):
             errors.append(
                 "Search could not be completed. Please check your input and try again."
             )
-            results_convict = Convict.objects.none()
-            results_remand = Remand.objects.none()
+            results_convict = _convicts(request).none()
+            results_remand = _remands(request).none()
             has_results = False
 
     return render(
@@ -949,7 +1034,7 @@ def search_prisoners_view(request):
     )
 
 
-@login_required
+@staff_required
 def total_lockup_view(request):
     from django.utils import timezone
     from django.db.models import Count
@@ -963,25 +1048,25 @@ def total_lockup_view(request):
         month_end = date(today.year, today.month + 1, 1)
 
     # --- Currently in lock-up: exclude released convicts & discharged remands ---
-    convicts = Convict.objects.filter(release_record__isnull=True)
-    remands = Remand.objects.filter(discharge_record__isnull=True)
+    convicts = _convicts(request).filter(release_record__isnull=True)
+    remands = _remands(request).filter(discharge_record__isnull=True)
 
     # --- This month only ---
-    convicts_this_month = Convict.objects.filter(
+    convicts_this_month = _convicts(request).filter(
         date_of_admission__gte=month_start,
         date_of_admission__lt=month_end,
     )
-    remands_this_month = Remand.objects.filter(
+    remands_this_month = _remands(request).filter(
         date_of_admission__gte=month_start,
         date_of_admission__lt=month_end,
     )
 
-    released_this_month = Convict.objects.filter(
+    released_this_month = _convicts(request).filter(
         release_record__isnull=False,
         release_record__release_date__gte=month_start,
         release_record__release_date__lt=month_end,
     )
-    discharged_this_month = Remand.objects.filter(
+    discharged_this_month = _remands(request).filter(
         discharge_record__isnull=False,
         discharge_record__discharge_date__gte=month_start,
         discharge_record__discharge_date__lt=month_end,
@@ -1106,11 +1191,11 @@ def _is_locked_out(prisoner):
     return hasattr(prisoner, "discharge_record") and prisoner.discharge_record is not None
 
 
-def _get_prisoner(prisoner_type, prs_id):
+def _get_prisoner(request, prisoner_type, prs_id):
     if prisoner_type == "convict":
-        prisoner = get_object_or_404(Convict, prs_id=prs_id)
+        prisoner = get_object_or_404(_convicts(request), prs_id=prs_id)
     elif prisoner_type == "remand":
-        prisoner = get_object_or_404(Remand, prs_id=prs_id)
+        prisoner = get_object_or_404(_remands(request), prs_id=prs_id)
     else:
         return None, False
     return prisoner, _is_locked_out(prisoner)
@@ -1127,16 +1212,16 @@ def _date_range_from_period(period):
     return None, None  # all time
 
 
-def _active_prisoner_choices():
+def _active_prisoner_choices(request):
     """Return grouped choices of active (not released/discharged) prisoners."""
     convicts = (
-        Convict.objects
+        _convicts(request)
         .filter(release_record__isnull=True)
         .order_by("name")
         .values_list("prs_id", "prisoner_number", "name")
     )
     remands = (
-        Remand.objects
+        _remands(request)
         .filter(discharge_record__isnull=True)
         .order_by("name")
         .values_list("prs_id", "prisoner_number", "name")
@@ -1160,7 +1245,7 @@ def _active_prisoner_choices():
 # PUNISHMENTS
 # =========================
 
-@login_required
+@staff_required
 def punishment_list_view(request):
     # --- Record shortcut (dropdown at top of register) ---
     if request.method == "POST" and request.POST.get("action") == "record":
@@ -1178,9 +1263,10 @@ def punishment_list_view(request):
 
     start_date, end_date = _date_range_from_period(period)
 
-    punishments = Punishment.objects.select_related(
+    station_records = Q(convict__prison=request.prison) | Q(remand__prison=request.prison)
+    punishments = Punishment.objects.filter(station_records).select_related(
         "convict", "remand", "recorded_by"
-    ).all()
+    )
 
     if q:
         punishments = punishments.filter(
@@ -1209,9 +1295,10 @@ def punishment_list_view(request):
                     punishments = punishments.filter(remand_id=int(pid))
 
     today = timezone.localdate()
-    kpi_all = Punishment.objects.count()
-    kpi_today = Punishment.objects.filter(created_at__date=today).count()
-    kpi_month = Punishment.objects.filter(
+    station_punishments = Punishment.objects.filter(station_records)
+    kpi_all = station_punishments.count()
+    kpi_today = station_punishments.filter(created_at__date=today).count()
+    kpi_month = station_punishments.filter(
         created_at__date__gte=today.replace(day=1)
     ).count()
 
@@ -1234,13 +1321,13 @@ def punishment_list_view(request):
         "kpi_all": kpi_all,
         "kpi_today": kpi_today,
         "kpi_month": kpi_month,
-        "active_prisoner_choices": _active_prisoner_choices(),
+        "active_prisoner_choices": _active_prisoner_choices(request),
     })
 
 
-@login_required
+@staff_required
 def add_punishment(request, prisoner_type, prs_id):
-    prisoner, locked_out = _get_prisoner(prisoner_type, prs_id)
+    prisoner, locked_out = _get_prisoner(request, prisoner_type, prs_id)
     if not prisoner:
         messages.error(request, "Prisoner record not found.")
         return redirect("punishments_list")
@@ -1287,14 +1374,19 @@ def add_punishment(request, prisoner_type, prs_id):
     })
 
 
-@login_required
+@staff_required
+@require_POST
 def delete_punishment(request, punishment_id):
-    p = get_object_or_404(Punishment, punishment_id=punishment_id)
+    p = get_object_or_404(
+        Punishment.objects.filter(
+            Q(convict__prison=request.prison) | Q(remand__prison=request.prison)
+        ),
+        punishment_id=punishment_id,
+    )
     target_type = "convict" if p.convict_id else "remand"
     target_id = p.convict.prs_id if p.convict_id else p.remand.prs_id
-    if request.method == "POST":
-        p.delete()
-        messages.success(request, "Punishment record removed.")
+    p.delete()
+    messages.success(request, "Punishment record removed.")
     return redirect(
         "convict_details" if target_type == "convict" else "remand_details",
         prs_id=target_id,
@@ -1305,7 +1397,7 @@ def delete_punishment(request, punishment_id):
 # VISITATIONS
 # =========================
 
-@login_required
+@staff_required
 def visitation_list_view(request):
     # --- Record shortcut ---
     if request.method == "POST" and request.POST.get("action") == "record":
@@ -1323,9 +1415,10 @@ def visitation_list_view(request):
 
     start_date, end_date = _date_range_from_period(period)
 
-    visitations = Visitation.objects.select_related(
+    station_records = Q(convict__prison=request.prison) | Q(remand__prison=request.prison)
+    visitations = Visitation.objects.filter(station_records).select_related(
         "convict", "remand", "recorded_by"
-    ).all()
+    )
 
     if q:
         visitations = visitations.filter(
@@ -1355,9 +1448,10 @@ def visitation_list_view(request):
                     visitations = visitations.filter(remand_id=int(pid))
 
     today = timezone.localdate()
-    kpi_all = Visitation.objects.count()
-    kpi_today = Visitation.objects.filter(visit_date=today).count()
-    kpi_month = Visitation.objects.filter(
+    station_visitations = Visitation.objects.filter(station_records)
+    kpi_all = station_visitations.count()
+    kpi_today = station_visitations.filter(visit_date=today).count()
+    kpi_month = station_visitations.filter(
         visit_date__gte=today.replace(day=1)
     ).count()
 
@@ -1380,15 +1474,15 @@ def visitation_list_view(request):
         "kpi_all": kpi_all,
         "kpi_today": kpi_today,
         "kpi_month": kpi_month,
-        "active_prisoner_choices": _active_prisoner_choices(),
+        "active_prisoner_choices": _active_prisoner_choices(request),
     })
 
 
-@login_required
+@staff_required
 def active_prisoners_json(request):
     q = str(request.GET.get("q", "")).strip()
-    convicts = Convict.objects.filter(release_record__isnull=True)
-    remands = Remand.objects.filter(discharge_record__isnull=True)
+    convicts = _convicts(request).filter(release_record__isnull=True)
+    remands = _remands(request).filter(discharge_record__isnull=True)
 
     if q:
         convicts = convicts.filter(
@@ -1413,9 +1507,9 @@ def active_prisoners_json(request):
         })
     return JsonResponse({"results": results})
 
-@login_required
+@staff_required
 def add_visitation(request, prisoner_type, prs_id):
-    prisoner, locked_out = _get_prisoner(prisoner_type, prs_id)
+    prisoner, locked_out = _get_prisoner(request, prisoner_type, prs_id)
     if not prisoner:
         messages.error(request, "Prisoner record not found.")
         return redirect("visitations_list")
@@ -1459,23 +1553,28 @@ def add_visitation(request, prisoner_type, prs_id):
     })
 
 
-@login_required
+@staff_required
+@require_POST
 def delete_visitation(request, visitation_id):
-    v = get_object_or_404(Visitation, visitation_id=visitation_id)
+    v = get_object_or_404(
+        Visitation.objects.filter(
+            Q(convict__prison=request.prison) | Q(remand__prison=request.prison)
+        ),
+        visitation_id=visitation_id,
+    )
     target_type = "convict" if v.convict_id else "remand"
     target_id = v.convict.prs_id if v.convict_id else v.remand.prs_id
-    if request.method == "POST":
-        v.delete()
-        messages.success(request, "Visitation record removed.")
+    v.delete()
+    messages.success(request, "Visitation record removed.")
     return redirect(
         "convict_details" if target_type == "convict" else "remand_details",
         prs_id=target_id,
     )
 
 
-@login_required
+@staff_required
 def prisoner_punishments_view(request, prisoner_type, prs_id):
-    prisoner, locked_out = _get_prisoner(prisoner_type, prs_id)
+    prisoner, locked_out = _get_prisoner(request, prisoner_type, prs_id)
     if not prisoner:
         messages.error(request, "Prisoner record not found.")
         return redirect("punishments_list")
@@ -1492,9 +1591,9 @@ def prisoner_punishments_view(request, prisoner_type, prs_id):
     })
 
 
-@login_required
+@staff_required
 def prisoner_visitations_view(request, prisoner_type, prs_id):
-    prisoner, locked_out = _get_prisoner(prisoner_type, prs_id)
+    prisoner, locked_out = _get_prisoner(request, prisoner_type, prs_id)
     if not prisoner:
         messages.error(request, "Prisoner record not found.")
         return redirect("visitations_list")
