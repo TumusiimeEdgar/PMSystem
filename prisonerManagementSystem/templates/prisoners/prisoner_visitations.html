@@ -11,7 +11,7 @@
         </small>
     </div>
     <div class="d-flex gap-2 flex-wrap">
-        {% if not locked_out %}
+        {% if not locked_out and perms.prisonerManagementSystem.add_visitation %}
         <a href="{% url 'add_visitation' prisoner_type prisoner.prs_id %}"
            class="btn btn-outline-info btn-sm">
             <i class="bi bi-plus me-1"></i> Record Visitation
@@ -57,12 +57,12 @@
                 </td>
                 <td>{{ v.recorded_by.username|default:"—" }}</td>
                 <td class="text-center">
-                    <form method="post" action="{% url 'delete_visitation' v.visitation_id %}"
+                    {% if perms.prisonerManagementSystem.delete_visitation %}<form method="post" action="{% url 'delete_visitation' v.visitation_id %}"
                           onsubmit="return confirm('Delete this visitation record?');"
                           class="d-inline">
                         {% csrf_token %}
                         <button class="btn btn-sm btn-outline-danger">Delete</button>
-                    </form>
+                    </form>{% endif %}
                 </td>
             </tr>
             {% empty %}

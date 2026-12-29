@@ -1,0 +1,13 @@
+{% extends "management/base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="mb-4"><h1 class="h3 mb-1">Reports</h1><p class="text-secondary mb-0">Operational counts for the configured station.</p></div>
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3"><div class="card border-0 shadow-sm"><div class="card-body"><div class="text-secondary">Convicts</div><div class="h2">{{ total_convicts }}</div><small class="text-secondary">{{ active_convicts }} active</small></div></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="card border-0 shadow-sm"><div class="card-body"><div class="text-secondary">Remands</div><div class="h2">{{ total_remands }}</div><small class="text-secondary">{{ active_remands }} active</small></div></div></div>
+</div>
+<a class="btn btn-outline-primary" href="{% url 'total_lockup' %}">Detailed lock-up statistics</a>
+<a class="btn btn-outline-secondary" href="{% url 'management_activity' %}">View activity log</a>
+<div class="card border-0 shadow-sm mt-4"><div class="card-header bg-white"><h2 class="h5 mb-0">Recent record events</h2></div><div class="table-responsive"><table class="table mb-0">
+<thead><tr><th>Time</th><th>Action</th><th>Prisoner</th><th>Recorded by</th></tr></thead><tbody>{% for event in recent_events %}<tr><td>{{ event.timestamp|date:"d M Y H:i" }}</td><td>{{ event.get_action_display }}</td><td>{{ event.prisoner_number }} — {{ event.prisoner_name }}</td><td>{{ event.user|default:"System" }}</td></tr>{% empty %}<tr><td colspan="4" class="text-secondary text-center py-4">No events.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

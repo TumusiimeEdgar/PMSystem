@@ -2,6 +2,7 @@ from django.urls import path, include
 from django.views.generic import RedirectView
 
 from . import views
+from . import portal_views
 
 urlpatterns = [
     path('', RedirectView.as_view(pattern_name='login', permanent=False)),
@@ -9,7 +10,19 @@ urlpatterns = [
     path('accounts/', include('django.contrib.auth.urls')),
     path('accounts/register/', views.register_view, name='register'),
 
-    path('home/', views.home_view, name='home'),
+    path('home/', portal_views.dashboard_view, name='home'),
+    path('management/', portal_views.dashboard_view, name='management_dashboard'),
+    path('management/station/', portal_views.station_manage_view, name='management_station'),
+    path('management/staff/', portal_views.staff_list_view, name='management_staff'),
+    path('management/staff/add/', portal_views.staff_edit_view, name='management_staff_add'),
+    path('management/staff/<int:user_id>/edit/', portal_views.staff_edit_view, name='management_staff_edit'),
+    path('management/staff/<int:user_id>/status/', portal_views.staff_suspend_view, name='management_staff_suspend'),
+    path('management/activity/', portal_views.activity_view, name='management_activity'),
+    path('management/reports/', portal_views.reports_view, name='management_reports'),
+    path('management/content/', portal_views.about_manage_view, name='management_about'),
+    path('management/catalog/<str:catalog>/', portal_views.catalog_view, name='management_catalog'),
+    path('management/catalog/<str:catalog>/<int:object_id>/', portal_views.catalog_edit_view, name='management_catalog_edit'),
+    path('management/catalog/<str:catalog>/<int:object_id>/delete/', portal_views.catalog_delete_view, name='management_catalog_delete'),
 
     # ___CONVICT URLS___
     path('convict/add/', views.convict_create_view, name='add_convict'),

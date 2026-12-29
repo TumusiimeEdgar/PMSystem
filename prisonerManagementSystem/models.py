@@ -1,7 +1,6 @@
 import re
 from datetime import date
 from django.conf import settings
-from django.contrib.auth.models import User
 from django.core.validators import MinLengthValidator
 from django.db import models
 from django.db.models import Q
@@ -115,9 +114,18 @@ class Contact(models.Model):
 
 class Prison(models.Model):
     prison_name = models.CharField(max_length=100, unique=True)
+    address = models.CharField(max_length=255, blank=True)
+    telephone = models.CharField(max_length=40, blank=True)
+    email = models.EmailField(blank=True)
     is_default = models.BooleanField(default=False)
 
     class Meta:
+        permissions = [
+            ("view_dashboard", "Can access the management dashboard"),
+            ("manage_station", "Can configure the operational station"),
+            ("manage_staff", "Can manage staff accounts and roles"),
+            ("view_reports", "Can view reports and activity"),
+        ]
         constraints = [
             models.UniqueConstraint(
                 fields=['is_default'],
@@ -403,6 +411,20 @@ class PrisonerPhoto(SoftDeleteModel):
     )
     prisoner_id = models.IntegerField(db_index=True)
     prisoner_number = models.CharField(max_length=15, db_index=True)
+    convict = models.ForeignKey(
+        "Convict",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="photos",
+    )
+    remand = models.ForeignKey(
+        "Remand",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="photos",
+    )
 
     image = models.ImageField(upload_to=prisoner_photo_upload_to)
     caption = models.CharField(max_length=200, blank=True)
@@ -428,7 +450,11 @@ class PrisonerPhoto(SoftDeleteModel):
                 fields=["prisoner_type", "prisoner_id", "is_primary"],
                 condition=Q(is_primary=True),
                 name="unique_primary_photo_per_prisoner",
-            )
+            ),
+            models.CheckConstraint(
+                condition=Q(convict__isnull=True) | Q(remand__isnull=True),
+                name="photo_has_at_most_one_prisoner",
+            ),
         ]
 
     def __str__(self):
@@ -468,6 +494,20 @@ class BodyMarking(SoftDeleteModel):
     )
     prisoner_id = models.IntegerField(db_index=True)
     prisoner_number = models.CharField(max_length=15, db_index=True)
+    convict = models.ForeignKey(
+        "Convict",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="body_markings",
+    )
+    remand = models.ForeignKey(
+        "Remand",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="body_markings",
+    )
 
     body_part = models.CharField(
         max_length=20, choices=BODY_PART_CHOICES, db_index=True
@@ -493,6 +533,12 @@ class BodyMarking(SoftDeleteModel):
         indexes = [
             models.Index(fields=["prisoner_type", "prisoner_id"]),
             models.Index(fields=["body_part", "marking_type"]),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(convict__isnull=True) | Q(remand__isnull=True),
+                name="marking_has_at_most_one_prisoner",
+            ),
         ]
 
     def __str__(self):
@@ -588,7 +634,7 @@ class Punishment(SoftDeleteModel):
     )
     given_by = models.CharField(max_length=150)
     recorded_by = models.ForeignKey(
-        User, on_delete=models.SET_NULL, null=True, blank=True,
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
         related_name="punishments_recorded",
     )
     created_at = models.DateTimeField(default=timezone.now)
@@ -649,7 +695,7 @@ class Visitation(SoftDeleteModel):
     in_time = models.TimeField(null=True, blank=True)
     out_time = models.TimeField(null=True, blank=True)
     recorded_by = models.ForeignKey(
-        User, on_delete=models.SET_NULL, null=True, blank=True,
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
         related_name="visitations_recorded",
     )
     created_at = models.DateTimeField(default=timezone.now)

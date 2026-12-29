@@ -2,18 +2,19 @@ import tempfile
 
 from django.contrib.auth.models import User
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase, override_settings
+from django.test import TestCase
 from django.urls import reverse
 
 from .models import (
     Convict, Offence, Prison, PrisonerEvent, PrisonerPhoto, Punishment, Visitation, Ward
 )
+from .permissions import ensure_role_groups
 
 
 class StationSecurityTests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.station = Prison.objects.get(is_default=True)
+        cls.station = Prison.objects.create(prison_name="Station One", is_default=True)
         cls.other_station = Prison.objects.create(prison_name="Station Two")
         cls.ward = Ward.objects.create(ward_name="Ward A")
         cls.offence = Offence.objects.create(offence="Theft")
@@ -23,6 +24,12 @@ class StationSecurityTests(TestCase):
         cls.regular_user = User.objects.create_user(
             username="regular", password="test-password"
         )
+        roles = ensure_role_groups()
+        cls.staff_user.groups.add(roles["Officer"])
+        cls.admin_user = User.objects.create_user(
+            username="admin", password="test-password", is_staff=True
+        )
+        cls.admin_user.groups.add(roles["Administrator"])
         cls.station_prisoner = Convict.objects.create(
             prisoner_number="P-001",
             name="Visible Record",
@@ -62,12 +69,36 @@ class StationSecurityTests(TestCase):
         self.assertNotContains(response, "Hidden Record")
 
         detail = self.client.get(
+            reverse("convict_details", args=[self.station_prisoner.prs_id])
+        )
+        self.assertEqual(detail.status_code, 200)
+        self.assertNotContains(detail, 'id="delete"')
+
+        detail = self.client.get(
             reverse("convict_details", args=[self.other_prisoner.prs_id])
         )
         self.assertEqual(detail.status_code, 404)
 
+    def test_viewer_sees_records_without_mutation_controls(self):
+        viewer = User.objects.create_user(
+            username="viewer", password="test-password", is_staff=True
+        )
+        viewer.groups.add(ensure_role_groups()["Viewer"])
+        self.client.force_login(viewer)
+
+        response = self.client.get(
+            reverse("convict_details", args=[self.station_prisoner.prs_id])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, 'id="edit"')
+        self.assertNotContains(response, 'id="delete"')
+        self.assertNotContains(response, "Add Photo")
+        self.assertNotContains(response, "Add Marking")
+        self.assertNotContains(response, "Release</a>")
+
     def test_record_delete_endpoints_require_post(self):
-        self.client.force_login(self.staff_user)
+        self.client.force_login(self.admin_user)
         punishment = Punishment.objects.create(
             convict=self.station_prisoner,
             punishment_type="warning",
@@ -92,7 +123,7 @@ class StationSecurityTests(TestCase):
         )
 
     def test_prisoner_deletion_is_soft_and_remains_auditable(self):
-        self.client.force_login(self.staff_user)
+        self.client.force_login(self.admin_user)
         response = self.client.post(
             reverse("delete_convict", args=[self.station_prisoner.prs_id])
         )
@@ -164,7 +195,40 @@ class StationSecurityTests(TestCase):
                 ).exists()
             )
 
-    @override_settings(ALLOW_REGISTRATION=False)
-    def test_registration_is_disabled_when_configured(self):
+    def test_development_registration_page_is_available(self):
         response = self.client.get(reverse("register"))
-        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.status_code, 200)
+
+
+class EmptyStationTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_superuser(
+            username="root", email="root@example.test", password="safe-test-password"
+        )
+
+    def test_home_and_station_setup_work_without_a_station(self):
+        self.client.force_login(self.admin)
+        self.assertEqual(Prison.objects.count(), 0)
+        dashboard = self.client.get(reverse("home"))
+        self.assertEqual(dashboard.status_code, 200)
+        self.assertContains(dashboard, "No operational station is configured")
+
+        form_page = self.client.get(reverse("management_station"))
+        self.assertEqual(form_page.status_code, 200)
+        response = self.client.post(reverse("management_station"), {
+            "prison_name": "New Station",
+            "address": "Town",
+            "telephone": "",
+            "email": "",
+        })
+        self.assertEqual(response.status_code, 302)
+        station = Prison.objects.get()
+        self.assertTrue(station.is_default)
+        self.assertEqual(station.prison_name, "New Station")
+
+    def test_staff_roles_are_provisioned_without_auto_promoting_users(self):
+        self.assertTrue(ensure_role_groups())
+        user = User.objects.create_user(username="unassigned", password="test-password")
+        self.client.force_login(user)
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 403)

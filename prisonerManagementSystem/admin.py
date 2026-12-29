@@ -1,15 +1,14 @@
 from django.contrib import admin
-from django.core.exceptions import ImproperlyConfigured
 from django.db.models import Q
 
 from prisonerManagementSystem.models import *
 
 
 def _default_prison():
-    station = Prison.objects.filter(is_default=True).first()
-    if station is None:
-        raise ImproperlyConfigured("No default prison is configured.")
-    return station
+    return (
+        Prison.objects.filter(is_default=True).first()
+        or Prison.objects.first()
+    )
 
 
 class StationScopedAdmin(admin.ModelAdmin):
@@ -42,9 +41,9 @@ class StationScopedAdmin(admin.ModelAdmin):
     def formfield_for_foreignkey(self, db_field, request, **kwargs):
         station = _default_prison()
         related_model = db_field.remote_field.model
-        if related_model is Convict:
+        if related_model is Convict and station:
             kwargs["queryset"] = Convict.objects.filter(prison=station)
-        elif related_model is Remand:
+        elif related_model is Remand and station:
             kwargs["queryset"] = Remand.objects.filter(prison=station)
         return super().formfield_for_foreignkey(db_field, request, **kwargs)
 
@@ -239,3 +238,18 @@ class AboutAdmin(admin.ModelAdmin):
 
 
 admin.site.register(About, AboutAdmin)
+
+
+@admin.register(AboutStatistics)
+class AboutStatisticsAdmin(admin.ModelAdmin):
+    list_display = ("about", "updated_at")
+
+
+class SuperuserAdminSite(admin.AdminSite):
+    def has_permission(self, request):
+        return request.user.is_active and request.user.is_superuser
+
+
+superuser_admin_site = SuperuserAdminSite(name="admin")
+for registered_model, registered_admin in admin.site._registry.items():
+    superuser_admin_site.register(registered_model, registered_admin.__class__)

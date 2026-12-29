@@ -11,9 +11,9 @@
             Manage Convicted Prisoners
         </small>
     </div>
-    <a href="{% url 'add_convict' %}" class="btn btn-outline-primary btn-sm rounded-pill px-3 shadow-sm">
+    {% if perms.prisonerManagementSystem.add_convict %}<a href="{% url 'add_convict' %}" class="btn btn-outline-primary btn-sm rounded-pill px-3 shadow-sm">
         <i class="bi bi-plus me-1"></i>New Admission
-    </a>
+    </a>{% endif %}
 </div>
 
 <div class="d-flex flex-column flex-sm-row justify-content-center align-items-sm-center gap-2 mb-3">

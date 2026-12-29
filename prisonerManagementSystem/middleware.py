@@ -1,5 +1,3 @@
-from django.core.exceptions import ImproperlyConfigured
-
 from prisonerManagementSystem.models import Prison
 from prisonerManagementSystem.signals import reset_current_user, set_current_user
 
@@ -11,11 +9,10 @@ class PrisonScopeMiddleware:
     def __call__(self, request):
         request.prison = None
         if request.user.is_authenticated:
-            request.prison = Prison.objects.filter(is_default=True).first()
-            if request.prison is None:
-                raise ImproperlyConfigured(
-                    "No default prison is configured; run migrations and configure the station."
-                )
+            request.prison = (
+                Prison.objects.filter(is_default=True).first()
+                or Prison.objects.first()
+            )
         return self.get_response(request)
 
 

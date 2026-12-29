@@ -32,7 +32,6 @@ def preserve_legacy_markings(apps, schema_editor):
 
 def assign_single_default_station(apps, schema_editor):
     from django.db.models import Count
-    from django.conf import settings
 
     database = schema_editor.connection.alias
     Prison = apps.get_model("prisonerManagementSystem", "Prison")
@@ -67,8 +66,14 @@ def assign_single_default_station(apps, schema_editor):
             or Prison.objects.using(database).first()
         )
         if station is None:
+            has_existing_records = (
+                Convict.objects.using(database).exists()
+                or Remand.objects.using(database).exists()
+            )
+            if not has_existing_records:
+                return
             station = Prison.objects.using(database).create(
-                prison_name=settings.DEFAULT_PRISON_NAME or "Default prison"
+                prison_name="Default prison"
             )
 
     Prison.objects.using(database).exclude(pk=station.pk).update(is_default=False)

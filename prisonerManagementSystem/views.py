@@ -9,8 +9,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction, IntegrityError
 from django.http import HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth import login, logout
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth import login
 from django.contrib import messages
 from django.core.mail import send_mail
 from django.conf import settings
@@ -26,9 +25,9 @@ from django.views.decorators.http import require_POST
 from prisonerManagementSystem.admission_forms import PunishmentForm, VisitationForm
 from prisonerManagementSystem.user.forms import UserRegisterForm, UserLoginForm
 from prisonerManagementSystem import admission_forms
-from prisonerManagementSystem.decorators import staff_required
+from prisonerManagementSystem.decorators import permission_required, staff_required
 from prisonerManagementSystem.models import (
-    Convict, Remand, Ward, Offence, Contact, Prison, Release, PrisonerPhoto, BodyMarking, PrisonerEvent,
+    Convict, Remand, Ward, Offence, Contact, Release, PrisonerPhoto, BodyMarking, PrisonerEvent,
     RemandDischarge, About, AboutStatistics, Punishment, Visitation
 )  # FingerprintRecord,
 
@@ -40,14 +39,19 @@ ALLOWED_PIL_FORMATS = {"JPEG", "PNG", "WEBP", "GIF"}
 
 
 def _convicts(request):
+    if request.prison is None:
+        return Convict.objects.none()
     return Convict.objects.filter(prison=request.prison)
 
 
 def _remands(request):
+    if request.prison is None:
+        return Remand.objects.none()
     return Remand.objects.filter(prison=request.prison)
 
 
 @staff_required
+@permission_required("prisonerManagementSystem.view_prisonerphoto")
 def private_media_view(request, path):
     prisoner_media = (
         Q(prisoner_type="convict", prisoner_id__in=_convicts(request).values("prs_id"))
@@ -72,8 +76,6 @@ def private_media_view(request, path):
 
 
 def register_view(request):
-    if not settings.ALLOW_REGISTRATION:
-        return HttpResponse(status=404)
     if request.method == 'POST':
         form = UserRegisterForm(request.POST)
         if form.is_valid():
@@ -103,14 +105,6 @@ def login_view(request):
     else:
         form = UserLoginForm()
     return render(request, 'registration/login.html', {'form': form})
-
-
-@require_POST
-@login_required
-def logout_view(request):
-    if request.method == 'POST':
-        logout(request)
-        return redirect('login')
 
 
 @staff_required
@@ -162,141 +156,11 @@ def contact_view(request):
     return render(request, 'infor/contact.html', {'form': form}, )
 
 
-@staff_required
-def home_view(request):
-    today = timezone.localdate()
-    horizon_release = today + timedelta(days=30)
-    horizon_hearing = today + timedelta(days=7)
-
-    active_convicts = _convicts(request).filter(release_record__isnull=True)
-    active_remands = _remands(request).filter(discharge_record__isnull=True)
-
-    station_events = PrisonerEvent.objects.filter(
-        Q(prisoner_type="convict", prisoner_id__in=_convicts(request).values("prs_id"))
-        | Q(prisoner_type="remand", prisoner_id__in=_remands(request).values("prs_id"))
-    )
-    discharge_count = station_events.filter(
-        action="discharged", timestamp__date=today
-    ).values("prisoner_number").distinct().count()
-
-    release_count = station_events.filter(
-        action="released", timestamp__date=today
-    ).values("prisoner_number").distinct().count()
-
-    transferred_count = station_events.filter(
-        action="transferred", timestamp__date=today
-    ).values("prisoner_number").distinct().count()
-
-    releases_due = (
-        active_convicts.filter(epd__gte=today, epd__lte=horizon_release)
-        .select_related("ward_allocated")
-        .order_by("epd")
-    )
-
-    hearings_due = (
-        active_remands.filter(
-            next_court_date__gte=today,
-            next_court_date__lte=horizon_hearing,
-        )
-        .select_related("ward_allocated")
-        .order_by("next_court_date")
-    )
-
-    releasing_today = active_convicts.filter(epd=today).count()
-    overdue_hearings = active_remands.filter(next_court_date__lt=today).count()
-
-    recent_convicts = active_convicts.select_related("offence").order_by("-date_of_admission")[:5]
-    recent_remands = active_remands.select_related("offence").order_by("-date_of_admission")[:5]
-
-    wards_qs = (
-        Ward.objects.annotate(
-            convict_count=Count(
-                "convict_set",
-                filter=Q(
-                    convict_set__prison=request.prison,
-                    convict_set__release_record__isnull=True,
-                ),
-                distinct=True,
-            ),
-            remand_count=Count(
-                "remand_set",
-                filter=Q(
-                    remand_set__prison=request.prison,
-                    remand_set__discharge_record__isnull=True,
-                ),
-                distinct=True,
-            ),
-        )
-        .order_by("ward_name")
-    )
-
-    offences_qs = (
-        Offence.objects.annotate(
-            convict_count=Count(
-                "convict_set",
-                filter=Q(
-                    convict_set__prison=request.prison,
-                    convict_set__release_record__isnull=True,
-                ),
-                distinct=True,
-            ),
-            remand_count=Count(
-                "remand_set",
-                filter=Q(
-                    remand_set__prison=request.prison,
-                    remand_set__discharge_record__isnull=True,
-                ),
-                distinct=True,
-            ),
-        )
-        .order_by("offence")
-    )
-
-    wards_paginator = Paginator(wards_qs, 3)
-    wards_page_obj = wards_paginator.get_page(request.GET.get("wards_page"))
-
-    offences_paginator = Paginator(offences_qs, 3)
-    offences_page_obj = offences_paginator.get_page(request.GET.get("offences_page"))
-
-    context = {
-        "today": today,
-        "total_convicts": active_convicts.count(),
-        "total_remands": active_remands.count(),
-        "total_prisoners": active_convicts.count() + active_remands.count(),
-        "discharge_count": discharge_count,
-        "release_count": release_count,
-        "transferred_count": transferred_count,
-        "releases_due": releases_due,
-        "hearings_due": hearings_due,
-        "releasing_today": releasing_today,
-        "overdue_hearings": overdue_hearings,
-        "recent_convicts": recent_convicts,
-        "recent_remands": recent_remands,
-        "wards": wards_page_obj,
-        "wards_page_obj": wards_page_obj,
-        "offences": offences_page_obj,
-        "offences_page_obj": offences_page_obj,
-    }
-    return render(request, "home.html", context)
-
-
 # ___CONVICTS___
 
-# def _default_prison(request):
-#     """Best-effort prison assignment for a new prisoner record."""
-#     return (
-#         getattr(getattr(request.user, "profile", None), "prison", None)
-#         or Prison.objects.filter(is_default=True).first()
-#         or Prison.objects.first()
-#     )
-
-def _add_required_field_errors(form):
-    for field_name, field in form.fields.items():
-        if field.required and field_name not in form.cleaned_data:
-            form.add_error(field_name, f"{field.label} is required.")
-
 
 @staff_required
+@permission_required("prisonerManagementSystem.add_convict")
 def convict_create_view(request):
     if request.method == "POST":
         form = admission_forms.ConvictForm(request.POST)
@@ -319,6 +183,7 @@ def convict_create_view(request):
 
 
 @staff_required
+@permission_required("prisonerManagementSystem.view_convict")
 def convicts_list_view(request):
     query = request.GET.get('q', '').strip()
     convicts_list = _convicts(request).select_related('offence', 'ward_allocated').order_by('-date_of_admission')
@@ -355,6 +220,7 @@ def convicts_list_view(request):
 
 
 @staff_required
+@permission_required("prisonerManagementSystem.view_convict")
 def convict_detail_view(request, prs_id):
     convict_details = get_object_or_404(
         _convicts(request).select_related("offence", "ward_allocated", "release_record"),
@@ -376,6 +242,7 @@ def convict_detail_view(request, prs_id):
 
 
 @staff_required
+@permission_required("prisonerManagementSystem.change_convict")
 def convict_update_view(request, prs_id):
     convict = get_object_or_404(_convicts(request), prs_id=prs_id)
     if request.method == "POST":
@@ -402,6 +269,7 @@ def convict_update_view(request, prs_id):
 
 
 @staff_required
+@permission_required("prisonerManagementSystem.delete_convict")
 def convict_delete_view(request, prs_id):
     convict = get_object_or_404(_convicts(request), prs_id=prs_id)
     if request.method == 'POST':
@@ -429,6 +297,7 @@ def convict_delete_view(request, prs_id):
 
 # ___REMAND___
 @staff_required
+@permission_required("prisonerManagementSystem.add_remand")
 def remand_create_view(request):
     if request.method == "POST":
         form = admission_forms.RemandsForm(request.POST) if hasattr(admission_forms,
@@ -464,6 +333,7 @@ def remand_create_view(request):
 
 
 @staff_required
+@permission_required("prisonerManagementSystem.view_remand")
 def remands_list_view(request):
     query = request.GET.get("q", "").strip()
     sort = request.GET.get("sort", "").strip()
@@ -508,6 +378,7 @@ def remands_list_view(request):
 
 
 @staff_required
+@permission_required("prisonerManagementSystem.view_remand")
 def remand_detail_view(request, prs_id):
     remand_details = get_object_or_404(
         _remands(request).select_related("offence", "ward_allocated", "discharge_record"),
@@ -529,6 +400,7 @@ def remand_detail_view(request, prs_id):
 
 
 @staff_required
+@permission_required("prisonerManagementSystem.change_remand")
 def remand_update_view(request, prs_id):
     remand = get_object_or_404(_remands(request), prs_id=prs_id)
     if request.method == "POST":
@@ -555,6 +427,7 @@ def remand_update_view(request, prs_id):
 
 
 @staff_required
+@permission_required("prisonerManagementSystem.delete_remand")
 def remand_delete_view(request, prs_id):
     remand = get_object_or_404(_remands(request), prs_id=prs_id)
     if request.method == 'POST':
@@ -582,6 +455,7 @@ def remand_delete_view(request, prs_id):
 
 # ___OFFENCE VIEWS___
 @staff_required
+@permission_required("prisonerManagementSystem.add_offence")
 def offence_create_view(request):
     offence_form = admission_forms.OffenceForm()
     if request.method == 'POST':
@@ -598,6 +472,7 @@ def offence_create_view(request):
 
 
 @staff_required
+@permission_required("prisonerManagementSystem.view_offence")
 def offences_list_view(request):
     query = request.GET.get('q', '').strip()
     offences_list = Offence.objects.all()
@@ -620,6 +495,7 @@ def offences_list_view(request):
 
 
 @staff_required
+@permission_required("prisonerManagementSystem.delete_offence")
 def offence_delete_view(request, offence_id):
     offence = get_object_or_404(Offence, offence_id=offence_id)
     if request.method == 'POST':
@@ -636,6 +512,7 @@ def offence_delete_view(request, offence_id):
 
 # ___WARD VIEWS___
 @staff_required
+@permission_required("prisonerManagementSystem.add_ward")
 def ward_create_view(request):
     ward_form = admission_forms.WardForm()
     if request.method == 'POST':
@@ -652,6 +529,7 @@ def ward_create_view(request):
 
 
 @staff_required
+@permission_required("prisonerManagementSystem.view_ward")
 def wards_list_view(request):
     query = request.GET.get('q', '').strip()
     wards_list = Ward.objects.all()
@@ -674,6 +552,7 @@ def wards_list_view(request):
 
 
 @staff_required
+@permission_required("prisonerManagementSystem.delete_ward")
 def ward_delete_view(request, ward_id):
     ward = get_object_or_404(Ward, ward_id=ward_id)
     if request.method == 'POST':
@@ -688,6 +567,7 @@ def ward_delete_view(request, ward_id):
 
 
 @staff_required
+@permission_required("prisonerManagementSystem.add_release")
 def release_convict_view(request, prs_id):
     convict = get_object_or_404(_convicts(request), prs_id=prs_id)
     if hasattr(convict, "release_record"):
@@ -725,6 +605,7 @@ def release_convict_view(request, prs_id):
 
 
 @staff_required
+@permission_required("prisonerManagementSystem.view_release")
 def release_certificate_view(request, prs_id):
     convict = get_object_or_404(_convicts(request), prs_id=prs_id)
     release = get_object_or_404(Release, convict=convict)
@@ -737,6 +618,7 @@ def release_certificate_view(request, prs_id):
 
 
 @staff_required
+@permission_required("prisonerManagementSystem.add_remanddischarge")
 def discharge_remand_view(request, prs_id):
     remand = get_object_or_404(_remands(request), prs_id=prs_id)
     if hasattr(remand, "discharge_record"):
@@ -775,6 +657,7 @@ def discharge_remand_view(request, prs_id):
 
 
 @staff_required
+@permission_required("prisonerManagementSystem.view_remanddischarge")
 def discharge_certificate_view(request, prs_id):
     remand = get_object_or_404(_remands(request), prs_id=prs_id)
     discharge = get_object_or_404(RemandDischarge, remand=remand)
@@ -816,6 +699,7 @@ def _validate_image_upload(uploaded_file):
 
 
 @staff_required
+@permission_required("prisonerManagementSystem.add_prisonerphoto")
 def add_photo_view(request, prisoner_type, prs_id):
     prisoner_type = (prisoner_type or "").lower()
     if prisoner_type == "convict":
@@ -839,6 +723,8 @@ def add_photo_view(request, prisoner_type, prs_id):
                         photo.prisoner_type = prisoner_type
                         photo.prisoner_id = prisoner.prs_id
                         photo.prisoner_number = prisoner.prisoner_number
+                        photo.convict = prisoner if prisoner_type == "convict" else None
+                        photo.remand = prisoner if prisoner_type == "remand" else None
                         photo.uploaded_by = request.user
                         photo.save()
                     messages.success(request, "Photo uploaded successfully.")
@@ -872,6 +758,7 @@ def add_photo_view(request, prisoner_type, prs_id):
 
 
 @staff_required
+@permission_required("prisonerManagementSystem.delete_prisonerphoto")
 @require_POST
 def delete_photo_view(request, photo_id):
     station_media = (
@@ -894,6 +781,7 @@ def delete_photo_view(request, photo_id):
 
 
 @staff_required
+@permission_required("prisonerManagementSystem.add_bodymarking")
 def add_marking_view(request, prisoner_type, prs_id):
     prisoner_type = (prisoner_type or "").lower()
     if prisoner_type == "convict":
@@ -920,6 +808,8 @@ def add_marking_view(request, prisoner_type, prs_id):
                         marking.prisoner_type = prisoner_type
                         marking.prisoner_id = prisoner.prs_id
                         marking.prisoner_number = prisoner.prisoner_number
+                        marking.convict = prisoner if prisoner_type == "convict" else None
+                        marking.remand = prisoner if prisoner_type == "remand" else None
                         marking.recorded_by = request.user
                         marking.save()
                     messages.success(
@@ -955,6 +845,7 @@ def add_marking_view(request, prisoner_type, prs_id):
 
 
 @staff_required
+@permission_required("prisonerManagementSystem.view_prisonerevent")
 def prisoner_audit_view(request, prisoner_type, prs_id):
     prisoner_type = (prisoner_type or "").lower()
     if prisoner_type == "convict":
@@ -983,6 +874,7 @@ def prisoner_audit_view(request, prisoner_type, prs_id):
 
 
 @staff_required
+@permission_required("prisonerManagementSystem.view_convict")
 def search_prisoners_view(request):
     q = request.GET.get("q", "").strip()
     results_convict = _convicts(request).none()
@@ -1035,6 +927,7 @@ def search_prisoners_view(request):
 
 
 @staff_required
+@permission_required("prisonerManagementSystem.view_reports")
 def total_lockup_view(request):
     from django.utils import timezone
     from django.db.models import Count
@@ -1246,6 +1139,7 @@ def _active_prisoner_choices(request):
 # =========================
 
 @staff_required
+@permission_required("prisonerManagementSystem.view_punishment")
 def punishment_list_view(request):
     # --- Record shortcut (dropdown at top of register) ---
     if request.method == "POST" and request.POST.get("action") == "record":
@@ -1326,6 +1220,7 @@ def punishment_list_view(request):
 
 
 @staff_required
+@permission_required("prisonerManagementSystem.add_punishment")
 def add_punishment(request, prisoner_type, prs_id):
     prisoner, locked_out = _get_prisoner(request, prisoner_type, prs_id)
     if not prisoner:
@@ -1375,6 +1270,7 @@ def add_punishment(request, prisoner_type, prs_id):
 
 
 @staff_required
+@permission_required("prisonerManagementSystem.delete_punishment")
 @require_POST
 def delete_punishment(request, punishment_id):
     p = get_object_or_404(
@@ -1398,6 +1294,7 @@ def delete_punishment(request, punishment_id):
 # =========================
 
 @staff_required
+@permission_required("prisonerManagementSystem.view_visitation")
 def visitation_list_view(request):
     # --- Record shortcut ---
     if request.method == "POST" and request.POST.get("action") == "record":
@@ -1479,6 +1376,7 @@ def visitation_list_view(request):
 
 
 @staff_required
+@permission_required("prisonerManagementSystem.view_convict")
 def active_prisoners_json(request):
     q = str(request.GET.get("q", "")).strip()
     convicts = _convicts(request).filter(release_record__isnull=True)
@@ -1508,6 +1406,7 @@ def active_prisoners_json(request):
     return JsonResponse({"results": results})
 
 @staff_required
+@permission_required("prisonerManagementSystem.add_visitation")
 def add_visitation(request, prisoner_type, prs_id):
     prisoner, locked_out = _get_prisoner(request, prisoner_type, prs_id)
     if not prisoner:
@@ -1554,6 +1453,7 @@ def add_visitation(request, prisoner_type, prs_id):
 
 
 @staff_required
+@permission_required("prisonerManagementSystem.delete_visitation")
 @require_POST
 def delete_visitation(request, visitation_id):
     v = get_object_or_404(
@@ -1573,6 +1473,7 @@ def delete_visitation(request, visitation_id):
 
 
 @staff_required
+@permission_required("prisonerManagementSystem.view_punishment")
 def prisoner_punishments_view(request, prisoner_type, prs_id):
     prisoner, locked_out = _get_prisoner(request, prisoner_type, prs_id)
     if not prisoner:
@@ -1592,6 +1493,7 @@ def prisoner_punishments_view(request, prisoner_type, prs_id):
 
 
 @staff_required
+@permission_required("prisonerManagementSystem.view_visitation")
 def prisoner_visitations_view(request, prisoner_type, prs_id):
     prisoner, locked_out = _get_prisoner(request, prisoner_type, prs_id)
     if not prisoner:
