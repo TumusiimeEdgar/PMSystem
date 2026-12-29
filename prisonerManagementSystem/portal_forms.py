@@ -68,12 +68,22 @@ class OffencePortalForm(BootstrapModelForm):
     class Meta:
         model = Offence
         fields = ("offence",)
+        widgets = {
+            "ward_name": forms.TextInput(attrs={
+                "class": "form-control form-control",
+            }),
+        }
 
 
 class WardPortalForm(BootstrapModelForm):
     class Meta:
         model = Ward
         fields = ("ward_name",)
+        widgets = {
+            "ward_name": forms.TextInput(attrs={
+                "class": "form-control form-control",
+            }),
+        }
 
 
 class AboutPortalForm(BootstrapModelForm):
