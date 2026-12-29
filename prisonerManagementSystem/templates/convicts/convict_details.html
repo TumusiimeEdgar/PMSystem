@@ -115,9 +115,8 @@
             </div>
         </div>
 
-        <div class="pf4-field-line">
-            <span class="pf4-label">Next of Kin Information</span>
-        </div>
+        <div class="pf4-rule"></div>
+        <div class="pf4-section-title">NEXT OF KIN INFORMATION</div>
         <div class="pf4-field-line">
             <span class="pf4-label">Name</span>
             <span class="pf4-value">{{ form.next_of_kin_name.value|default_if_none:"" }}</span>
@@ -236,6 +235,21 @@
         {% else %}
         <div class="pf4-full-line">{{ form.body_description_of_markings.value|default_if_none:"" }}</div>
         {% endif %}
+    </div>
+
+    <div class="pf4-rule"></div>
+    <div class="pf4-section-title d-print-none">DISCIPLINE & VISITATIONS</div>
+    <div class="d-flex flex-wrap gap-2 d-print-none">
+        <a href="{% url 'prisoner_punishments' 'convict' convict_details.prs_id %}"
+           class="btn btn-sm btn-outline-warning">
+            <i class="bi bi-exclamation-octagon me-1"></i>
+            Punishments ({{ convict_details.punishments.count }})
+        </a>
+        <a href="{% url 'prisoner_visitations' 'convict' convict_details.prs_id %}"
+           class="btn btn-sm btn-outline-info">
+            <i class="bi bi-person-lines-fill me-1"></i>
+            Visitations ({{ convict_details.visitations.count }})
+        </a>
     </div>
 </div>
 {% endblock %}

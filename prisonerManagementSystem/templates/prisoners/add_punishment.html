@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold mb-0">Record Punishment — {{ prisoner.prisoner_number }} {{ prisoner.name }}</h5>
+    <a href="{% if prisoner_type == 'convict' %}{% url 'convict_details' prisoner.prs_id %}{% else %}{% url 'remand_details' prisoner.prs_id %}{% endif %}"
+       class="btn btn-outline-secondary" id="back">Back</a>
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    {% endfor %}
+{% endif %}
+
+<form method="post" class="card p-3 shadow-sm">
+    {% csrf_token %}
+    {% crispy form %}
+</form>
+{% endblock %}

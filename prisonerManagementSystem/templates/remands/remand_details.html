@@ -34,7 +34,7 @@
             <span>UGANDA PRISONS SERVICE</span>
             <span>PRISONS FORM 4</span>
         </div>
-        <div class="pf4-topline">
+        <div class="pf4-field-line">
             <span class="pf4-label">PRISON: </span>
             <span class="pf4-value">{{ station_name.prison_name|default:"" }}</span>
         </div>
@@ -108,7 +108,7 @@
         </div>
 
         <div class="pf4-field-line">
-            <span class="pf4-label">Next of Kin Information</span>
+            <span class="pf4-label">NEXT OF KIN INFORMATION</span>
         </div>
         <div class="pf4-field-line">
             <span class="pf4-label">Name</span>
@@ -228,6 +228,21 @@
         {% else %}
         <div class="pf4-full-line">{{ form.body_description_of_markings.value|default_if_none:"" }}</div>
         {% endif %}
+    </div>
+
+    <div class="pf4-rule"></div>
+    <div class="pf4-section-title d-print-none">DISCIPLINE & VISITATIONS</div>
+    <div class="d-flex flex-wrap gap-2 d-print-none">
+        <a href="{% url 'prisoner_punishments' 'remand' remand_details.prs_id %}"
+           class="btn btn-sm btn-outline-warning">
+            <i class="bi bi-exclamation-octagon me-1"></i>
+            Punishments ({{ remand_details.punishments.count }})
+        </a>
+        <a href="{% url 'prisoner_visitations' 'remand' remand_details.prs_id %}"
+           class="btn btn-sm btn-outline-info">
+            <i class="bi bi-person-lines-fill me-1"></i>
+            Visitations ({{ remand_details.visitations.count }})
+        </a>
     </div>
 </div>
 {% endblock %}

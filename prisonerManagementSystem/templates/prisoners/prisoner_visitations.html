@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}Visitation Log — {{ prisoner.name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h4 class="fw-bold mb-0">Visitation Log</h4>
+        <small class="text-secondary">
+            {{ prisoner.prisoner_number }} — {{ prisoner.name }}
+        </small>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        {% if not locked_out %}
+        <a href="{% url 'add_visitation' prisoner_type prisoner.prs_id %}"
+           class="btn btn-outline-info btn-sm">
+            <i class="bi bi-plus me-1"></i> Record Visitation
+        </a>
+        {% endif %}
+        <a href="{% if prisoner_type == 'convict' %}{% url 'convict_details' prisoner.prs_id %}{% else %}{% url 'remand_details' prisoner.prs_id %}{% endif %}"
+           class="btn btn-outline-secondary btn-sm" id="back">Back to Details</a>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header fw-bold">
+        Total Visitations: {{ page_obj.paginator.count }}
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover table-sm align-middle mb-0">
+            <thead>
+            <tr>
+                <th>Visit Date</th>
+                <th>Visitor</th>
+                <th>Relationship</th>
+                <th>NIN</th>
+                <th>Phone</th>
+                <th>Purpose</th>
+                <th>In/Out</th>
+                <th>Recorded By</th>
+                <th class="text-center">Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for v in page_obj %}
+            <tr>
+                <td class="text-nowrap">{{ v.visit_date|date:"Y-m-d" }}</td>
+                <td>{{ v.visitor_name }}</td>
+                <td>{{ v.get_relationship_display }}</td>
+                <td>{{ v.visitor_nin|default:"—" }}</td>
+                <td>{{ v.visitor_phone|default:"—" }}</td>
+                <td>{{ v.purpose|default:"—" }}</td>
+                <td class="text-nowrap">
+                    {% if v.in_time %}{{ v.in_time|time:"H:i" }}{% else %}—{% endif %}
+                    /
+                    {% if v.out_time %}{{ v.out_time|time:"H:i" }}{% else %}—{% endif %}
+                </td>
+                <td>{{ v.recorded_by.username|default:"—" }}</td>
+                <td class="text-center">
+                    <form method="post" action="{% url 'delete_visitation' v.visitation_id %}"
+                          onsubmit="return confirm('Delete this visitation record?');"
+                          class="d-inline">
+                        {% csrf_token %}
+                        <button class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="9" class="text-center text-secondary py-3">
+                    No visitations recorded for this prisoner.
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if page_obj.has_other_pages %}
+    <div class="card-footer bg-transparent d-flex justify-content-between align-items-center py-2">
+        <small class="text-secondary">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</small>
+        <nav>
+            <ul class="pagination pagination-sm mb-0">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">&laquo;</a>
+                </li>
+                {% endif %}
+                {% for num in page_obj.paginator.page_range %}
+                <li class="page-item {% if num == page_obj.number %}active{% endif %}">
+                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                </li>
+                {% endfor %}
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">&raquo;</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

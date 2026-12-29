@@ -63,6 +63,23 @@ urlpatterns = [
     path("about/", views.about_view, name="about_us"),
     path("contact/", views.contact_view, name="contact_us"),
 
-# __TOTAL LOCK-UP___
+    # __TOTAL LOCK-UP___
     path("total-lockup/", views.total_lockup_view, name="total_lockup"),
+
+    # __VISITATION & PUNISHMENT___
+    path("punishments/", views.punishment_list_view, name="punishments_list"),
+    path("punishments/add/<str:prisoner_type>/<int:prs_id>/", views.add_punishment, name="add_punishment"),
+    path("punishments/prisoner/<str:prisoner_type>/<int:prs_id>/", views.prisoner_punishments_view,
+         name="prisoner_punishments"),
+    path("punishments/delete/<int:punishment_id>/", views.delete_punishment, name="delete_punishment"),
+
+    path("visitations/", views.visitation_list_view, name="visitations_list"),
+    path("visitations/add/<str:prisoner_type>/<int:prs_id>/", views.add_visitation, name="add_visitation"),
+    path("visitations/prisoner/<str:prisoner_type>/<int:prs_id>/", views.prisoner_visitations_view,
+         name="prisoner_visitations"),
+    path("visitations/delete/<int:visitation_id>/", views.delete_visitation, name="delete_visitation"),
+
+    # __ ACTIVE PRISONERS JSON__
+    path("api/active-prisoners/", views.active_prisoners_json, name="active_prisoners_json"),
+
 ]

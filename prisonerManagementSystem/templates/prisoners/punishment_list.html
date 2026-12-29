@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+
+{% block title %}Punishments{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h4 class="fw-bold mb-0">Punishments</h4>
+        <small class="text-secondary">Discipline register & log for active prisoners</small>
+    </div>
+    <a href="{% url 'home' %}" class="btn btn-outline-secondary" id="back">Back</a>
+</div>
+
+{# Quick record punishment for an active prisoner #}
+<form method="post" class="card p-3 shadow-sm mb-3">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="record">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-8">
+            <label class="form-label small text-secondary" for="id_record_prisoner">
+                Select Active Prisoner to Punish
+            </label>
+            <select name="prisoner" id="id_record_prisoner" class="form-select" required>
+                <option value="">— Search or choose prisoner —</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-warning w-100">
+                <i class="bi bi-exclamation-octagon me-1"></i> Record Punishment
+            </button>
+        </div>
+    </div>
+</form>
+
+
+{# KPI summary #}
+<div class="row g-2 mb-3">
+    <div class="col-4">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <span class="stat-label text-secondary">Total</span>
+                <h4 class="stat-value mb-0">{{ kpi_all }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-4">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <span class="stat-label text-secondary">This Month</span>
+                <h4 class="stat-value mb-0">{{ kpi_month }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-4">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <span class="stat-label text-secondary">Today</span>
+                <h4 class="stat-value mb-0">{{ kpi_today }}</h4>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# Filter form #}
+<form method="get" class="card p-3 shadow-sm mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label small text-secondary">Search</label>
+            <input name="q" value="{{ q }}" class="form-control"
+                   placeholder="Prisoner name/no., officer, details...">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small text-secondary" for="id_period">Period</label>
+            <select name="period" id="id_period" class="form-select">
+                {% for value, label in period_choices %}
+                <option value="{{ value }}" {% if period == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Filter</button>
+        </div>
+        <div class="col-md-2">
+            <a href="{% url 'punishments_list' %}" class="btn btn-outline-secondary w-100">Reset</a>
+        </div>
+    </div>
+</form>
+
+{# Punishment register #}
+<div class="card shadow-sm">
+    <div class="card-header fw-bold d-flex justify-content-between align-items-center">
+        <span>Punishment Register ({{ page_obj.paginator.count }})</span>
+        {% if prisoner_filter %}
+        <span class="badge bg-secondary">Filtered: {{ prisoner_filter }}</span>
+        {% endif %}
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover table-sm align-middle mb-0">
+            <thead>
+            <tr>
+                <th>Date</th>
+                <th>Prisoner</th>
+                <th>Type</th>
+                <th>Severity</th>
+                <th>Duration</th>
+                <th>Given By</th>
+                <th>Recorded By</th>
+                <th class="text-center">Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for p in page_obj %}
+            <tr>
+                <td class="text-nowrap">{{ p.created_at|date:"Y-m-d H:i" }}</td>
+                <td>
+                    {% if p.convict %}
+                    <a href="{% url 'prisoner_punishments' 'convict' p.convict.prs_id %}">
+                        {{ p.convict.prisoner_number }} — {{ p.convict.name }}
+                    </a>
+                    {% elif p.remand %}
+                    <a href="{% url 'prisoner_punishments' 'remand' p.remand.prs_id %}">
+                        {{ p.remand.prisoner_number }} — {{ p.remand.name }}
+                    </a>
+                    {% else %}
+                    —
+                    {% endif %}
+                </td>
+                <td>{{ p.get_punishment_type_display }}</td>
+                <td>
+                    {% if p.severity == "severe" %}
+                    <span class="badge bg-danger">{{ p.get_severity_display }}</span>
+                    {% elif p.severity == "moderate" %}
+                    <span class="badge bg-warning text-dark">{{ p.get_severity_display }}</span>
+                    {% else %}
+                    <span class="badge bg-secondary">{{ p.get_severity_display }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if p.duration_days %}
+                    {{ p.duration_days }} day{{ p.duration_days|pluralize }}
+                    {% else %}
+                    —
+                    {% endif %}
+                </td>
+                <td>{{ p.given_by }}</td>
+                <td>{{ p.recorded_by.username|default:"—" }}</td>
+                <td class="text-center">
+                    <form method="post" action="{% url 'delete_punishment' p.punishment_id %}"
+                          onsubmit="return confirm('Delete this punishment record?');"
+                          class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" class="text-center text-secondary py-3">
+                    No punishment records found.
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <div class="card-footer bg-transparent d-flex justify-content-between align-items-center py-2">
+        <small class="text-secondary">
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </small>
+        <nav aria-label="Punishments pagination">
+            <ul class="pagination pagination-sm mb-0">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link"
+                       href="?page={{ page_obj.previous_page_number }}&q={{ q|urlencode }}&period={{ period|urlencode }}">&laquo;</a>
+                </li>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                {% if num == page_obj.number %}
+                <li class="page-item active" aria-current="page">
+                    <span class="page-link">{{ num }}</span>
+                </li>
+                {% else %}
+                <li class="page-item">
+                    <a class="page-link"
+                       href="?page={{ num }}&q={{ q|urlencode }}&period={{ period|urlencode }}">{{ num }}</a>
+                </li>
+                {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link"
+                       href="?page={{ page_obj.next_page_number }}&q={{ q|urlencode }}&period={{ period|urlencode }}">&raquo;</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    new TomSelect("#id_record_prisoner", {
+        valueField: "value",
+        labelField: "text",
+        searchField: "text",
+        load: function(query, callback) {
+            if (!query.length) return callback();
+            fetch("{% url 'active_prisoners_json' %}?q=" + encodeURIComponent(query))
+                .then(r => r.json())
+                .then(json => callback(json.results))
+                .catch(() => callback());
+        },
+        preload: false,
+        maxOptions: 25,
+        placeholder: "Type at least 1 character...",
+        render: {
+            option: function(data, escape) {
+                return '<div>' + escape(data.text) + '</div>';
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -14,14 +14,16 @@ from django.conf import settings
 from django.db.models import Count, ProtectedError, F, Q
 from django.core.paginator import Paginator
 from django.template.loader import render_to_string
+from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 
+from prisonerManagementSystem.admission_forms import PunishmentForm, VisitationForm
 from prisonerManagementSystem.user.forms import UserRegisterForm, UserLoginForm
 from django.contrib.auth.decorators import login_required
 from prisonerManagementSystem import admission_forms
 from prisonerManagementSystem.models import (
     Convict, Remand, Ward, Offence, Contact, Release, PrisonerPhoto, BodyMarking, PrisonerEvent, RemandDischarge, About,
-    AboutStatistics
+    AboutStatistics, Punishment, Visitation
 )  # FingerprintRecord,
 
 logger = logging.getLogger(__name__)
@@ -43,6 +45,7 @@ def register_view(request):
         form = UserRegisterForm()
     return render(request, 'user/accounts/register.html', {'form': form})
 
+
 def login_view(request):
     if request.method == 'POST':
         form = UserLoginForm(request, data=request.POST)
@@ -55,12 +58,14 @@ def login_view(request):
         form = UserLoginForm()
     return render(request, 'registration/login.html', {'form': form})
 
+
 @require_POST
 @login_required
 def logout_view(request):
     if request.method == 'POST':
         logout(request)
         return redirect('login')
+
 
 @login_required
 def about_view(request):
@@ -83,6 +88,7 @@ def about_view(request):
         'stats': stats,
     })
 
+
 @login_required
 def contact_view(request):
     if request.method == 'POST':
@@ -103,6 +109,7 @@ def contact_view(request):
     else:
         form = admission_forms.ContactForm()
     return render(request, 'infor/contact.html', {'form': form}, )
+
 
 @login_required
 def home_view(request):
@@ -205,6 +212,7 @@ def home_view(request):
     }
     return render(request, "home.html", context)
 
+
 # ___CONVICTS___
 
 # def _default_prison(request):
@@ -219,6 +227,7 @@ def _add_required_field_errors(form):
     for field_name, field in form.fields.items():
         if field.required and field_name not in form.cleaned_data:
             form.add_error(field_name, f"{field.label} is required.")
+
 
 @login_required
 def convict_create_view(request):
@@ -238,6 +247,7 @@ def convict_create_view(request):
         form = admission_forms.ConvictForm()
 
     return render(request, "convicts/convicts_create.html", {"form": form})
+
 
 @login_required
 def convicts_list_view(request):
@@ -274,6 +284,7 @@ def convicts_list_view(request):
                       'sort': sort_param,
                   })
 
+
 @login_required
 def convict_detail_view(request, prs_id):
     convict_details = get_object_or_404(
@@ -293,6 +304,7 @@ def convict_detail_view(request, prs_id):
         "photos": photos,
         "markings": markings,
     })
+
 
 @login_required
 def convict_update_view(request, prs_id):
@@ -316,6 +328,7 @@ def convict_update_view(request, prs_id):
         "form": form,
         "convict": convict,
     })
+
 
 @login_required
 def convict_delete_view(request, prs_id):
@@ -341,6 +354,7 @@ def convict_delete_view(request, prs_id):
         messages.success(request, f'Convict num: {convict.prisoner_number} deleted successfully')
         return redirect('convicts_list')
     return render(request, 'convicts/convict_delete.html', {'convict': convict})
+
 
 # ___REMAND___
 @login_required
@@ -374,6 +388,7 @@ def remand_create_view(request):
                                                         "RemandsForm") else admission_forms.RemandForm()
 
     return render(request, "remands/remand_create.html", {"form": form})
+
 
 @login_required
 def remands_list_view(request):
@@ -418,6 +433,7 @@ def remands_list_view(request):
         },
     )
 
+
 @login_required
 def remand_detail_view(request, prs_id):
     remand_details = get_object_or_404(
@@ -437,6 +453,7 @@ def remand_detail_view(request, prs_id):
         "photos": photos,
         "markings": markings,
     })
+
 
 @login_required()
 def remand_update_view(request, prs_id):
@@ -460,6 +477,7 @@ def remand_update_view(request, prs_id):
         "form": form,
         "remand": remand,
     })
+
 
 @login_required
 def remand_delete_view(request, prs_id):
@@ -486,6 +504,7 @@ def remand_delete_view(request, prs_id):
         return redirect('remands_list')
     return render(request, 'remands/remand_delete.html', {'remand': remand})
 
+
 # ___OFFENCE VIEWS___
 @login_required
 def offence_create_view(request):
@@ -501,6 +520,7 @@ def offence_create_view(request):
     return render(request, 'offences/offence_create.html', {
         'form': offence_form
     })
+
 
 @login_required
 def offences_list_view(request):
@@ -523,6 +543,7 @@ def offences_list_view(request):
                       'query': query,
                   })
 
+
 @login_required
 def offence_delete_view(request, offence_id):
     offence = get_object_or_404(Offence, offence_id=offence_id)
@@ -536,6 +557,7 @@ def offence_delete_view(request, offence_id):
         return redirect('offences_list')
 
     return render(request, 'offences/offence_delete.html', {'offence': offence})
+
 
 # ___WARD VIEWS___
 @login_required
@@ -552,6 +574,7 @@ def ward_create_view(request):
     return render(request, 'wards/ward_create.html', {
         'form': ward_form
     })
+
 
 @login_required
 def wards_list_view(request):
@@ -574,6 +597,7 @@ def wards_list_view(request):
                       'query': query,
                   })
 
+
 @login_required
 def ward_delete_view(request, ward_id):
     ward = get_object_or_404(Ward, ward_id=ward_id)
@@ -586,6 +610,7 @@ def ward_delete_view(request, ward_id):
             messages.error(request, f"Can't delete {ward.ward_name} - linked a prisoner record")
             return redirect('wards_list')
     return render(request, 'wards/ward_delete.html', {'ward': ward})
+
 
 @login_required
 @login_required
@@ -624,6 +649,7 @@ def release_convict_view(request, prs_id):
         {"form": form, "convict": convict},
     )
 
+
 @login_required
 def release_certificate_view(request, prs_id):
     convict = get_object_or_404(Convict, prs_id=prs_id)
@@ -634,6 +660,7 @@ def release_certificate_view(request, prs_id):
         request=request,
     )
     return HttpResponse(html)
+
 
 @login_required
 def discharge_remand_view(request, prs_id):
@@ -672,6 +699,7 @@ def discharge_remand_view(request, prs_id):
         "remand": remand,
     })
 
+
 @login_required
 def discharge_certificate_view(request, prs_id):
     remand = get_object_or_404(Remand, prs_id=prs_id)
@@ -686,6 +714,7 @@ def discharge_certificate_view(request, prs_id):
         request=request,
     )
     return HttpResponse(html)
+
 
 def _validate_image_upload(uploaded_file):
     if uploaded_file is None:
@@ -710,6 +739,7 @@ def _validate_image_upload(uploaded_file):
         return "Unsupported image format. Allowed: JPEG, PNG, WEBP, GIF."
 
     return None
+
 
 @login_required
 def add_photo_view(request, prisoner_type, prs_id):
@@ -766,6 +796,7 @@ def add_photo_view(request, prisoner_type, prs_id):
         },
     )
 
+
 @login_required
 @require_POST
 def delete_photo_view(request, photo_id):
@@ -779,6 +810,7 @@ def delete_photo_view(request, photo_id):
     if ptype == "convict":
         return redirect("convict_details", prs_id=pid)
     return redirect("remand_details", prs_id=pid)
+
 
 @login_required
 def add_marking_view(request, prisoner_type, prs_id):
@@ -840,6 +872,7 @@ def add_marking_view(request, prisoner_type, prs_id):
         },
     )
 
+
 @login_required
 def prisoner_audit_view(request, prisoner_type, prs_id):
     prisoner_type = (prisoner_type or "").lower()
@@ -862,6 +895,7 @@ def prisoner_audit_view(request, prisoner_type, prs_id):
             "prisoner_type": prisoner_type,
         },
     )
+
 
 @login_required
 def search_prisoners_view(request):
@@ -913,6 +947,7 @@ def search_prisoners_view(request):
             "has_results": has_results,
         },
     )
+
 
 @login_required
 def total_lockup_view(request):
@@ -972,7 +1007,7 @@ def total_lockup_view(request):
     release_breakdown = [
         {
             "label": release_type_labels.get(row["release_record__release_type"],
-                                              row["release_record__release_type"] or "—"),
+                                             row["release_record__release_type"] or "—"),
             "count": row["total"],
         }
         for row in release_type_counts
@@ -980,7 +1015,7 @@ def total_lockup_view(request):
     discharge_breakdown = [
         {
             "label": discharge_type_labels.get(row["discharge_record__discharge_type"],
-                                                row["discharge_record__discharge_type"] or "—"),
+                                               row["discharge_record__discharge_type"] or "—"),
             "count": row["total"],
         }
         for row in discharge_type_counts
@@ -1018,18 +1053,19 @@ def total_lockup_view(request):
     context["total_female"] = context["female_convicts"] + context["female_remands"]
 
     context["total_admitted_this_month"] = (
-        context["convicts_admitted_this_month"] + context["remands_admitted_this_month"]
+            context["convicts_admitted_this_month"] + context["remands_admitted_this_month"]
     )
     context["total_male_admitted_this_month"] = (
-        context["male_convicts_admitted_this_month"] + context["male_remands_admitted_this_month"]
+            context["male_convicts_admitted_this_month"] + context["male_remands_admitted_this_month"]
     )
     context["total_female_admitted_this_month"] = (
-        context["female_convicts_admitted_this_month"] + context["female_remands_admitted_this_month"]
+            context["female_convicts_admitted_this_month"] + context["female_remands_admitted_this_month"]
     )
 
     context["total_left_this_month"] = context["released_this_month"] + context["discharged_this_month"]
 
     return render(request, "prisoners/total_lockup.html", context)
+
 
 # ---------- Fingerprints ----------
 # @login_required
@@ -1061,3 +1097,415 @@ def total_lockup_view(request):
 
 
 # ---------- FEATURE #48: Body Markings ----------
+
+
+def _is_locked_out(prisoner):
+    """Safely check if a convict has been released or remand discharged."""
+    if isinstance(prisoner, Convict):
+        return hasattr(prisoner, "release_record") and prisoner.release_record is not None
+    return hasattr(prisoner, "discharge_record") and prisoner.discharge_record is not None
+
+
+def _get_prisoner(prisoner_type, prs_id):
+    if prisoner_type == "convict":
+        prisoner = get_object_or_404(Convict, prs_id=prs_id)
+    elif prisoner_type == "remand":
+        prisoner = get_object_or_404(Remand, prs_id=prs_id)
+    else:
+        return None, False
+    return prisoner, _is_locked_out(prisoner)
+
+
+def _date_range_from_period(period):
+    today = timezone.localdate()
+    if period == "today":
+        return today, today
+    if period == "week":
+        return today - timedelta(days=7), today
+    if period == "month":
+        return today.replace(day=1), today
+    return None, None  # all time
+
+
+def _active_prisoner_choices():
+    """Return grouped choices of active (not released/discharged) prisoners."""
+    convicts = (
+        Convict.objects
+        .filter(release_record__isnull=True)
+        .order_by("name")
+        .values_list("prs_id", "prisoner_number", "name")
+    )
+    remands = (
+        Remand.objects
+        .filter(discharge_record__isnull=True)
+        .order_by("name")
+        .values_list("prs_id", "prisoner_number", "name")
+    )
+
+    convict_choices = [
+        (f"convict:{cid}", f"{pno} — {name}")
+        for cid, pno, name in convicts
+    ]
+    remand_choices = [
+        (f"remand:{rid}", f"{pno} — {name}")
+        for rid, pno, name in remands
+    ]
+    return [
+        ("Convicts", convict_choices),
+        ("Remands", remand_choices),
+    ]
+
+
+# =========================
+# PUNISHMENTS
+# =========================
+
+@login_required
+def punishment_list_view(request):
+    # --- Record shortcut (dropdown at top of register) ---
+    if request.method == "POST" and request.POST.get("action") == "record":
+        selected = str(request.POST.get("prisoner", "")).strip()
+        if ":" in selected:
+            ptype, pid = selected.split(":", 1)
+            if pid.isdigit() and ptype in ("convict", "remand"):
+                return redirect("add_punishment", prisoner_type=ptype, prs_id=int(pid))
+        messages.warning(request, "Please select a valid active prisoner first.")
+        return redirect("punishments_list")
+
+    q = str(request.GET.get("q", "")).strip()
+    period = str(request.GET.get("period", "all")).strip() or "all"
+    prisoner_filter = str(request.GET.get("prisoner", "")).strip()
+
+    start_date, end_date = _date_range_from_period(period)
+
+    punishments = Punishment.objects.select_related(
+        "convict", "remand", "recorded_by"
+    ).all()
+
+    if q:
+        punishments = punishments.filter(
+            Q(convict__name__icontains=q)
+            | Q(convict__prisoner_number__icontains=q)
+            | Q(remand__name__icontains=q)
+            | Q(remand__prisoner_number__icontains=q)
+            | Q(given_by__icontains=q)
+            | Q(details__icontains=q)
+        )
+
+    if start_date and end_date:
+        punishments = punishments.filter(
+            created_at__date__gte=start_date,
+            created_at__date__lte=end_date,
+        )
+
+    if prisoner_filter and ":" in prisoner_filter:
+        parts = prisoner_filter.split(":", 1)
+        if len(parts) == 2:
+            ptype, pid = parts[0].strip(), parts[1].strip()
+            if pid.isdigit():
+                if ptype == "convict":
+                    punishments = punishments.filter(convict_id=int(pid))
+                elif ptype == "remand":
+                    punishments = punishments.filter(remand_id=int(pid))
+
+    today = timezone.localdate()
+    kpi_all = Punishment.objects.count()
+    kpi_today = Punishment.objects.filter(created_at__date=today).count()
+    kpi_month = Punishment.objects.filter(
+        created_at__date__gte=today.replace(day=1)
+    ).count()
+
+    paginator = Paginator(punishments, 15)
+    page_obj = paginator.get_page(request.GET.get("page"))
+
+    period_choices = [
+        ("all", "All Time"),
+        ("today", "Today"),
+        ("week", "Last 7 Days"),
+        ("month", "This Month"),
+    ]
+
+    return render(request, "prisoners/punishment_list.html", {
+        "page_obj": page_obj,
+        "q": q,
+        "period": period,
+        "period_choices": period_choices,
+        "prisoner_filter": prisoner_filter,
+        "kpi_all": kpi_all,
+        "kpi_today": kpi_today,
+        "kpi_month": kpi_month,
+        "active_prisoner_choices": _active_prisoner_choices(),
+    })
+
+
+@login_required
+def add_punishment(request, prisoner_type, prs_id):
+    prisoner, locked_out = _get_prisoner(prisoner_type, prs_id)
+    if not prisoner:
+        messages.error(request, "Prisoner record not found.")
+        return redirect("punishments_list")
+
+    if locked_out:
+        messages.error(
+            request,
+            "Punishment cannot be recorded for a released or discharged prisoner.",
+        )
+        return redirect("punishments_list")
+
+    if request.method == "POST":
+        form = PunishmentForm(request.POST)
+        if form.is_valid():
+            p = form.save(commit=False)
+            if prisoner_type == "convict":
+                p.convict = prisoner
+            else:
+                p.remand = prisoner
+            p.recorded_by = request.user
+            p.save()
+            messages.success(
+                request,
+                f"Punishment ({p.get_punishment_type_display()}) recorded for "
+                f"{prisoner.prisoner_number} — {prisoner.name}.",
+            )
+            return redirect(
+                "convict_details" if prisoner_type == "convict" else "remand_details",
+                prs_id=prs_id,
+            )
+    else:
+        form = PunishmentForm()
+
+    # Show previous punishments for this prisoner on the form page
+    prior = (
+        prisoner.punishments.select_related("recorded_by").all()[:5]
+    )
+
+    return render(request, "prisoners/add_punishment.html", {
+        "form": form,
+        "prisoner": prisoner,
+        "prisoner_type": prisoner_type,
+        "prior_punishments": prior,
+    })
+
+
+@login_required
+def delete_punishment(request, punishment_id):
+    p = get_object_or_404(Punishment, punishment_id=punishment_id)
+    target_type = "convict" if p.convict_id else "remand"
+    target_id = p.convict.prs_id if p.convict_id else p.remand.prs_id
+    if request.method == "POST":
+        p.delete()
+        messages.success(request, "Punishment record removed.")
+    return redirect(
+        "convict_details" if target_type == "convict" else "remand_details",
+        prs_id=target_id,
+    )
+
+
+# =========================
+# VISITATIONS
+# =========================
+
+@login_required
+def visitation_list_view(request):
+    # --- Record shortcut ---
+    if request.method == "POST" and request.POST.get("action") == "record":
+        selected = str(request.POST.get("prisoner", "")).strip()
+        if ":" in selected:
+            ptype, pid = selected.split(":", 1)
+            if pid.isdigit() and ptype in ("convict", "remand"):
+                return redirect("add_visitation", prisoner_type=ptype, prs_id=int(pid))
+        messages.warning(request, "Please select a valid active prisoner first.")
+        return redirect("visitations_list")
+
+    q = str(request.GET.get("q", "")).strip()
+    period = str(request.GET.get("period", "all")).strip() or "all"
+    prisoner_filter = str(request.GET.get("prisoner", "")).strip()
+
+    start_date, end_date = _date_range_from_period(period)
+
+    visitations = Visitation.objects.select_related(
+        "convict", "remand", "recorded_by"
+    ).all()
+
+    if q:
+        visitations = visitations.filter(
+            Q(visitor_name__icontains=q)
+            | Q(visitor_nin__icontains=q)
+            | Q(visitor_phone__icontains=q)
+            | Q(convict__name__icontains=q)
+            | Q(convict__prisoner_number__icontains=q)
+            | Q(remand__name__icontains=q)
+            | Q(remand__prisoner_number__icontains=q)
+        )
+
+    if start_date and end_date:
+        visitations = visitations.filter(
+            visit_date__gte=start_date,
+            visit_date__lte=end_date,
+        )
+
+    if prisoner_filter and ":" in prisoner_filter:
+        parts = prisoner_filter.split(":", 1)
+        if len(parts) == 2:
+            ptype, pid = parts[0].strip(), parts[1].strip()
+            if pid.isdigit():
+                if ptype == "convict":
+                    visitations = visitations.filter(convict_id=int(pid))
+                elif ptype == "remand":
+                    visitations = visitations.filter(remand_id=int(pid))
+
+    today = timezone.localdate()
+    kpi_all = Visitation.objects.count()
+    kpi_today = Visitation.objects.filter(visit_date=today).count()
+    kpi_month = Visitation.objects.filter(
+        visit_date__gte=today.replace(day=1)
+    ).count()
+
+    paginator = Paginator(visitations, 15)
+    page_obj = paginator.get_page(request.GET.get("page"))
+
+    period_choices = [
+        ("all", "All Time"),
+        ("today", "Today"),
+        ("week", "Last 7 Days"),
+        ("month", "This Month"),
+    ]
+
+    return render(request, "prisoners/visitation_list.html", {
+        "page_obj": page_obj,
+        "q": q,
+        "period": period,
+        "period_choices": period_choices,
+        "prisoner_filter": prisoner_filter,
+        "kpi_all": kpi_all,
+        "kpi_today": kpi_today,
+        "kpi_month": kpi_month,
+        "active_prisoner_choices": _active_prisoner_choices(),
+    })
+
+
+@login_required
+def active_prisoners_json(request):
+    q = str(request.GET.get("q", "")).strip()
+    convicts = Convict.objects.filter(release_record__isnull=True)
+    remands = Remand.objects.filter(discharge_record__isnull=True)
+
+    if q:
+        convicts = convicts.filter(
+            Q(name__icontains=q) | Q(prisoner_number__icontains=q) | Q(nin__icontains=q)
+        )
+        remands = remands.filter(
+            Q(name__icontains=q) | Q(prisoner_number__icontains=q) | Q(nin__icontains=q)
+        )
+
+    results = []
+    for c in convicts.order_by("name")[:25]:
+        results.append({
+            "value": f"convict:{c.prs_id}",
+            "text": f"{c.prisoner_number} — {c.name} (Convict)",
+            "type": "convict",
+        })
+    for r in remands.order_by("name")[:25]:
+        results.append({
+            "value": f"remand:{r.prs_id}",
+            "text": f"{r.prisoner_number} — {r.name} (Remand)",
+            "type": "remand",
+        })
+    return JsonResponse({"results": results})
+
+@login_required
+def add_visitation(request, prisoner_type, prs_id):
+    prisoner, locked_out = _get_prisoner(prisoner_type, prs_id)
+    if not prisoner:
+        messages.error(request, "Prisoner record not found.")
+        return redirect("visitations_list")
+
+    if locked_out:
+        messages.error(
+            request,
+            "Visitation cannot be recorded for a released or discharged prisoner.",
+        )
+        return redirect("visitations_list")
+
+    if request.method == "POST":
+        form = VisitationForm(request.POST)
+        if form.is_valid():
+            v = form.save(commit=False)
+            if prisoner_type == "convict":
+                v.convict = prisoner
+            else:
+                v.remand = prisoner
+            v.recorded_by = request.user
+            v.save()
+            messages.success(
+                request,
+                f"Visitation by {v.visitor_name} recorded for "
+                f"{prisoner.prisoner_number} — {prisoner.name}.",
+            )
+            return redirect(
+                "convict_details" if prisoner_type == "convict" else "remand_details",
+                prs_id=prs_id,
+            )
+    else:
+        form = VisitationForm()
+
+    prior = prisoner.visitations.select_related("recorded_by").all()[:5]
+
+    return render(request, "prisoners/add_visitation.html", {
+        "form": form,
+        "prisoner": prisoner,
+        "prisoner_type": prisoner_type,
+        "prior_visitations": prior,
+    })
+
+
+@login_required
+def delete_visitation(request, visitation_id):
+    v = get_object_or_404(Visitation, visitation_id=visitation_id)
+    target_type = "convict" if v.convict_id else "remand"
+    target_id = v.convict.prs_id if v.convict_id else v.remand.prs_id
+    if request.method == "POST":
+        v.delete()
+        messages.success(request, "Visitation record removed.")
+    return redirect(
+        "convict_details" if target_type == "convict" else "remand_details",
+        prs_id=target_id,
+    )
+
+
+@login_required
+def prisoner_punishments_view(request, prisoner_type, prs_id):
+    prisoner, locked_out = _get_prisoner(prisoner_type, prs_id)
+    if not prisoner:
+        messages.error(request, "Prisoner record not found.")
+        return redirect("punishments_list")
+
+    punishments = prisoner.punishments.select_related("recorded_by").all()
+    paginator = Paginator(punishments, 15)
+    page_obj = paginator.get_page(request.GET.get("page"))
+
+    return render(request, "prisoners/prisoner_punishments.html", {
+        "prisoner": prisoner,
+        "prisoner_type": prisoner_type,
+        "page_obj": page_obj,
+        "locked_out": locked_out,
+    })
+
+
+@login_required
+def prisoner_visitations_view(request, prisoner_type, prs_id):
+    prisoner, locked_out = _get_prisoner(prisoner_type, prs_id)
+    if not prisoner:
+        messages.error(request, "Prisoner record not found.")
+        return redirect("visitations_list")
+
+    visitations = prisoner.visitations.select_related("recorded_by").all()
+    paginator = Paginator(visitations, 15)
+    page_obj = paginator.get_page(request.GET.get("page"))
+
+    return render(request, "prisoners/prisoner_visitations.html", {
+        "prisoner": prisoner,
+        "prisoner_type": prisoner_type,
+        "page_obj": page_obj,
+        "locked_out": locked_out,
+    })

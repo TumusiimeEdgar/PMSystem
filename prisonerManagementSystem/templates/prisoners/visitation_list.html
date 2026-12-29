@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+
+{% block title %}Visitations{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h4 class="fw-bold mb-0">Visitations</h4>
+        <small class="text-secondary">Visitor register & log</small>
+    </div>
+    <a href="{% url 'home' %}" class="btn btn-outline-secondary" id="back">Back</a>
+</div>
+
+{# Quick record visitation for an active prisoner #}
+<form method="post" class="card p-3 shadow-sm mb-3">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="record">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-8">
+            <label class="form-label small text-secondary" for="id_record_prisoner">
+                Select Active Prisoner to Visit
+            </label>
+            <select name="prisoner" id="id_record_prisoner" class="form-select"
+                    data-search-url="{% url 'active_prisoners_json' %}" required>
+                <option value="">— Search or choose prisoner —</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-info text-white w-100">
+                <i class="bi bi-person-lines-fill me-1"></i> Record Visitation
+            </button>
+        </div>
+    </div>
+</form>
+
+{# KPI summary #}
+<div class="row g-2 mb-3">
+    <div class="col-4">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <span class="stat-label text-secondary">Total</span>
+                <h4 class="stat-value mb-0">{{ kpi_all }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-4">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <span class="stat-label text-secondary">This Month</span>
+                <h4 class="stat-value mb-0">{{ kpi_month }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-4">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <span class="stat-label text-secondary">Today</span>
+                <h4 class="stat-value mb-0">{{ kpi_today }}</h4>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# Filter form #}
+<form method="get" class="card p-3 shadow-sm mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label small text-secondary">Search</label>
+            <input name="q" value="{{ q }}" class="form-control"
+                   placeholder="Visitor name, NIN, phone, prisoner...">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small text-secondary" for="id_period">Period</label>
+            <select name="period" id="id_period" class="form-select">
+                {% for value, label in period_choices %}
+                <option value="{{ value }}" {% if period == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Filter</button>
+        </div>
+        <div class="col-md-2">
+            <a href="{% url 'visitations_list' %}" class="btn btn-outline-secondary w-100">Reset</a>
+        </div>
+    </div>
+</form>
+
+{# Visitation register #}
+<div class="card shadow-sm">
+    <div class="card-header fw-bold d-flex justify-content-between align-items-center">
+        <span>Visitation Register ({{ page_obj.paginator.count }})</span>
+        {% if prisoner_filter %}
+        <span class="badge bg-secondary">Filtered: {{ prisoner_filter }}</span>
+        {% endif %}
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover table-sm align-middle mb-0">
+            <thead>
+            <tr>
+                <th>Visit Date</th>
+                <th>Prisoner</th>
+                <th>Visitor</th>
+                <th>Relationship</th>
+                <th>NIN</th>
+                <th>Phone</th>
+                <th>In / Out</th>
+                <th>Recorded By</th>
+                <th class="text-center">Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for v in page_obj %}
+            <tr>
+                <td class="text-nowrap">{{ v.visit_date|date:"Y-m-d" }}</td>
+                <td>
+                    {% if v.convict %}
+                    <a href="{% url 'prisoner_visitations' 'convict' v.convict.prs_id %}">
+                        {{ v.convict.prisoner_number }} — {{ v.convict.name }}
+                    </a>
+                    {% elif v.remand %}
+                    <a href="{% url 'prisoner_visitations' 'remand' v.remand.prs_id %}">
+                        {{ v.remand.prisoner_number }} — {{ v.remand.name }}
+                    </a>
+                    {% else %}
+                    —
+                    {% endif %}
+                </td>
+                <td>{{ v.visitor_name }}</td>
+                <td>{{ v.get_relationship_display }}</td>
+                <td>{{ v.visitor_nin|default:"—" }}</td>
+                <td>{{ v.visitor_phone|default:"—" }}</td>
+                <td class="text-nowrap">
+                    {% if v.in_time %}{{ v.in_time|time:"H:i" }}{% else %}—{% endif %}
+                    /
+                    {% if v.out_time %}{{ v.out_time|time:"H:i" }}{% else %}—{% endif %}
+                </td>
+                <td>{{ v.recorded_by.username|default:"—" }}</td>
+                <td class="text-center">
+                    <form method="post" action="{% url 'delete_visitation' v.visitation_id %}"
+                          onsubmit="return confirm('Delete this visitation record?');"
+                          class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="9" class="text-center text-secondary py-3">
+                    No visitation records found.
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <div class="card-footer bg-transparent d-flex justify-content-between align-items-center py-2">
+        <small class="text-secondary">
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </small>
+        <nav aria-label="Visitations pagination">
+            <ul class="pagination pagination-sm mb-0">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link"
+                       href="?page={{ page_obj.previous_page_number }}&q={{ q|urlencode }}&period={{ period|urlencode }}">&laquo;</a>
+                </li>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                {% if num == page_obj.number %}
+                <li class="page-item active" aria-current="page">
+                    <span class="page-link">{{ num }}</span>
+                </li>
+                {% else %}
+                <li class="page-item">
+                    <a class="page-link"
+                       href="?page={{ num }}&q={{ q|urlencode }}&period={{ period|urlencode }}">{{ num }}</a>
+                </li>
+                {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link"
+                       href="?page={{ page_obj.next_page_number }}&q={{ q|urlencode }}&period={{ period|urlencode }}">&raquo;</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -14,6 +14,8 @@
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
+    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
+
     <link rel="stylesheet" href="{% static 'css/pms.css' %}">
     <link rel="stylesheet" href="{% static 'css/mobile.css' %}">
 </head>
@@ -25,6 +27,12 @@
             <h5 class="offcanvas-title text-secondary d-block fw-bold">
                 <i class="bi bi-building-lock me-2"></i>Main Menu
             </h5>
+
+            <div class="px-3 mt-2">
+                <small class="text-secondary d-block">
+                    <i class="bi bi-person-circle me-1"></i> {{ user.username }}
+                </small>
+            </div>
         </div>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
     </div>
@@ -45,7 +53,7 @@
             <li class="nav-item mb-1">
                 <a class="nav-link text-white d-flex align-items-center gap-3 rounded-3 px-3 py-2"
                    href="{% url 'total_lockup' %}">
-                    <i class="bi bi-people-fill fs-5"></i> Total Lock-Up
+                    <i class="bi bi-people-fill fs-5"></i> Statistics
                 </a>
             </li>
             <li class="nav-item mb-1">
@@ -72,6 +80,18 @@
                     <i class="bi bi-building fs-5"></i> Wards
                 </a>
             </li>
+            <li class="nav-item mb-1">
+                <a class="nav-link text-white d-flex align-items-center gap-3 rounded-3 px-3 py-2"
+                   href="{% url 'punishments_list' %}">
+                    <i class="bi bi-exclamation-octagon fs-5"></i> Punishments
+                </a>
+            </li>
+            <li class="nav-item mb-1">
+                <a class="nav-link text-white d-flex align-items-center gap-3 rounded-3 px-3 py-2"
+                   href="{% url 'visitations_list' %}">
+                    <i class="bi bi-person-lines-fill fs-5"></i> Visitations
+                </a>
+            </li>
         </ul>
         <hr class="text-secondary mx-3 my-2">
         <ul class="nav flex-column navv-pills p-3">
@@ -89,16 +109,11 @@
             </li>
         </ul>
         <hr class="text-secondary mx-3">
-        <div class="px-3 mt-2">
-            <small class="text-secondary d-block">
-                <i class="bi bi-person-circle me-1"></i> {{ user.username }}
-            </small>
-        </div>
 
         <div class="px-3 mt-2">
             <form method="POST" action="{% url 'logout' %}" class="d-block d-md-none align-items-center m-0">
                 {% csrf_token %}
-                <button class="btn btn-outline-light btn-sm rounded-pill px-3 d-flex align-items-center gap-2"
+                <button class="btn btn-outline-light btn-sm rounded-pill px-3 d-flex align-items-center gap-2 mb-4"
                         id="logout-btn">
                     <i class="bi bi-lock me-1"></i> Logout
                 </button>
@@ -217,5 +232,6 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
         crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
 </body>
 </html>

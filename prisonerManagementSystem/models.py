@@ -1,10 +1,12 @@
 import re
 from datetime import date
 from django.conf import settings
+from django.contrib.auth.models import User
 from django.core.validators import MinLengthValidator
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
+
 
 class Ward(models.Model):
     ward_id = models.AutoField(primary_key=True)
@@ -16,6 +18,7 @@ class Ward(models.Model):
     def __str__(self):
         return self.ward_name
 
+
 class Offence(models.Model):
     offence_id = models.AutoField(primary_key=True)
     offence = models.CharField(max_length=100, unique=True)
@@ -25,6 +28,7 @@ class Offence(models.Model):
 
     def __str__(self):
         return self.offence
+
 
 class About(models.Model):
     title = models.CharField(max_length=200, default="About Uganda Prisons Service")
@@ -59,6 +63,7 @@ class About(models.Model):
     def __str__(self):
         return self.title
 
+
 class AboutStatistics(models.Model):
     about = models.OneToOneField(
         About,
@@ -91,6 +96,7 @@ class AboutStatistics(models.Model):
     def __str__(self):
         return f"Statistics for {self.about.title}"
 
+
 class Contact(models.Model):
     id = models.AutoField(primary_key=True)
     name = models.CharField(max_length=50)
@@ -105,6 +111,7 @@ class Contact(models.Model):
 
     def __str__(self):
         return f'New Message From {self.name} - {self.subject}'
+
 
 class Prison(models.Model):
     prison_name = models.CharField(max_length=100, unique=True)
@@ -121,6 +128,7 @@ class Prison(models.Model):
 
     def __str__(self):
         return self.prison_name
+
 
 class _PrisonerBase(models.Model):
     GENDER_CHOICES = [('Male', 'Male'), ('Female', 'Female')]
@@ -175,6 +183,7 @@ class _PrisonerBase(models.Model):
     def __str__(self):
         return f'Prisoner No. {self.prisoner_number} - {self.name} admitted successfully'
 
+
 class Convict(_PrisonerBase):
     sentence = models.CharField(max_length=255)
     epd = models.DateField(null=True, blank=True)
@@ -187,6 +196,7 @@ class Convict(_PrisonerBase):
         if self.epd and self.epd <= date.today():
             return "Due for Release"
         return "Active"
+
 
 class Remand(_PrisonerBase):
     next_court_date = models.DateField(null=True, blank=True)
@@ -201,6 +211,7 @@ class Remand(_PrisonerBase):
         else:
             return f"Session Skipped on {self.next_court_date}"
 
+
 class SoftDeleteQuerySet(models.QuerySet):
     def delete(self):
         return super().update(deleted_at=timezone.now())
@@ -214,11 +225,13 @@ class SoftDeleteQuerySet(models.QuerySet):
     def dead(self):
         return self.filter(deleted_at__isnull=False)
 
+
 class SoftDeleteManager(models.Manager):
     def get_queryset(self):
         return SoftDeleteQuerySet(self.model, using=self._db).filter(
             deleted_at__isnull=True
         )
+
 
 class SoftDeleteModel(models.Model):
     deleted_at = models.DateTimeField(null=True, blank=True, db_index=True)
@@ -239,6 +252,7 @@ class SoftDeleteModel(models.Model):
     def restore(self):
         self.deleted_at = None
         self.save(update_fields=["deleted_at"])
+
 
 class PrisonerEvent(models.Model):
     ACTION_CHOICES = [
@@ -285,6 +299,7 @@ class PrisonerEvent(models.Model):
     def __str__(self):
         return f"[{self.timestamp:%Y-%m-%d %H:%M}] {self.action} {self.prisoner_number}"
 
+
 class Release(models.Model):
     RELEASE_TYPE_CHOICES = [
         ("sentence_completed", "Sentence Completed"),
@@ -319,6 +334,7 @@ class Release(models.Model):
 
     def __str__(self):
         return f"Release {self.convict.prisoner_number} on {self.release_date}"
+
 
 class RemandDischarge(models.Model):
     DISCHARGE_TYPE_CHOICES = [
@@ -359,9 +375,11 @@ class RemandDischarge(models.Model):
     def __str__(self):
         return f"Discharge {self.remand.prisoner_number} on {self.discharge_date}"
 
+
 def prisoner_photo_upload_to(instance, filename):
     safe_num = re.sub(r"[^A-Za-z0-9_-]", "_", str(instance.prisoner_number))
     return f"photos/{safe_num}/{filename}"
+
 
 class PrisonerPhoto(models.Model):
     PHOTO_TYPE_CHOICES = [
@@ -413,6 +431,7 @@ class PrisonerPhoto(models.Model):
 
     def __str__(self):
         return f"{self.prisoner_number} ({self.photo_type})"
+
 
 class BodyMarking(models.Model):
     BODY_PART_CHOICES = [
@@ -481,6 +500,7 @@ class BodyMarking(models.Model):
             f"{self.get_body_part_display()}"
         )
 
+
 # class FingerprintRecord(models.Model):
 #     FINGER_CHOICES = [
 #         ("left_thumb", "Left thumb"),
@@ -531,3 +551,106 @@ class BodyMarking(models.Model):
 #
 #     def __str__(self):
 #         return f"{self.prisoner_number} — {self.finger}"
+
+class Punishment(models.Model):
+    class PunishmentType(models.TextChoices):
+        WARNING = "warning", "Verbal / Written Warning"
+        SOLITARY = "solitary", "Solitary Confinement"
+        LOSS_PRIVILEGES = "loss_privileges", "Loss of Privileges"
+        EXTRA_DUTY = "extra_duty", "Extra Duty / Labour"
+        FORFEIT_EARNINGS = "forfeit_earnings", "Forfeiture of Earnings"
+        OTHER = "other", "Other"
+
+    class Severity(models.TextChoices):
+        MINOR = "minor", "Minor"
+        MODERATE = "moderate", "Moderate"
+        SEVERE = "severe", "Severe"
+
+    punishment_id = models.AutoField(primary_key=True)
+    convict = models.ForeignKey(
+        "Convict", null=True, blank=True, on_delete=models.CASCADE,
+        related_name="punishments",
+    )
+    remand = models.ForeignKey(
+        "Remand", null=True, blank=True, on_delete=models.CASCADE,
+        related_name="punishments",
+    )
+    punishment_type = models.CharField(max_length=30, choices=PunishmentType.choices)
+    severity = models.CharField(
+        max_length=20, choices=Severity.choices, default=Severity.MINOR,
+    )
+    details = models.TextField()
+    duration_days = models.PositiveIntegerField(
+        null=True, blank=True,
+        help_text="Optional duration in days (for confinement, extra duty, etc.).",
+    )
+    given_by = models.CharField(max_length=150)
+    recorded_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="punishments_recorded",
+    )
+    created_at = models.DateTimeField(default=timezone.now)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["convict", "-created_at"]),
+            models.Index(fields=["remand", "-created_at"]),
+            models.Index(fields=["punishment_type"]),
+        ]
+
+    def __str__(self):
+        target = self.convict or self.remand
+        return f"{self.get_punishment_type_display()} — {target}"
+
+
+class Visitation(models.Model):
+    class Relationship(models.TextChoices):
+        SPOUSE = "spouse", "Spouse"
+        PARENT = "parent", "Parent"
+        CHILD = "child", "Child"
+        SIBLING = "sibling", "Sibling"
+        RELATIVE = "relative", "Other Relative"
+        LAWYER = "lawyer", "Lawyer / Legal Counsel"
+        FRIEND = "friend", "Friend"
+        OFFICIAL = "official", "Official / NGO"
+        OTHER = "other", "Other"
+
+    visitation_id = models.AutoField(primary_key=True)
+    convict = models.ForeignKey(
+        "Convict", null=True, blank=True, on_delete=models.CASCADE,
+        related_name="visitations",
+    )
+    remand = models.ForeignKey(
+        "Remand", null=True, blank=True, on_delete=models.CASCADE,
+        related_name="visitations",
+    )
+    visitor_name = models.CharField(max_length=150)
+    relationship = models.CharField(
+        max_length=20, choices=Relationship.choices, default=Relationship.OTHER
+    )
+    visitor_nin = models.CharField(max_length=40, blank=True, null=True)
+    visitor_phone = models.CharField(max_length=40, blank=True, null=True)
+    visitor_address = models.TextField(blank=True, null=True)
+    purpose = models.CharField(max_length=255, blank=True, default="")
+    visit_date = models.DateField(default=timezone.localdate)
+    in_time = models.TimeField(null=True, blank=True)
+    out_time = models.TimeField(null=True, blank=True)
+    recorded_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="visitations_recorded",
+    )
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["-visit_date", "-created_at"]
+        indexes = [
+            models.Index(fields=["convict", "-visit_date"]),
+            models.Index(fields=["remand", "-visit_date"]),
+            models.Index(fields=["visit_date"]),
+        ]
+
+    def __str__(self):
+        target = self.convict or self.remand
+        return f"{self.visitor_name} → {target}"

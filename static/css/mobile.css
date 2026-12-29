@@ -1,646 +1,1335 @@
+/* ----- Mobile CSS Custom Properties ----- */
 @media (max-width: 767.98px) {
-  :root {
-    --m-gutter: 0.75rem;
-    --m-radius: 0.45rem;
-    --m-tap: 44px;
-    --m-tap-sm: 40px;
-    --m-font: 14.5px;
-    --m-line: 1.5;
-    --m-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
-    --m-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-                   "Helvetica Neue", Arial, "Noto Sans", sans-serif;
-  }
+    :root {
+        --m-gutter: 0.75rem;
+        --m-radius: 0.45rem;
+        --m-tap: 44px;
+        --m-tap-sm: 40px;
+        --m-font: 14.5px;
+        --m-line: 1.5;
+        --m-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+        --m-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    }
 }
 
-/* ----- Global element / base overrides ----- */
+/* ----- Global Element & Base Overrides ----- */
 @media (max-width: 767.98px) {
-  *, *::before, *::after { box-sizing: border-box; }
+    *, *::before, *::after {
+        box-sizing: border-box;
+    }
 
-  html, body {
-    overflow-x: hidden;
-    max-width: 100%;
-  }
+    html, body {
+        overflow-x: hidden;
+        max-width: 100%;
+    }
 
-  body {
-    font-size: var(--m-font);
-    line-height: var(--m-line);
-    font-family: var(--m-font-sans);
-    /* keep pms.css background; do not override */
-  }
+    body {
+        font-size: var(--m-font);
+        line-height: var(--m-line);
+        font-family: var(--m-font-sans);
+        /* preserve pms.css background */
+    }
 
-  h1, h2, h3, h4, h5, h6 { line-height: 1.25; }
-  h1 { font-size: 1.45rem; }
-  h2 { font-size: 1.25rem; }   /* convicts_create "Convict Admission Form" */
-  h3 { font-size: 1.12rem; }
-  h4 { font-size: 1.05rem; }   /* home "Prisoner Management System", lists */
-  h5 { font-size: 1rem; }      /* release_form / discharge_form headers */
-  h6 { font-size: 0.92rem; }
+    h1, h2, h3, h4, h5, h6 {
+        line-height: 1.25;
+    }
 
-  /* Long identifiers: NIN, prisoner numbers, residences, URLs */
-  p, li, td, th, .pf4-value, .pf4-full-line, .pf4-marking-value,
-  .about-text, .about-values-body, .about-stats-box li,
-  .certificate-table td, .certificate-table th {
-    overflow-wrap: anywhere;
-    word-break: break-word;
-  }
+    h1 { font-size: 1.45rem; }
+    h2 { font-size: 1.25rem; } /* Admission forms */
+    h3 { font-size: 1.12rem; }
+    h4 { font-size: 1.05rem; } /* Dashboard & list titles */
+    h5 { font-size: 1rem; }    /* Release / Discharge / Add forms */
+    h6 { font-size: 0.92rem; }
 
-  /* flex/grid children must be allowed to shrink */
-  .row > *, [class*="col-"], .d-flex > * { min-width: 0; }
+        /* Prevent long identifiers from overflowing on general pages
+       (PF4 details values are handled separately with no word-break) */
+    p, li, td, th,
+    .about-text, .about-values-body, .about-stats-box li,
+    .certificate-table td, .certificate-table th {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
 
-  img { max-width: 100%; height: auto; }
+    /* Allow flex/grid children to shrink properly */
+    .row > *, [class*="col-"], .d-flex > * {
+        min-width: 0;
+    }
 
-  /* iOS: 16px prevents focus zoom on inputs/selects/textareas */
-  input, select, textarea, .form-control, .form-select {
-    font-size: 16px;
-    border-radius: var(--m-radius);
-  }
+    img {
+        max-width: 100%;
+        height: auto;
+    }
 
-  /* unified tap targets for real controls (not inline links) */
-  .btn, .form-control, .form-select, .page-link {
-    min-height: var(--m-tap-sm);
-    border-radius: var(--m-radius);
-  }
-  .btn-primary, .btn-danger, .btn-outline-primary, .btn-outline-danger,
-  .btn-outline-secondary, button[type="submit"] {
-    min-height: var(--m-tap);
-  }
+    /* Inputs: 16px prevents iOS Safari auto-zoom on focus */
+    input, select, textarea, .form-control, .form-select {
+        font-size: 16px;
+        border-radius: var(--m-radius);
+    }
 
-  /* tighten generic container padding used in *_create / delete / contact */
-  .container, .container-fluid { padding-left: var(--m-gutter); padding-right: var(--m-gutter); }
-  .container.mt-4, .container.mt-5 { margin-top: 1rem !important; }
+    /* Unified tap targets for form controls & buttons */
+    .btn, .form-control, .form-select, .page-link {
+        min-height: var(--m-tap-sm);
+        border-radius: var(--m-radius);
+    }
+
+    .btn-primary, .btn-danger, .btn-outline-primary, .btn-outline-danger,
+    .btn-outline-secondary, button[type="submit"] {
+        min-height: var(--m-tap);
+    }
+
+    /* Tighten generic container spacing */
+    .container, .container-fluid {
+        padding-left: var(--m-gutter);
+        padding-right: var(--m-gutter);
+    }
+
+    .container.mt-4, .container.mt-5 {
+        margin-top: 1rem !important;
+    }
 }
 
-/* ----- Bootstrap component overrides ----- */
+/* ----- Bootstrap Component Overrides ----- */
 @media (max-width: 767.98px) {
+    /* Grid gutters */
+    .row {
+        --bs-gutter-x: 0.75rem;
+        --bs-gutter-y: 0.75rem;
+    }
 
-  /* Grid gutters — Bootstrap 5.3 CSS vars */
-  .row { --bs-gutter-x: 0.75rem; --bs-gutter-y: 0.75rem; }
+    /* Cards */
+    .card {
+        border-radius: var(--m-radius) !important;
+    }
 
-  /* Cards */
-  .card { border-radius: var(--m-radius) !important; }
-  .card-body { padding: 0.9rem 0.9rem !important; }
-  .card-header { padding: 0.65rem 0.9rem !important; font-size: 0.92rem; }
-  .card-footer { padding: 0.6rem 0.9rem !important; }
+    .card-body {
+        padding: 0.9rem 0.9rem !important;
+    }
 
-  /* Stat cards (home.html) */
-  .card.stat-card { box-shadow: var(--m-shadow) !important; }
-  .card.stat-card:hover { transform: none; }      /* no hover jank on touch */
-  .card.stat-card .card-body { padding: 0.75rem 0.6rem !important; }
-  .stat-value { font-size: 1.35rem; }
-  .stat-label { font-size: 0.62rem !important; white-space: normal; }
+    .card-header {
+        padding: 0.65rem 0.9rem !important;
+        font-size: 0.92rem;
+    }
 
-  /* Dashboard canvas card (base.html wrapper) */
-  .container-fluid > .px-4 > .card > .card-body { padding: 0.9rem !important; }
-  .container-fluid > .px-4 > .card { border-radius: var(--m-radius) !important; }
+    .card-footer {
+        padding: 0.6rem 0.9rem !important;
+    }
 
-  /* Tables — keep horizontal scroll usable, tighten padding */
-  .table-responsive {
-    -webkit-overflow-scrolling: touch;
-    overflow-x: auto;
-    max-width: 100%;
-  }
-  .table th, .table td { padding: 0.5rem 0.55rem; font-size: 0.86rem; }
-  .pms-table thead th { padding: 0.5rem 0.6rem; font-size: 0.66rem; }
-  .pms-table tbody td { padding: 0.55rem 0.6rem; font-size: 0.86rem; }
+    /* Stat cards (Dashboard, Total Lock-Up, Punishments/Visitations KPIs) */
+    .card.stat-card {
+        box-shadow: var(--m-shadow) !important;
+    }
 
-  /* Buttons / action clusters */
-  .d-flex.gap-2, .d-flex.gap-3 { gap: 0.5rem !important; }
-  .d-inline-flex.gap-3 { gap: 0.5rem !important; flex-wrap: wrap; }
-  .d-inline-flex.gap-3 > .btn { flex: 1 1 100%; }   /* release/discharge form CTAs */
+    .card.stat-card:hover {
+        transform: none;
+    }
 
-  /* Forms */
-  .mb-3 { margin-bottom: 0.75rem !important; }
-  .mb-4 { margin-bottom: 1rem !important; }
-  .form-label { margin-bottom: 0.3rem; }
-  .form-check { padding-left: 1.7rem; }
-  .form-check-input { width: 1.15rem; height: 1.15rem; margin-top: 0.15rem; }
+    .card.stat-card .card-body {
+        padding: 0.75rem 0.6rem !important;
+    }
 
-  /* Modals */
-  .modal-dialog { margin: 0.5rem; max-width: calc(100% - 1rem); }
-  .modal-content { border-radius: var(--m-radius); }
+    .stat-value {
+        font-size: 1.35rem;
+    }
 
-  /* Offcanvas (base.html sidebar) */
-  #sidebarOffcanvas { max-width: 85vw; width: 260px; }
-  .offcanvas .nav-link { min-height: var(--m-tap); padding: 0.55rem 0.75rem; }
+    .stat-label {
+        font-size: 0.62rem !important;
+        white-space: normal;
+    }
 
-  /* Alerts / toasts */
-  .alert { padding: 0.6rem 0.75rem; font-size: 0.88rem; border-radius: var(--m-radius); }
-  .alert ul { padding-left: 1.1rem; margin-bottom: 0; }
+    /* Main dashboard canvas wrapper */
+    .container-fluid > .px-4 > .card > .card-body {
+        padding: 0.9rem !important;
+    }
 
-  /* Pagination */
-  .pagination {
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 0.25rem;
-  }
-  .pagination .page-link { padding: 0.3rem 0.55rem; min-height: var(--m-tap-sm); }
+    .container-fluid > .px-4 > .card {
+        border-radius: var(--m-radius) !important;
+    }
 
-  /* Badges */
-  .badge { font-size: 0.7rem; padding: 0.35em 0.55em; }
-  .badge.d-block.w-100 { padding: 0.5rem 0.4rem !important; }
+    /* Tables: smooth horizontal scroll & compact padding */
+    .table-responsive {
+        -webkit-overflow-scrolling: touch;
+        overflow-x: auto;
+        max-width: 100%;
+    }
+
+    .table th, .table td {
+        padding: 0.5rem 0.55rem;
+        font-size: 0.86rem;
+    }
+
+    .pms-table thead th {
+        padding: 0.5rem 0.6rem;
+        font-size: 0.66rem;
+    }
+
+    .pms-table tbody td {
+        padding: 0.55rem 0.6rem;
+        font-size: 0.86rem;
+    }
+
+    /* Action button clusters */
+    .d-flex.gap-2, .d-flex.gap-3 {
+        gap: 0.5rem !important;
+    }
+
+    .d-inline-flex.gap-3 {
+        gap: 0.5rem !important;
+        flex-wrap: wrap;
+    }
+
+    .d-inline-flex.gap-3 > .btn {
+        flex: 1 1 100%;
+    }
+
+    /* Forms */
+    .mb-3 { margin-bottom: 0.75rem !important; }
+    .mb-4 { margin-bottom: 1rem !important; }
+
+    .form-label {
+        margin-bottom: 0.3rem;
+    }
+
+    .form-check {
+        padding-left: 1.7rem;
+    }
+
+    .form-check-input {
+        width: 1.15rem;
+        height: 1.15rem;
+        margin-top: 0.15rem;
+    }
+
+    /* Modals */
+    .modal-dialog {
+        margin: 0.5rem;
+        max-width: calc(100% - 1rem);
+    }
+
+    .modal-content {
+        border-radius: var(--m-radius);
+    }
+
+    /* Offcanvas sidebar */
+    #sidebarOffcanvas {
+        max-width: 85vw;
+        width: 260px;
+    }
+
+    .offcanvas .nav-link {
+        min-height: var(--m-tap);
+        padding: 0.55rem 0.75rem;
+    }
+
+    /* Alerts & toasts */
+    .alert {
+        padding: 0.6rem 0.75rem;
+        font-size: 0.88rem;
+        border-radius: var(--m-radius);
+    }
+
+    .alert ul {
+        padding-left: 1.1rem;
+        margin-bottom: 0;
+    }
+
+    /* Pagination */
+    .pagination {
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+    }
+
+    .pagination .page-link {
+        padding: 0.3rem 0.55rem;
+        min-height: var(--m-tap-sm);
+    }
+
+    /* Badges (Severity, Status, Counts) */
+    .badge {
+        font-size: 0.7rem;
+        padding: 0.35em 0.55em;
+    }
+
+    .badge.d-block.w-100 {
+        padding: 0.5rem 0.4rem !important;
+    }
 }
 
-/* -------------------------------------------------------------------------
-   2b. Buttons — compact, equal height, centered text (mobile only)
-   Applies to: all .btn variants, form submits, list actions, delete forms,
-   release/discharge CTAs, certificate print buttons, pagination, auth pages.
-   ------------------------------------------------------------------------- */
+/* ----- Buttons: Compact, Equal Height, Centered Text ----- */
 @media (max-width: 767.98px) {
+    .btn,
+    button,
+    input[type="submit"],
+    input[type="button"],
+    .page-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        height: 40px;
+        min-height: 40px;
+        line-height: 1.1;
+        padding: 0 0.85rem;
+        font-size: 0.85rem;
+        border-radius: var(--m-radius, 0.45rem);
+        white-space: nowrap;
+        vertical-align: middle;
+    }
 
-  /* --- Unified compact height + centered label for EVERY button --- */
-  .btn,
-  button,
-  input[type="submit"],
-  input[type="button"],
-  .page-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    height: 40px;              /* equal height across all buttons */
-    min-height: 40px;
-    line-height: 1.1;
-    padding: 0 0.85rem;        /* horizontal padding only; height is fixed */
-    font-size: 0.85rem;
-    border-radius: var(--m-radius, 0.45rem);
-    white-space: nowrap;
-    vertical-align: middle;
-  }
+    /* Primary / destructive row-level CTAs */
+    .btn-primary,
+    .btn-danger,
+    .btn-success,
+    .btn-outline-primary,
+    .btn-outline-danger,
+    .btn-outline-success {
+        height: 44px;
+        min-height: 44px;
+    }
 
-  /* --- Primary / destructive row-level CTAs: full width, same height --- */
-  .btn-primary,
-  .btn-danger,
-  .btn-success,
-  .btn-outline-primary,
-  .btn-outline-danger,
-  .btn-outline-success {
-    height: 44px;
-    min-height: 44px;
-  }
+    /* Icons inside buttons */
+    .btn i,
+    .btn .bi {
+        line-height: 1;
+        font-size: 0.95rem;
+    }
 
-  /* --- Icon-only or icon+text buttons: keep square-ish, don't stretch --- */
-  .btn i,
-  .btn .bi {
-    line-height: 1;
-    font-size: 0.95rem;
-  }
+    /* Small buttons (table actions, log delete) */
+    .btn-sm {
+        height: 34px;
+        min-height: 34px;
+        padding: 0 0.6rem;
+        font-size: 0.78rem;
+    }
 
-  /* --- Small buttons (table actions, list rows): compact but still equal --- */
-  .btn-sm {
-    height: 34px;
-    min-height: 34px;
-    padding: 0 0.6rem;
-    font-size: 0.78rem;
-  }
+    /* Pill buttons (New Admission, Add New Offence/Ward) */
+    .btn.rounded-pill {
+        height: 40px;
+        min-height: 40px;
+        padding: 0 1rem;
+    }
 
-  /* --- Pill buttons in list headers ("New Admission", "Add New Offence") --- */
-  .btn.rounded-pill {
-    height: 40px;
-    min-height: 40px;
-    padding: 0 1rem;
-  }
+    /* Action clusters */
+    .d-flex.gap-2 > .btn,
+    .d-flex.gap-3 > .btn,
+    .d-inline-flex.gap-2 > .btn,
+    .d-inline-flex.gap-3 > .btn {
+        flex: 0 0 auto;
+    }
 
-  /* --- Action clusters: wrap and share equal height --- */
-  .d-flex.gap-2 > .btn,
-  .d-flex.gap-3 > .btn,
-  .d-inline-flex.gap-2 > .btn,
-  .d-inline-flex.gap-3 > .btn {
-    flex: 0 0 auto;
-  }
+    /* Row-level CTA groups (Release / Discharge / Certificate / Delete confirm) */
+    .d-inline-flex.gap-3 > .btn,
+    .card.border-danger form.d-inline .btn,
+    .certificate-container .print-btn {
+        flex: 1 1 100%;
+        width: 100%;
+    }
 
-  /* --- Row-level CTA groups (release/discharge/certificate CTAs) stack --- */
-  .d-inline-flex.gap-3 > .btn,
-  .card.border-danger form.d-inline .btn,
-  .certificate-container .print-btn {
-    flex: 1 1 100%;
-    width: 100%;
-  }
+    /* Table action buttons */
+    #table td.d-flex .btn-sm,
+    td.d-flex .btn-sm {
+        height: 34px;
+        min-height: 34px;
+    }
 
-  /* --- Table action cells: equal-height buttons in a tidy row --- */
-  #table td.d-flex .btn-sm,
-  td.d-flex .btn-sm {
-    height: 34px;
-    min-height: 34px;
-  }
+    /* Pagination buttons */
+    .pagination .page-link {
+        height: 36px;
+        min-height: 36px;
+        padding: 0 0.6rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
 
-  /* --- Pagination buttons: equal, compact --- */
-  .pagination .page-link {
-    height: 36px;
-    min-height: 36px;
-    padding: 0 0.6rem;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
+    /* Navbar Menu & Logout buttons */
+    #menu-btn,
+    #logout-btn,
+    #logout-btn2 {
+        height: 40px;
+        min-height: 40px;
+        padding: 0 0.75rem;
+    }
 
-  /* --- Navbar buttons (Menu, Logout) keep equal height with content --- */
-  #menu-btn,
-  #logout-btn,
-  #logout-btn2 {
-    height: 40px;
-    min-height: 40px;
-    padding: 0 0.75rem;
-  }
+    /* Form submit / cancel side-by-side */
+    form .d-flex.gap-3 > .btn,
+    form .d-inline-flex.gap-3 > .btn,
+    .d-flex.gap-3 > .btn.flex-fill {
+        flex: 1 1 0;
+        height: 44px;
+        min-height: 44px;
+    }
 
-  /* --- Form submit + cancel side-by-side: equal width, equal height --- */
-  form .d-flex.gap-3 > .btn,
-  form .d-inline-flex.gap-3 > .btn,
-  .d-flex.gap-3 > .btn.flex-fill {
-    flex: 1 1 0;
-    height: 44px;
-    min-height: 44px;
-  }
+    /* Back-to-top circular button */
+    #backToTop {
+        height: 42px;
+        width: 42px;
+        min-height: 42px;
+        padding: 0;
+        border-radius: 50% !important;
+    }
 
-  /* --- Back-to-top round button: keep circular size --- */
-  #backToTop {
-    height: 42px;
-    width: 42px;
-    min-height: 42px;
-    padding: 0;
-    border-radius: 50% !important;
-  }
+    /* Certificate print button */
+    .print-btn {
+        height: 44px;
+        min-height: 44px;
+        width: 100%;
+    }
 
-  /* --- Certificate print button: full width, comfortable height --- */
-  .print-btn {
-    height: 44px;
-    min-height: 44px;
-    width: 100%;
-  }
+    /* Auth pages (Login / Register) */
+    .auth-form .btn {
+        height: 44px;
+        min-height: 44px;
+        width: 100%;
+    }
 
-  /* --- Auth pages (login/register): full-width buttons --- */
-  .auth-form .btn {
-    height: 44px;
-    min-height: 44px;
-    width: 100%;
-  }
+    /* Button groups */
+    .btn-group > .btn {
+        height: 40px;
+        min-height: 40px;
+    }
 
-  /* --- Button groups: equal height, no gaps --- */
-  .btn-group > .btn {
-    height: 40px;
-    min-height: 40px;
-  }
-
-  /* --- Disabled buttons keep their height --- */
-  .btn:disabled,
-  .btn.disabled {
-    opacity: 0.55;
-    pointer-events: none;
-  }
+    /* Disabled state */
+    .btn:disabled,
+    .btn.disabled {
+        opacity: 0.55;
+        pointer-events: none;
+    }
 }
 
-/* ----- Layout & viewport / overflow guards ----- */
+/* ----- STRICT OVERRIDE: Detail Page Top Action Bar & PF4 No-Wrap ----- */
 @media (max-width: 767.98px) {
-  /* base.html sidebar offset & content padding */
-  #sidebarOffcanvas { overflow-y: auto; }
 
-  /* the main content padding wrapper in base.html */
-  .container-fluid > .px-4 { padding-left: var(--m-gutter) !important;
-                              padding-right: var(--m-gutter) !important; }
-  .px-4 { padding-left: var(--m-gutter) !important;
-          padding-right: var(--m-gutter) !important; }
+    /* 1. Force the main action bar wrapper (outer .d-print-none) to stack
+          the two button groups into full-width rows */
+    .d-print-none {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        justify-content: flex-start !important;
+        gap: 0.5rem !important;
+        width: 100% !important;
+    }
 
-  /* navbar: flex nowrap already; allow title to truncate safely */
-  .navbar .text-nowrap { max-width: 70vw; }
+    /* 2. Each inner group stretches 100% width and evenly spaces buttons */
+    .d-print-none > .d-flex {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        width: 100% !important;
+        gap: 0.5rem !important;
+        justify-content: flex-start !important;
+    }
 
-  /* prevent wide dropdowns/offcanvas from pushing scroll */
-  .dropdown-menu { max-width: calc(100vw - 1rem); }
+    /* 3. Every button in both groups grows to fill the row equally */
+    .d-print-none > .d-flex > .btn,
+    .d-print-none .btn {
+        flex: 1 1 calc(25% - 0.5rem) !important;
+        min-width: 0 !important;
+        height: 40px !important;
+        min-height: 40px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        text-align: center !important;
+        padding: 0 0.5rem !important;
+        font-size: 0.8rem !important;
+        white-space: nowrap !important;
+        margin: 0 !important;
+    }
+
+    /* 4. Kill ALL word breaking inside the PF4 form on mobile */
+    #details_card .pf4-card,
+    #details_card .pf4-card *,
+    #details_card .pf4-field-line,
+    #details_card .pf4-field-line *,
+    #details_card .pf4-full-line,
+    #details_card .pf4-marking-row,
+    #details_card .pf4-marking-row * {
+        word-break: keep-all !important;
+        overflow-wrap: normal !important;
+        white-space: nowrap !important;
+    }
+
+    /* 5. Keep label + value on the same line (stop flex wrapping) */
+    #details_card .pf4-field-line {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: baseline !important;
+        overflow: hidden !important;
+    }
+
+    /* 6. Allow the value to take remaining width and scroll/truncate cleanly
+          if extremely long, instead of wrapping underneath the label */
+    #details_card .pf4-field-line .pf4-value {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+    }
+
+    /* 7. Markings stay on one line */
+    #details_card .pf4-marking-row {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        gap: 0.4rem !important;
+    }
+
+    #details_card .pf4-marking-value {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+    }
 }
 
-/* ----- Navigation & footer ----- */
+/* ----- Layout & Viewport Overflow Guards ----- */
 @media (max-width: 767.98px) {
-  .navbar { padding: 0.5rem 0.75rem !important; }
-  .navbar-logo { height: 26px; }                 /* pms.css sets 28 → 45 @md */
+    #sidebarOffcanvas {
+        overflow-y: auto;
+    }
 
-  #menu-btn, #logout-btn { min-height: var(--m-tap); padding: 0.4rem 0.65rem; }
-  #menu-btn .fs-5 { font-size: 1.1rem !important; }
+    /* Main content wrapper padding */
+    .container-fluid > .px-4,
+    .px-4 {
+        padding-left: var(--m-gutter) !important;
+        padding-right: var(--m-gutter) !important;
+    }
 
-  #logout-btn2 { min-height: var(--m-tap-sm); padding: 0.35rem 0.65rem; }
+    /* Navbar title truncation */
+    .navbar .text-nowrap {
+        max-width: 70vw;
+    }
 
-  /* footer: stack + wrap + centered, tap-friendly links */
-  .pms-footer { font-size: 0.8rem; }
-  .pms-footer-line { line-height: 1.45; }
-  .pms-footer-links { gap: 0.5rem 1rem; }
-  .pms-footer-links li { white-space: normal; }
-  .pms-footer-links a { display: inline-flex; align-items: center;
-                        min-height: var(--m-tap-sm); padding: 0.15rem 0.2rem; }
+    /* Dropdowns stay inside viewport */
+    .dropdown-menu {
+        max-width: calc(100vw - 1rem);
+    }
+}
 
-  /* auth_base.html footer is a plain div, keep spacing tight */
-  .min-vh-100 > .text-center.small { padding: 0.75rem 0.5rem !important; }
+/* ----- Navigation & Footer ----- */
+@media (max-width: 767.98px) {
+    .navbar {
+        padding: 0.5rem 0.75rem !important;
+    }
+
+    .navbar-logo {
+        height: 26px;
+    }
+
+    #menu-btn, #logout-btn {
+        min-height: var(--m-tap);
+        padding: 0.4rem 0.65rem;
+    }
+
+    #menu-btn .fs-5 {
+        font-size: 1.1rem !important;
+    }
+
+    #logout-btn2 {
+        min-height: var(--m-tap-sm);
+        padding: 0.35rem 0.65rem;
+    }
+
+    /* Footer: stacked, wrapped, tap-friendly links */
+    .pms-footer {
+        font-size: 0.8rem;
+    }
+
+    .pms-footer-line {
+        line-height: 1.45;
+    }
+
+    .pms-footer-links {
+        gap: 0.5rem 1rem;
+    }
+
+    .pms-footer-links li {
+        white-space: normal;
+    }
+
+    .pms-footer-links a {
+        display: inline-flex;
+        align-items: center;
+        min-height: var(--m-tap-sm);
+        padding: 0.15rem 0.2rem;
+    }
+
+    .min-vh-100 > .text-center.small {
+        padding: 0.75rem 0.5rem !important;
+    }
 }
 
 /* ----- Dashboard (home.html) ----- */
 @media (max-width: 767.98px) {
-  /* top action bar wraps + full-width buttons feel */
-  .d-flex.flex-wrap.gap-2 > .btn { flex: 1 1 auto; }
+    /* Top action bar */
+    .d-flex.flex-wrap.gap-2 > .btn {
+        flex: 1 1 auto;
+    }
 
-  /* 2-column stat grid: col-4 → 2 per row via flex-basis override */
-  .row.g-2 > .col-4 { flex: 0 0 50%; max-width: 50%; }
-  /* the 4th full-width "Prisoner Events Today" col-12 stays full */
-  .row.g-2 > .col-12 { flex: 0 0 100%; max-width: 100%; }
+    /* 2-column stat grid on mobile */
+    .row.g-2 > .col-4 {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
 
-  /* "Prisoner Events Today" inner 3-col row stays 3-up but compact */
-  .stat-card .row.g-3 { --bs-gutter-x: 0.5rem; --bs-gutter-y: 0.5rem; }
+    .row.g-2 > .col-12 {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
 
-  /* dashboard lists/tables */
-  .pms-list .list-group-item { padding: 0.6rem 0.75rem; font-size: 0.88rem; }
-  .pms-empty { padding: 1.25rem 0.75rem; }
+    /* Inner 3-column events row stays 3-up but tighter */
+    .stat-card .row.g-3 {
+        --bs-gutter-x: 0.5rem;
+        --bs-gutter-y: 0.5rem;
+    }
+
+    /* Dashboard recent admission lists */
+    .pms-list .list-group-item {
+        padding: 0.6rem 0.75rem;
+        font-size: 0.88rem;
+    }
+
+    .pms-empty {
+        padding: 1.25rem 0.75rem;
+    }
+}
+
+/* ----- Total Lock-Up Page (total_lockup.html) ----- */
+@media (max-width: 767.98px) {
+    /* Breakdown cards stack neatly; tighten lists */
+    .card .list-group-item {
+        padding: 0.55rem 0.75rem;
+        font-size: 0.86rem;
+    }
+
+    /* Month badges in card headers wrap gracefully */
+    .card-header .badge {
+        font-size: 0.72rem;
+        vertical-align: middle;
+    }
+
+    /* Admissions gender split sub-rows */
+    .list-group-item.ps-4 {
+        padding-left: 1.25rem !important;
+    }
 }
 
 /* ----- Lists (convicts_list, remands_list, wards_list, offences_list) ----- */
 @media (max-width: 767.98px) {
-  /* header: title + "New Admission" button stack cleanly */
-  .d-flex.flex-column.flex-sm-row .btn.rounded-pill { align-self: stretch; text-align: center; }
+    /* Header: title + "New Admission" pill button */
+    .d-flex.flex-column.flex-sm-row .btn.rounded-pill {
+        align-self: stretch;
+        text-align: center;
+    }
 
-  /* search form: full width, inline button */
-  #searchForm { width: 100%; }
-  #searchForm .input-group { max-width: 100% !important; }
-  #searchForm .form-control { min-height: var(--m-tap); }
-  #searchForm .btn { min-height: var(--m-tap); padding: 0.4rem 0.7rem; }
+    /* Search bar full width */
+    #searchForm {
+        width: 100%;
+    }
 
-  /* --- Table: prevent header & cell text from wrapping; scroll instead --- */
-  /* Headers: keep labels on one line (Ward Allocated, Next Court Date, etc.) */
-  #table thead th {
-    white-space: nowrap;
-    word-break: keep-all;
-    overflow-wrap: normal;
-    vertical-align: middle;
-  }
-  /* Body cells: single-line content; long text scrolls with the table */
-  #table tbody td {
-    white-space: nowrap;
-    word-break: keep-all;
-    overflow-wrap: normal;
-    vertical-align: middle;
-  }
-  /* Ensure the responsive wrapper handles the horizontal scroll */
-  #table {
-    width: max-content;
-    min-width: 100%;
-  }
-  #table-responsive,
-  .table-responsive {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
+    #searchForm .input-group {
+        max-width: 100% !important;
+    }
 
-  /* action cell: keep buttons on one line */
-  #table td.d-flex { flex-wrap: nowrap; gap: 0.4rem !important; white-space: nowrap; }
-  #table td.d-flex .btn-sm { padding: 0.3rem 0.5rem; font-size: 0.78rem; }
+    #searchForm .form-control {
+        min-height: var(--m-tap);
+    }
 
-  /* status text/badges in remands_list: stay on one line */
-  #table td .badge,
-  #table td .badge.bg-success,
-  #table td .text-danger,
-  #table td .text-primary,
-  #table td .text-secondary {
-    display: inline-block;
-    max-width: none;
-    white-space: nowrap;
-    font-size: 0.78rem;
-  }
+    #searchForm .btn {
+        min-height: var(--m-tap);
+        padding: 0.4rem 0.7rem;
+    }
 
-  /* --- NEW: apply the same no-wrap rule to EVERY other table on the site:
-         audit_trail.html (.table.table-sm), home.html Due For Release and
-         Upcoming Hearings (.table.pms-table), wards/offences tables, search
-         results, and any future .table. Headers and cell text stay on one
-         line; .table-responsive handles horizontal scroll. --- */
-  .table thead th,
-  .table tbody td {
-    white-space: nowrap;
-    word-break: keep-all;
-    overflow-wrap: normal;
-    vertical-align: middle;
-  }
-  .table {
-    width: max-content;
-    min-width: 100%;
-  }
+    /* Table headers: single line, vertically centered */
+    #table thead th {
+        white-space: nowrap;
+        word-break: keep-all;
+        overflow-wrap: normal;
+        vertical-align: middle;
+    }
+
+    /* Table body cells: single line, scrollable via wrapper */
+    #table tbody td {
+        white-space: nowrap;
+        word-break: keep-all;
+        overflow-wrap: normal;
+        vertical-align: middle;
+    }
+
+    /* Let the table grow wide and scroll inside .table-responsive */
+    #table {
+        width: max-content;
+        min-width: 100%;
+    }
+
+    #table-responsive,
+    .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* Action cell buttons stay on one line */
+    #table td.d-flex {
+        flex-wrap: nowrap;
+        gap: 0.4rem !important;
+        white-space: nowrap;
+    }
+
+    #table td.d-flex .btn-sm {
+        padding: 0.3rem 0.5rem;
+        font-size: 0.78rem;
+    }
+
+    /* Status badges & text spans stay single-line */
+    #table td .badge,
+    #table td .badge.bg-success,
+    #table td .text-danger,
+    #table td .text-primary,
+    #table td .text-secondary {
+        display: inline-block;
+        max-width: none;
+        white-space: nowrap;
+        font-size: 0.78rem;
+    }
+
+    /* Apply non-wrapping rules to all other tables (Audit Trail, Home dashboard) */
+    .table thead th,
+    .table tbody td {
+        white-space: nowrap;
+        word-break: keep-all;
+        overflow-wrap: normal;
+        vertical-align: middle;
+    }
+
+    .table {
+        width: max-content;
+        min-width: 100%;
+    }
 }
 
-/* ----- Tables: prevent wrapping on ALL tables (audit, home dashboard, etc.) ----- */
+/* ----- Global Table Non-Wrapping Enforcement (Audit, Home, Logs, KPIs) ----- */
 @media (max-width: 767.98px) {
+    /* Force all table variants to stay single-line and scroll horizontally */
+    .table,
+    .table-sm,
+    .table-responsive .table,
+    .card .table,
+    .table-responsive .table.pms-table {
+        width: max-content;
+        min-width: 100%;
+    }
 
-  /* High-specificity selector so it beats pms.css .pms-table and Bootstrap .table-sm */
-  .table,
-  .table-sm,
-  .table-responsive .table,
-  .card .table,
-  .table-responsive .table.pms-table {
-    width: max-content;
-    min-width: 100%;
-  }
+    .table thead th,
+    .table tbody td,
+    .table-sm thead th,
+    .table-sm tbody td,
+    .table-responsive .table thead th,
+    .table-responsive .table tbody td,
+    .pms-table thead th,
+    .pms-table tbody td,
+    .table.pms-table thead th,
+    .table.pms-table tbody td {
+        white-space: nowrap !important;
+        word-break: keep-all !important;
+        overflow-wrap: normal !important;
+        vertical-align: middle;
+    }
 
-  .table thead th,
-  .table tbody td,
-  .table-sm thead th,
-  .table-sm tbody td,
-  .table-responsive .table thead th,
-  .table-responsive .table tbody td,
-  .pms-table thead th,
-  .pms-table tbody td,
-  .table.pms-table thead th,
-  .table.pms-table tbody td {
-    white-space: nowrap !important;
-    word-break: keep-all !important;
-    overflow-wrap: normal !important;
-    vertical-align: middle;
-  }
+    .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+}
 
-  .table-responsive {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
+/* ----- Punishments & Visitations Hub Pages & Prisoner Logs ----- */
+@media (max-width: 767.98px) {
+    /* KPI summary cards row (Total, This Month, Today) */
+    .row.g-2 > .col-4 .card.stat-card .card-body {
+        padding: 0.65rem 0.45rem !important;
+    }
+
+    /* Filter / search form on hub pages stacks cleanly */
+    form.card .row.g-2 > [class*="col-"] {
+        flex: 1 1 100%;
+        max-width: 100%;
+    }
+
+    /* Hub table badges (Severity: Minor/Moderate/Severe) */
+    .table td .badge.bg-warning,
+    .table td .badge.bg-danger,
+    .table td .badge.bg-secondary {
+        white-space: nowrap;
+    }
+
+    /* Delete button forms in table action cells */
+    .table td form.d-inline {
+        display: inline-block;
+    }
+
+    /* Prior records preview card on add_punishment / add_visitation */
+    .card.mt-4 .list-group-item {
+        padding: 0.65rem 0.8rem;
+        font-size: 0.86rem;
+    }
+
+    /* Add form page header + Back button */
+    .d-flex.justify-content-between.align-items-center.mb-3 {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
 }
 
 /* ----- Detail sheets (PF4: convict_details, remand_details) ----- */
 @media (max-width: 767.98px) {
-  /* action bar: buttons wrap */
-  .d-print-none .d-flex.gap-2 { flex-wrap: wrap; }
-  .d-print-none .btn { flex: 1 1 auto; }
-  .d-print-none .d-flex.gap-2.flex-wrap > .btn { flex: 1 1 45%; }
 
-  /* ALL detail-page buttons — Edit, Print, Delete, Back, Audit Trail,
-     Add Photo, Add Marking, Release / Discharge / Certificate, and the
-     photo-delete buttons — use ONE size, identical to home page buttons
-     (.btn = 40px from Section 2b). No 44px override here. */
-  .d-print-none .btn,
-  #details_card .btn,
-  #details_card .d-flex.flex-wrap.gap-2 > form > .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    height: 40px;
-    min-height: 40px;
-    line-height: 1.1;
-    padding: 0 0.85rem;
-    font-size: 0.85rem;
-    border-radius: var(--m-radius, 0.45rem);
-    white-space: nowrap;
-  }
+        /* --- Top 4 buttons (Audit Trail, Add Photo, Add Marking, Release/Discharge/Certificate):
+           2 rows × 2 buttons per row --- */
+    .d-print-none > .d-flex:first-child {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        width: 100% !important;
+        gap: 0.45rem !important;
+    }
 
-  /* #details_card is already handled in pms.css @767.98 — reinforce */
-  #details_card { padding: 0.9rem 0.8rem !important; }
+    .d-print-none > .d-flex:first-child > .btn {
+        flex: 0 0 calc(50% - 0.225rem) !important;
+        max-width: calc(50% - 0.225rem) !important;
+        min-width: 0 !important;
+        height: 40px !important;
+        min-height: 40px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        text-align: center !important;
+        padding: 0 0.5rem !important;
+        font-size: 0.8rem !important;
+        white-space: nowrap !important;
+        margin: 0 !important;
+        border-radius: var(--m-radius, 0.45rem) !important;
+    }
 
-  /* photo box: proportional, centered */
-  .pf4-photo-box { width: 130px; height: 150px; margin: 0.5rem auto 0; }
-  .pf4-photo-caption { text-align: center; }
+    /* --- Second group (Edit, Print, Delete, Back): untouched — full row equal width --- */
+    .d-print-none > .d-flex:last-child {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        width: 100% !important;
+        gap: 0.45rem !important;
+    }
 
-  /* delete-photo forms inside details: same height as every other button */
-  #details_card .d-flex.flex-wrap.gap-2 > form > .btn { min-height: 40px; }
+    .d-print-none > .d-flex:last-child > .btn {
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
+        height: 40px !important;
+        min-height: 40px !important;
+        padding: 0 0.4rem !important;
+        font-size: 0.78rem !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        text-align: center !important;
+        white-space: nowrap !important;
+        margin: 0 !important;
+        border-radius: var(--m-radius, 0.45rem) !important;
+    }
 
-  /* markings rows: stack label above value */
-  .pf4-marking-row { flex-direction: column; gap: 0.2rem; }
-  .pf4-marking-label { white-space: normal; }
+    /* Photo delete buttons inside details card */
+    #details_card .d-flex.flex-wrap.gap-2 > form > .btn,
+    #details_card .btn {
+        height: 40px !important;
+        min-height: 40px !important;
+    }
 
-  /* --- Reorder PF4 top block: photo + Prisoner's No. + Property Book No.
-         appear above "Name". Two-column block becomes flex; right column
-         is ordered first. Applies to convict_details.html and remand_details.html.
-         Scoped tightly to .pf4-row so no other layout is affected. --- */
-  #details_card .pf4-row {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-  /* Right column (Prisoner's number, Property book number, photo) first */
-  #details_card .pf4-row > .pf4-col-right { order: 1; }
-  /* Left column (Name, S/O, admission, court, offence…) second */
-  #details_card .pf4-row > .pf4-col-left { order: 2; }
-  /* Inside the right column: Prisoner's No. + Property Book No. sit
-     on top, photo block below them, everything left-aligned & compact */
-  #details_card .pf4-row > .pf4-col-right > .pf4-field-line {
-    justify-content: flex-start;
-    margin-bottom: 0.4rem;
-  }
-  #details_card .pf4-row > .pf4-col-right > .mt-2,
-  #details_card .pf4-row > .pf4-col-right > .d-flex.flex-wrap.gap-2 {
-    margin-top: 0.5rem !important;
-  }
+    /* #details_card: no horizontal scroll, clean padding */
+    #details_card {
+        padding: 0.9rem 0.7rem !important;
+        overflow-x: hidden !important;
+        max-width: 100% !important;
+    }
+
+    /* Photo box centered */
+    .pf4-photo-box {
+        width: 130px;
+        height: 150px;
+        margin: 0.5rem auto 0;
+    }
+
+    .pf4-photo-caption {
+        text-align: center;
+    }
+
+    /* ---------------------------------------------------------
+       PF4 text: no mid-word breaks, no horizontal scroll.
+       Long values drop to their own row underneath the label.
+       --------------------------------------------------------- */
+    #details_card .pf4-card {
+        overflow-x: hidden !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        word-break: normal !important;
+        overflow-wrap: break-word !important;
+    }
+
+    /* Each field line is a vertical stack:
+       label on row 1, value on row 2 when space is tight */
+    #details_card .pf4-field-line {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: baseline !important;
+        gap: 0.15rem 0.4rem !important;
+        min-width: 0 !important;
+    }
+
+    /* Labels stay whole (no mid-word split) */
+    #details_card .pf4-label,
+    #details_card .pf4-marking-label {
+        white-space: normal !important;
+        word-break: keep-all !important;
+        overflow-wrap: normal !important;
+        flex: 0 0 auto !important;
+        max-width: 100% !important;
+    }
+
+    /* Values wrap whole words onto next line, never mid-word,
+       and span full width underneath the label when needed */
+    #details_card .pf4-field-line .pf4-value {
+        flex: 1 1 100% !important;
+        min-width: 0 !important;
+        white-space: normal !important;
+        word-break: normal !important;
+        overflow-wrap: break-word !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        border-bottom: 1px dotted #111827;
+        padding: 0 0.2rem 0.15rem;
+    }
+
+    /* Full-line fields (e.g. Place of residence) span their own row */
+    #details_card .pf4-full-line {
+        white-space: normal !important;
+        word-break: normal !important;
+        overflow-wrap: break-word !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        width: 100% !important;
+    }
+
+    /* Sublines (District / Sub county, Village / Parish, etc.):
+       each child field line occupies full width on its own row */
+    #details_card .pf4-subline {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0.4rem !important;
+        width: 100% !important;
+    }
+
+    #details_card .pf4-subline .pf4-field-line {
+        flex: 1 1 100% !important;
+        width: 100% !important;
+    }
+
+    /* Markings: label on top, full description below */
+    #details_card .pf4-marking-row {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0.15rem !important;
+        width: 100% !important;
+    }
+
+    #details_card .pf4-marking-value {
+        white-space: normal !important;
+        word-break: normal !important;
+        overflow-wrap: break-word !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        width: 100% !important;
+    }
+
+    /* Toplines (PRISON: Ngo... / PRISONS FORM 4) stack cleanly */
+    #details_card .pf4-topline {
+        flex-wrap: wrap !important;
+        gap: 0.25rem 0.75rem !important;
+    }
+
+    /* Mobile PF4 top block order:
+       Photo + Prisoner's No. + Property Book No. above Name */
+    #details_card .pf4-row {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0.75rem !important;
+    }
+
+    #details_card .pf4-row > .pf4-col-right {
+        order: 1 !important;
+        width: 100% !important;
+    }
+
+    #details_card .pf4-row > .pf4-col-left {
+        order: 2 !important;
+        width: 100% !important;
+    }
+
+    #details_card .pf4-row > .pf4-col-right > .pf4-field-line {
+        justify-content: flex-start !important;
+        margin-bottom: 0.4rem !important;
+    }
+
+    #details_card .pf4-row > .pf4-col-right > .mt-2,
+    #details_card .pf4-row > .pf4-col-right > .d-flex.flex-wrap.gap-2 {
+        margin-top: 0.5rem !important;
+    }
 }
 
-/* ----- About page (about.html) ----- */
+/* ----- About Page (about.html) ----- */
 @media (max-width: 767.98px) {
-  .about-title { font-size: 1.3rem; }
-  .about-section-heading { font-size: 1.02rem; margin-top: 1.25rem; }
-  .about-highlight-heading { font-size: 0.96rem; margin-top: 1rem; }
-  .about-text { font-size: 0.9rem; }
-  .about-accordion-header { min-height: var(--m-tap); padding: 0.75rem 0.85rem; }
-  .about-accordion-body { padding: 0 0.85rem 0.85rem 2.5rem; font-size: 0.88rem; }
-  .about-values-header { padding: 0.55rem 0.85rem; font-size: 0.85rem; }
-  .about-values-body { padding: 0.8rem 0.85rem; font-size: 0.88rem; }
-  .about-stats-box { padding: 0.8rem 0.85rem; font-size: 0.86rem; }
-  .about-objective-list li { padding-left: 1.35rem; margin-bottom: 0.6rem; }
+    .about-title { font-size: 1.3rem; }
+
+    .about-section-heading {
+        font-size: 1.02rem;
+        margin-top: 1.25rem;
+    }
+
+    .about-highlight-heading {
+        font-size: 0.96rem;
+        margin-top: 1rem;
+    }
+
+    .about-text { font-size: 0.9rem; }
+
+    .about-accordion-header {
+        min-height: var(--m-tap);
+        padding: 0.75rem 0.85rem;
+    }
+
+    .about-accordion-body {
+        padding: 0 0.85rem 0.85rem 2.5rem;
+        font-size: 0.88rem;
+    }
+
+    .about-values-header {
+        padding: 0.55rem 0.85rem;
+        font-size: 0.85rem;
+    }
+
+    .about-values-body {
+        padding: 0.8rem 0.85rem;
+        font-size: 0.88rem;
+    }
+
+    .about-stats-box {
+        padding: 0.8rem 0.85rem;
+        font-size: 0.86rem;
+    }
+
+    .about-objective-list li {
+        padding-left: 1.35rem;
+        margin-bottom: 0.6rem;
+    }
 }
 
 /* ----- Certificates (release_certificate, discharge_certificate) ----- */
 @media (max-width: 767.98px) {
-  .certificate-wrapper { padding: 1rem 0.75rem; }
-  .certificate-container {
-    padding: 1.25rem 1rem;
-    border-radius: 6px;
-    box-shadow: none;            /* fast + flat on mobile */
-  }
-  .certificate-title { font-size: 1.35rem; }
-  .certificate-subtitle { font-size: 0.78rem; letter-spacing: 0.8px; }
-  .certificate-logo { max-height: 56px; }
-  .divider { margin: 0.9rem 0 1.25rem; }
-  .certificate-table th { width: 42%; font-size: 0.7rem;
-                          padding: 0.6rem 0.65rem; letter-spacing: 0.5px; }
-  .certificate-table td { font-size: 0.9rem; padding: 0.6rem 0.7rem; }
-  .signature-section { margin-top: 2rem; }
-  .signature-line { margin-top: 2rem; font-size: 0.82rem; }
-  .print-btn { width: 100%; }
-  /* stacked CTA block */
-  .d-inline-flex.gap-3 > .btn { flex: 1 1 100%; }
+    .certificate-wrapper {
+        padding: 1rem 0.75rem;
+    }
+
+    .certificate-container {
+        padding: 1.25rem 1rem;
+        border-radius: 6px;
+        box-shadow: none;
+    }
+
+    .certificate-title { font-size: 1.35rem; }
+
+    .certificate-subtitle {
+        font-size: 0.78rem;
+        letter-spacing: 0.8px;
+    }
+
+    .certificate-logo { max-height: 56px; }
+
+    .divider { margin: 0.9rem 0 1.25rem; }
+
+    .certificate-table th {
+        width: 42%;
+        font-size: 0.7rem;
+        padding: 0.6rem 0.65rem;
+        letter-spacing: 0.5px;
+    }
+
+    .certificate-table td {
+        font-size: 0.9rem;
+        padding: 0.6rem 0.7rem;
+    }
+
+    .signature-section { margin-top: 2rem; }
+
+    .signature-line {
+        margin-top: 2rem;
+        font-size: 0.82rem;
+    }
+
+    .print-btn { width: 100%; }
+
+    .d-inline-flex.gap-3 > .btn {
+        flex: 1 1 100%;
+    }
 }
 
-/* ----- Auth pages (login.html, register.html via auth_base.html) ----- */
+/* ----- Auth Pages (login.html, register.html) ----- */
 @media (max-width: 767.98px) {
-  .auth-form { margin: 1rem 0 !important; }          /* my-6 → tighter */
-  .auth-form .card-body { padding: 1.25rem 1rem !important; }
-  .auth-form .btn { min-height: var(--m-tap); }
-  .auth-form .form-control { min-height: var(--m-tap); }
-  .auth-form h4 { font-size: 1.15rem; }
+    .auth-form {
+        margin: 1rem 0 !important;
+    }
+
+    .auth-form .card-body {
+        padding: 1.25rem 1rem !important;
+    }
+
+    .auth-form .btn {
+        min-height: var(--m-tap);
+    }
+
+    .auth-form .form-control {
+        min-height: var(--m-tap);
+    }
+
+    .auth-form h4 {
+        font-size: 1.15rem;
+    }
 }
 
-/* ----- Forms: create / update / release / discharge / photo / marking ----- */
+/* ----- Forms: Create / Update / Release / Discharge / Photo / Marking / Punishment / Visitation ----- */
 @media (max-width: 767.98px) {
-  /* crispy-rendered forms: fields stack, actions wrap */
-  form .row.g-3 { --bs-gutter-x: 0.6rem; --bs-gutter-y: 0.75rem; }
-  form .col-md-4, form .col-md-6, form .col-md-8, form .col-md-2 { flex: 1 1 100%; max-width: 100%; }
-  form .form-control, form .form-select, form textarea { min-height: var(--m-tap); }
-  form textarea { min-height: 96px; }
+    form .row.g-3 {
+        --bs-gutter-x: 0.6rem;
+        --bs-gutter-y: 0.75rem;
+    }
 
-  /* submit / cancel clusters */
-  form .text-center .d-inline-flex.gap-3 > .btn,
-  form .d-flex.gap-3 > .btn { flex: 1 1 100%; }
+    form .col-md-4, form .col-md-6, form .col-md-8, form .col-md-2 {
+        flex: 1 1 100%;
+        max-width: 100%;
+    }
 
-  /* error alert lists */
-  .alert ul { margin-top: 0.4rem; }
-  .alert li { font-size: 0.85rem; }
+    form .form-control, form .form-select, form textarea {
+        min-height: var(--m-tap);
+    }
 
-  /* page header (h5 + Back button) wraps neatly */
-  .d-flex.justify-content-between.align-items-center.mb-3 { flex-wrap: wrap; gap: 0.5rem; }
-  .d-flex.justify-content-between.align-items-center.mb-3 .btn { flex: 0 0 auto; }
+    form textarea {
+        min-height: 96px;
+    }
+
+    /* Submit / Cancel clusters */
+    form .text-center .d-inline-flex.gap-3 > .btn,
+    form .d-flex.gap-3 > .btn {
+        flex: 1 1 100%;
+    }
+
+    /* Error alert lists */
+    .alert ul {
+        margin-top: 0.4rem;
+    }
+
+    .alert li {
+        font-size: 0.85rem;
+    }
+
+    /* Page header wrapping */
+    .d-flex.justify-content-between.align-items-center.mb-3 {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .d-flex.justify-content-between.align-items-center.mb-3 .btn {
+        flex: 0 0 auto;
+    }
 }
 
-/* ----- Search / audit / contact / delete confirm ----- */
+/* ----- Search / Audit / Contact / Delete Confirm ----- */
 @media (max-width: 767.98px) {
-  /* search.html */
-  form.card .row.g-2 > [class*="col-"] { flex: 1 1 100%; max-width: 100%; }
-  .list-group-item.d-flex { flex-wrap: wrap; gap: 0.4rem; }
+    form.card .row.g-2 > [class*="col-"] {
+        flex: 1 1 100%;
+        max-width: 100%;
+    }
 
-  /* audit_trail.html: keep table scrollable, compact */
-  .table-sm th, .table-sm td { padding: 0.45rem 0.5rem; font-size: 0.82rem; }
-  .text-nowrap { white-space: nowrap; }   /* date column stays readable */
+    .list-group-item.d-flex {
+        flex-wrap: wrap;
+        gap: 0.4rem;
+    }
 
-  /* delete confirm cards (convict_delete, offence_delete, ward_delete, remand_delete) */
-  .card.border-danger .card-body.text-center { padding: 1rem 0.9rem !important; }
-  .card.border-danger h4 { font-size: 1rem; }
-  .card.border-danger .btn { flex: 1 1 100%; }
-  .card.border-danger form.d-inline { display: block; }
-  .card.border-danger form.d-inline .btn { width: 100%; margin: 0.35rem 0 !important; }
+    .table-sm th, .table-sm td {
+        padding: 0.45rem 0.5rem;
+        font-size: 0.82rem;
+    }
 
-  /* contact.html */
-  .col-12.col-md-8.col-lg-6 form.card { padding: 1rem !important; }
-  .d-flex.gap-3 > .btn.flex-fill { min-height: var(--m-tap); }
+    .text-nowrap {
+        white-space: nowrap;
+    }
+
+    /* Delete confirmation cards */
+    .card.border-danger .card-body.text-center {
+        padding: 1rem 0.9rem !important;
+    }
+
+    .card.border-danger h4 {
+        font-size: 1rem;
+    }
+
+    .card.border-danger .btn {
+        flex: 1 1 100%;
+    }
+
+    .card.border-danger form.d-inline {
+        display: block;
+    }
+
+    .card.border-danger form.d.inline .btn,
+    .card.border-danger form.d-inline .btn {
+        width: 100%;
+        margin: 0.35rem 0 !important;
+    }
+
+    /* Contact page */
+    .col-12.col-md-8.col-lg-6 form.card {
+        padding: 1rem !important;
+    }
+
+    .d-flex.gap-3 > .btn.flex-fill {
+        min-height: var(--m-tap);
+    }
 }
 
-/* ----- Actual performance hardening ----- */
+/* ----- Performance Hardening ----- */
 @media (max-width: 767.98px) {
-  /* flatten heavy shadows & gradients where safe */
-  .card, .card.pms-card, .card.stat-card, .shadow-sm, .shadow {
-    box-shadow: var(--m-shadow) !important;
-  }
+    /* Flatten heavy shadows */
+    .card, .card.pms-card, .card.stat-card, .shadow-sm, .shadow {
+        box-shadow: var(--m-shadow) !important;
+    }
 
-  /* kill hover-only motion / transitions on touch */
-  .card.stat-card, .card.pms-card, .btn, .nav-link, .page-link,
-  #menu-btn, #logout-btn, #logout-btn2, .print-btn {
-    transition: none !important;
-  }
+    /* Disable transitions on touch devices */
+    .card.stat-card, .card.pms-card, .btn, .nav-link, .page-link,
+    #menu-btn, #logout-btn, #logout-btn2, .print-btn {
+        transition: none !important;
+    }
 
-  /* avoid jank from smooth-scroll + back-to-top on low-end */
-  #backToTop { width: 42px; height: 42px; bottom: 14px; right: 14px; }
+    /* Back-to-top button placement */
+    #backToTop {
+        width: 42px;
+        height: 42px;
+        bottom: 14px;
+        right: 14px;
+    }
 
-  /* large offscreen sections: safe content-visibility */
-  .about-values-box, .about-stats-box, .certificate-container {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 400px;
-  }
+    /* Offscreen sections: defer rendering */
+    .about-values-box, .about-stats-box, .certificate-container {
+        content-visibility: auto;
+        contain-intrinsic-size: auto 400px;
+    }
 
-  /* keep message toast below navbar, full width minus gutter */
-  .mobile-alert-wrapper { top: 64px !important; width: calc(100% - 1rem) !important; }
+    /* Toast alerts positioned below navbar */
+    .mobile-alert-wrapper {
+        top: 64px !important;
+        width: calc(100% - 1rem) !important;
+    }
 }
 
-/* ----- Print safeguards ----- */
+/* ----- Print Safeguards ----- */
 @media print {
-  /* ensure nothing in mobile.css leaks into print */
-  .d-print-none,
-  #print, #edit, #delete, #back, #username, #logout,
-  #menu-btn, #logout-btn, #logout-btn2, #backToTop,
-  .mobile-alert-wrapper, .pms-footer { display: none !important; }
+    /* Hide all interactive controls and mobile-only elements */
+    .d-print-none,
+    #print, #edit, #delete, #back, #username, #logout,
+    #menu-btn, #logout-btn, #logout-btn2, #backToTop,
+    .mobile-alert-wrapper, .pms-footer {
+        display: none !important;
+    }
 
-  /* certificates & PF4 keep full fidelity */
-  .certificate-container { box-shadow: none !important; }
-  .pf4-photo-box { border: 1.5px solid #111827 !important; }
+    /* Restore PF4 two-column layout for print (Form 4):
+       Left column: Name, S/O, Admission, Court, Offence, EPD/LPD, Sentence
+       Right column: Prisoner's Number, Property Book Number, Photo */
+    #details_card .pf4-row {
+        display: flex !important;
+        flex-direction: row !important;
+        justify-content: space-between !important;
+        align-items: flex-start !important;
+        gap: 1.75rem !important;
+    }
+
+    #details_card .pf4-row > .pf4-col-left {
+        order: 0 !important;
+        flex: 1 1 62% !important;
+        min-width: 0 !important;
+    }
+
+    #details_card .pf4-row > .pf4-col-right {
+        order: 0 !important;
+        flex: 1 1 38% !important;
+        min-width: 0 !important;
+    }
+
+    /* Restore horizontal label + dotted value inline layout on print */
+    #details_card .pf4-field-line {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: baseline !important;
+    }
+
+    #details_card .pf4-field-line .pf4-label {
+        white-space: nowrap !important;
+        flex: 0 0 auto !important;
+    }
+
+    #details_card .pf4-field-line .pf4-value {
+        flex: 1 1 auto !important;
+        white-space: normal !important;
+        border-bottom: 1px dotted #111827 !important;
+    }
+
+    #details_card .pf4-subline {
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+    }
+
+    #details_card .pf4-row > .pf4-col-right > .pf4-field-line {
+        justify-content: flex-start !important;
+        margin-bottom: 0.65rem !important;
+    }
+
+    #details_card .pf4-row > .pf4-col-right .pf4-photo-box {
+        margin-left: auto !important;
+        margin-right: 0 !important;
+    }
+
+    /* Preserve certificate & PF4 print fidelity */
+    .certificate-container {
+        box-shadow: none !important;
+    }
+
+    .pf4-photo-box {
+        border: 1.5px solid #111827 !important;
+    }
+
+    body {
+        background: #ffffff !important;
+        margin: 0 !important;
+    }
+
+    #details_card {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        overflow: visible !important;
+    }
+
+    .pf4-card {
+        border: none !important;
+        padding: 0 !important;
+    }
+
+    @page {
+        size: A4 portrait;
+        margin: 12mm;
+    }
 }

@@ -3,9 +3,10 @@ from django import forms
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Submit, Layout, Row, Column, HTML, Div
 from django.core.exceptions import ValidationError
+from django.utils import timezone
 
 from .models import Convict, Remand, Offence, Contact, Ward, Release, PrisonerPhoto, BodyMarking, \
-    RemandDischarge  # FingerprintRecord
+    RemandDischarge, Visitation, Punishment  # FingerprintRecord
 
 _REQUIRED_CONVICT = ('prisoner_number', 'name', 'son_of', 'sentence', 'court')
 _REQUIRED_REMAND = ('prisoner_number', 'name', 'son_of', 'date_of_admission', 'offence', 'court')
@@ -42,6 +43,7 @@ class OffenceForm(forms.ModelForm):
             )
         )
 
+
 class WardForm(forms.ModelForm):
     class Meta:
         model = Ward
@@ -73,6 +75,7 @@ class WardForm(forms.ModelForm):
             )
 
         )
+
 
 class ContactForm(forms.ModelForm):
     class Meta:
@@ -111,6 +114,7 @@ class ContactForm(forms.ModelForm):
             #     css_class='d-flex gap-2 mt-4',
             # ),
         )
+
 
 class ConvictForm(forms.ModelForm):
     class Meta:
@@ -264,6 +268,7 @@ class ConvictForm(forms.ModelForm):
 
         return num
 
+
 class ConvictViewForm(ConvictForm):
     class Meta:
         model = Convict
@@ -277,6 +282,7 @@ class ConvictViewForm(ConvictForm):
                 field.widget.attrs.setdefault('class', 'form-check-input')
             else:
                 field.widget.attrs['class'] = 'form-control'
+
 
 class RemandForm(forms.ModelForm):
     class Meta:
@@ -426,6 +432,7 @@ class RemandForm(forms.ModelForm):
 
         return num
 
+
 class RemandViewForm(RemandForm):
     class Meta:
         model = Remand
@@ -439,6 +446,7 @@ class RemandViewForm(RemandForm):
                 field.widget.attrs.setdefault('class', 'form-check-input')
             else:
                 field.widget.attrs['class'] = 'form-control'
+
 
 class ReleaseForm(forms.ModelForm):
     class Meta:
@@ -499,6 +507,7 @@ class ReleaseForm(forms.ModelForm):
         if commit:
             obj.save()
         return obj
+
 
 class RemandDischargeForm(forms.ModelForm):
     class Meta:
@@ -563,6 +572,7 @@ class RemandDischargeForm(forms.ModelForm):
             obj.save()
         return obj
 
+
 class PrisonerPhotoForm(forms.ModelForm):
     class Meta:
         model = PrisonerPhoto
@@ -593,6 +603,7 @@ class PrisonerPhotoForm(forms.ModelForm):
                 "Image is too large. Maximum allowed size is 5 MB."
             )
         return image
+
 
 class BodyMarkingForm(forms.ModelForm):
     class Meta:
@@ -625,6 +636,7 @@ class BodyMarkingForm(forms.ModelForm):
             )
         return photo
 
+
 # class FingerprintRecordForm(forms.ModelForm):
 #     class Meta:
 #         model = FingerprintRecord
@@ -633,3 +645,157 @@ class BodyMarkingForm(forms.ModelForm):
 #             'template_hash': forms.TextInput(attrs={'class': 'form-control'}),
 #             'afis_id': forms.TextInput(attrs={'class': 'form-control'}),
 #         }
+
+class PunishmentForm(forms.ModelForm):
+    class Meta:
+        model = Punishment
+        fields = [
+            "punishment_type", "severity", "duration_days",
+            "details", "given_by",
+        ]
+        labels = {
+            "punishment_type": "Type of Punishment",
+            "severity": "Indiscipline Level",
+            "duration_days": "Duration",
+            "details": "Details",
+            "given_by": "Punishment Given By",
+        }
+        widgets = {
+            "punishment_type": forms.Select(attrs={"class": "form-control",}),
+            "severity": forms.Select(attrs={"class": "form-control",}),
+
+            "duration_days": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "eg. 7 Days",
+            }),
+            "details": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "Details offence & punishment",
+            }),
+
+            "given_by": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "Enter Rank and Name of officer",
+            }),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_method = "post"
+        self.helper.form_tag = False  # <form> is already in the template
+        self.helper.layout = Layout(
+            Row(
+                Column("punishment_type", css_class="col-md-6"),
+                Column("severity", css_class="col-md-6"),
+            ),
+            Row(
+                Column("given_by", css_class="col-md-6"),
+                Column("duration_days", css_class="col-md-6"),
+            ),
+            "details",
+            HTML(
+                '<div class="text-center mt-4">'
+                '<div class="d-inline-flex gap-3">'
+                '<button type="submit" class="btn btn-primary px-4 py-2">Save</button>'
+                '<button type="button" class="btn btn-outline-secondary px-4 py-2" '
+                'onclick="history.back()">Cancel</button>'
+                '</div></div>'
+            ),
+        )
+
+
+class VisitationForm(forms.ModelForm):
+    class Meta:
+        model = Visitation
+        fields = [
+            "visitor_name", "relationship", "visit_date",
+            "visitor_nin", "visitor_phone", "purpose",
+            "in_time", "out_time", "visitor_address",
+        ]
+        labels = {
+            "visitor_name": "Visitor's Full Name",
+            "relationship": "Relationship to Prisoner",
+            "visitor_nin": "Visitor's NIN",
+            "visitor_phone": "Visitor's Phone Number",
+            "visitor_address": "Visitor's Address",
+            "purpose": "Purpose of Visit",
+            "visit_date": "Visit Date",
+            "in_time": "Time In",
+            "out_time": "Time Out",
+        }
+        widgets = {
+            "visitor_name": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "Enter name of the visitor",
+            }),
+
+            "relationship": forms.Select(attrs={"class": "form-select"}),
+
+            "visitor_nin": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "eg. CMxxxxxxxxxxxx"
+            }),
+            "visitor_phone": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "Format is +256 or 07"
+            }),
+
+            "visitor_address": forms.Textarea(attrs={
+                "class": "form-control", "rows": 2,
+                "placeholder": "District-Subcounty-Parish-Village",
+            }),
+
+            "purpose": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "Enter reason for visitation"
+            }),
+
+            "visit_date": forms.DateInput(attrs={"class": "form-control", "type": "date"}),
+
+            "in_time": forms.TimeInput(attrs={
+                "class": "form-control",
+                "placeholder": "HH:MM (e.g. 09:30)",
+            }),
+            "out_time": forms.TimeInput(attrs={
+                "class": "form-control",
+                "placeholder": "HH:MM (e.g. 14:45)",
+            }),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for optional in ("visitor_nin", "visitor_phone", "visitor_address",
+                         "purpose", "in_time", "out_time"):
+            self.fields[optional].required = False
+
+        self.helper = FormHelper()
+        self.helper.form_method = "post"
+        self.helper.form_tag = False
+        self.helper.layout = Layout(
+            Row(
+                Column("visitor_name", css_class="col-md-6"),
+                Column("relationship", css_class="col-md-6"),
+            ),
+            Row(
+                Column("visit_date", css_class="col-md-6"),
+                Column("visitor_nin", css_class="col-md-6"),
+            ),
+            Row(
+                Column("visitor_phone", css_class="col-md-6"),
+                Column("purpose", css_class="col-md-6"),
+            ),
+            Row(
+                Column("in_time", css_class="col-md-6"),
+                Column("out_time", css_class="col-md-6"),
+            ),
+            "visitor_address",
+            HTML(
+                '<div class="text-center mt-4">'
+                '<div class="d-inline-flex gap-3">'
+                '<button type="submit" class="btn btn-primary px-4 py-2">Save</button>'
+                '<button type="button" class="btn btn-outline-secondary px-4 py-2" '
+                'onclick="history.back()">Cancel</button>'
+                '</div></div>'
+            ),
+        )
