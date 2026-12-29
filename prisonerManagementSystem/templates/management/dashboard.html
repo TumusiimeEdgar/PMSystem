@@ -1,9 +1,9 @@
 {% extends "management/base.html" %}
-{% block title %}Overview{% endblock %}
+{% block title %}Home{% endblock %}
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
     <div>
-        <h1 class="h3 mb-1">Management Overview</h1>
+        <h1 class="h3 fw-bold mb-1">Prisoner Management System</h1>
         <p class="text-secondary mb-0">Welcome, {{ request.user.first_name|default:request.user.username }}.</p>
     </div>
     <div class="d-flex flex-wrap align-items-center gap-2">
@@ -17,6 +17,12 @@
         <a class="btn btn-outline-primary" href="{% url 'add_remand' %}">
             <i class="bi bi-plus-lg me-1"></i>Admit Remand
         </a>
+        {% endif %}
+        {% if perms.prisonerManagementSystem.add_offence %}
+        <a class="btn btn-outline-secondary" href="{% url 'add_offence' %}">Add Offence</a>
+        {% endif %}
+        {% if perms.prisonerManagementSystem.add_ward %}
+        <a class="btn btn-outline-secondary" href="{% url 'add_ward' %}">Add Ward</a>
         {% endif %}
     </div>
 </div>
@@ -33,23 +39,25 @@
 </div>
 {% endif %}
 
-<div class="row g-3 mb-4">
-    <div class="col-sm-6 col-xl-3"><div class="card stat-card shadow-sm h-100"><div class="card-body"><div class="text-secondary small">Total Lock-Up</div><div class="display-6 fw-semibold">{{ total_prisoners }}</div></div></div></div>
-    <div class="col-sm-6 col-xl-3"><div class="card stat-card shadow-sm h-100"><div class="card-body"><div class="text-secondary small">Convicts</div><div class="display-6 fw-semibold">{{ total_convicts }}</div></div></div></div>
-    <div class="col-sm-6 col-xl-3"><div class="card stat-card shadow-sm h-100"><div class="card-body"><div class="text-secondary small">Remands</div><div class="display-6 fw-semibold">{{ total_remands }}</div></div></div></div>
+<div class="row g-2 mb-4">
+    {% if perms.prisonerManagementSystem.view_reports %}
+    <div class="col-4"><a href="{% url 'total_lockup' %}" class="card stat-card h-100 text-decoration-none text-reset"><div class="card-body"><span class="stat-label text-secondary">Total Lock-Up</span><h4 class="stat-value mb-0">{{ total_prisoners }}</h4></div></a></div>
+    {% endif %}
+    {% if perms.prisonerManagementSystem.view_convict %}
+    <div class="col-6 col-lg-4"><a href="{% url 'convicts_list' %}" class="card stat-card h-100 text-decoration-none text-reset"><div class="card-body"><span class="stat-label text-secondary">Convicts</span><h4 class="stat-value mb-0">{{ total_convicts }}</h4></div></a></div>
+    <div class="col-6 col-lg-4"><a href="{% url 'remands_list' %}" class="card stat-card h-100 text-decoration-none text-reset"><div class="card-body"><span class="stat-label text-secondary">Remands</span><h4 class="stat-value mb-0">{{ total_remands }}</h4></div></a></div>
+    {% endif %}
     {% if perms.prisonerManagementSystem.manage_staff %}
-    <div class="col-sm-6 col-xl-3"><div class="card stat-card shadow-sm h-100"><div class="card-body"><div class="text-secondary small">Active staff accounts</div><div class="display-6 fw-semibold">{{ active_staff }}</div></div></div></div>
+    <div class="col-6 col-lg-4"><a href="{% url 'management_staff' %}" class="card stat-card h-100 text-decoration-none text-reset"><div class="card-body"><span class="stat-label text-secondary">Active Staff Accounts</span><h4 class="stat-value mb-0">{{ active_staff }}</h4></div></a></div>
     {% endif %}
 </div>
 
-<div class="row g-3">
+<div class="row g-3 mb-4">
     <div class="col-lg-8">
-        <div class="card shadow-sm border-0">
-            <div class="card-header bg-white d-flex justify-content-between align-items-center"><h2 class="h5 mb-0">Recent activity</h2>
+        <div class="card pms-card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center"><h2 class="h5 fw-bold mb-0">Recent Activity</h2>
                 {% if perms.prisonerManagementSystem.view_reports %}
-                <a href="{% url 'management_activity' %}" class="link-primary text-decoration-none fw-medium small">
-                    View Log <i class="bi bi-arrow-right ms-1"></i>
-                </a>
+                <a href="{% url 'management_activity' %}" class="small text-decoration-none">View All</a>
                 {% endif %}
             </div>
             <div class="table-responsive">
@@ -65,15 +73,16 @@
         </div>
     </div>
     <div class="col-lg-4">
-        <div class="card shadow-sm border-0">
-            <div class="card-header bg-white"><h2 class="h5 mb-0">Quick links</h2></div>
+        <div class="card pms-card h-100">
+            <div class="card-header"><h2 class="h5 fw-bold mb-0">Quick Links</h2></div>
             <div class="list-group list-group-flush">
                 {% if perms.prisonerManagementSystem.view_convict %}<a class="list-group-item list-group-item-action" href="{% url 'convicts_list' %}">Convict register <i class="bi bi-arrow-right text-primary float-end"></i></a>{% endif %}
                 {% if perms.prisonerManagementSystem.view_remand %}<a class="list-group-item list-group-item-action" href="{% url 'remands_list' %}">Remand register <i class="bi bi-arrow-right text-primary float-end"></i></a>{% endif %}
                 {% if perms.prisonerManagementSystem.view_reports %}<a class="list-group-item list-group-item-action" href="{% url 'management_reports' %}">Reports <i class="bi bi-arrow-right text-primary float-end"></i></a>{% endif %}
                 {% if perms.prisonerManagementSystem.manage_staff %}<a class="list-group-item list-group-item-action" href="{% url 'management_staff' %}">Manage users and roles <i class="bi bi-arrow-right text-primary float-end"></i></a>{% endif %}
+                {% if perms.prisonerManagementSystem.view_ward %}<a class="list-group-item list-group-item-action" href="{% url 'management_catalog' 'ward' %}">Ward Register <i class="bi bi-arrow-right text-primary float-end"></i></a>{% endif %}
+                {% if perms.prisonerManagementSystem.view_offence %}<a class="list-group-item list-group-item-action" href="{% url 'management_catalog' 'offence' %}">Offence Register <i class="bi bi-arrow-right text-primary float-end"></i></a>{% endif %}
             </div>
         </div>
     </div>
-</div>
 {% endblock %}

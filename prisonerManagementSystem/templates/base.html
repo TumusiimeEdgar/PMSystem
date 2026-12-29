@@ -38,24 +38,29 @@
     </div>
     <div class="offcanvas-body p-0 bg-dark">
         <ul class="nav flex-column nav-pills p-3">
+            {% if perms.prisonerManagementSystem.view_convict %}
             <li class="nav-item mb-1">
                 <a class="nav-link text-white d-flex align-items-center gap-3 rounded-3 px-3 py-2"
                    href="{% url 'search_prisoners' %}">
                     <i class="bi bi-search fs-5"></i> Search
                 </a>
             </li>
+            {% endif %}
             <li class="nav-item mb-1">
                 <a class="nav-link text-white d-flex align-items-center gap-3 rounded-3 px-3 py-2"
                    href="{% url 'home' %}">
                     <i class="bi bi-house-door fs-5"></i> Home
                 </a>
             </li>
+            {% if perms.prisonerManagementSystem.view_reports %}
             <li class="nav-item mb-1">
                 <a class="nav-link text-white d-flex align-items-center gap-3 rounded-3 px-3 py-2"
                    href="{% url 'total_lockup' %}">
                     <i class="bi bi-people-fill fs-5"></i> Statistics
                 </a>
             </li>
+            {% endif %}
+            {% if perms.prisonerManagementSystem.view_convict %}
             <li class="nav-item mb-1">
                 <a class="nav-link text-white d-flex align-items-center gap-3 rounded-3 px-3 py-2"
                    href="{% url 'convicts_list' %}">
@@ -68,33 +73,89 @@
                     <i class="bi bi-person-fill-exclamation fs-5"></i> Remands
                 </a>
             </li>
+            {% endif %}
+            {% if perms.prisonerManagementSystem.view_offence %}
             <li class="nav-item mb-1">
                 <a class="nav-link text-white d-flex align-items-center gap-3 rounded-3 px-3 py-2"
                    href="{% url 'offences_list' %}">
                     <i class="bi bi-file-earmark-text fs-5"></i> Offences
                 </a>
             </li>
+            {% endif %}
+            {% if perms.prisonerManagementSystem.view_ward %}
             <li class="nav-item mb-1">
                 <a class="nav-link text-white d-flex align-items-center gap-3 rounded-3 px-3 py-2"
                    href="{% url 'wards_list' %}">
                     <i class="bi bi-building fs-5"></i> Wards
                 </a>
             </li>
+            {% endif %}
+            {% if perms.prisonerManagementSystem.view_punishment %}
             <li class="nav-item mb-1">
                 <a class="nav-link text-white d-flex align-items-center gap-3 rounded-3 px-3 py-2"
                    href="{% url 'punishments_list' %}">
                     <i class="bi bi-exclamation-octagon fs-5"></i> Punishments
                 </a>
             </li>
+            {% endif %}
+            {% if perms.prisonerManagementSystem.view_visitation %}
             <li class="nav-item mb-1">
                 <a class="nav-link text-white d-flex align-items-center gap-3 rounded-3 px-3 py-2"
                    href="{% url 'visitations_list' %}">
                     <i class="bi bi-person-lines-fill fs-5"></i> Visitations
                 </a>
             </li>
+            {% endif %}
         </ul>
+        {% if perms.prisonerManagementSystem.view_reports or perms.prisonerManagementSystem.manage_station or perms.prisonerManagementSystem.manage_staff or perms.prisonerManagementSystem.change_about or request.user.is_superuser %}
         <hr class="text-secondary mx-3 my-2">
-        <ul class="nav flex-column navv-pills p-3">
+        <ul class="nav flex-column nav-pills p-3">
+            {% if perms.prisonerManagementSystem.view_reports %}
+            <li class="nav-item mb-1">
+                <a class="nav-link text-white d-flex align-items-center gap-3 rounded-3 px-3 py-2"
+                   href="{% url 'management_reports' %}">
+                    <i class="bi bi-bar-chart-line fs-5"></i> Reports
+                </a>
+            </li>
+            <li class="nav-item mb-1">
+                <a class="nav-link text-white d-flex align-items-center gap-3 rounded-3 px-3 py-2"
+                   href="{% url 'management_activity' %}">
+                    <i class="bi bi-clock-history fs-5"></i> Activity Log
+                </a>
+            </li>
+            {% endif %}
+            {% if perms.prisonerManagementSystem.manage_station %}
+            <li class="nav-item mb-1">
+                <a class="nav-link text-white d-flex align-items-center gap-3 rounded-3 px-3 py-2"
+                   href="{% url 'management_station' %}">
+                    <i class="bi bi-building-gear fs-5"></i> Station Setup
+                </a>
+            </li>
+            {% endif %}
+            {% if perms.prisonerManagementSystem.manage_staff %}
+            <li class="nav-item mb-1">
+                <a class="nav-link text-white d-flex align-items-center gap-3 rounded-3 px-3 py-2"
+                   href="{% url 'management_staff' %}">
+                    <i class="bi bi-person-gear fs-5"></i> Users &amp; Roles
+                </a>
+            </li>
+            {% endif %}
+            {% if perms.prisonerManagementSystem.change_about %}
+            <li class="nav-item mb-1">
+                <a class="nav-link text-white d-flex align-items-center gap-3 rounded-3 px-3 py-2"
+                   href="{% url 'management_about' %}">
+                    <i class="bi bi-sliders fs-5"></i> System Content
+                </a>
+            </li>
+            {% endif %}
+            {% if request.user.is_superuser %}
+            <li class="nav-item mb-1">
+                <a class="nav-link text-white d-flex align-items-center gap-3 rounded-3 px-3 py-2"
+                   href="{% url 'admin:index' %}">
+                    <i class="bi bi-tools fs-5"></i> Django Admin
+                </a>
+            </li>
+            {% endif %}
             <li class="nav-item mb-1">
                 <a class="nav-link text-white d-flex align-items-center gap-3 rounded-3 px-3 py-2"
                    href="{% url 'about_us' %}">
@@ -109,6 +170,7 @@
             </li>
         </ul>
         <hr class="text-secondary mx-3">
+        {% endif %}
 
         <div class="px-3 mt-2">
             <form method="POST" action="{% url 'logout' %}" class="d-block d-md-none align-items-center m-0">

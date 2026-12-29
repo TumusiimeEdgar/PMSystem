@@ -12,7 +12,7 @@
 </div>
 
 {# Quick record punishment for an active prisoner #}
-<form method="post" class="card p-3 shadow-sm mb-3">
+{% if perms.prisonerManagementSystem.add_punishment %}<form method="post" class="card p-3 shadow-sm mb-3">
     {% csrf_token %}
     <input type="hidden" name="action" value="record">
     <div class="row g-2 align-items-end">
@@ -31,6 +31,7 @@
         </div>
     </div>
 </form>
+{% endif %}
 
 
 {# KPI summary #}
@@ -106,7 +107,7 @@
                 <th>Duration</th>
                 <th>Given By</th>
                 <th>Recorded By</th>
-                <th class="text-center">Action</th>
+                {% if perms.prisonerManagementSystem.delete_punishment %}<th class="text-center">Action</th>{% endif %}
             </tr>
             </thead>
             <tbody>
@@ -145,7 +146,7 @@
                 </td>
                 <td>{{ p.given_by }}</td>
                 <td>{{ p.recorded_by.username|default:"—" }}</td>
-                <td class="text-center">
+                {% if perms.prisonerManagementSystem.delete_punishment %}<td class="text-center">
                     <form method="post" action="{% url 'delete_punishment' p.punishment_id %}"
                           onsubmit="return confirm('Delete this punishment record?');"
                           class="d-inline">
@@ -153,10 +154,11 @@
                         <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
                     </form>
                 </td>
+                {% endif %}
             </tr>
             {% empty %}
             <tr>
-                <td colspan="8" class="text-center text-secondary py-3">
+                <td colspan="{% if perms.prisonerManagementSystem.delete_punishment %}8{% else %}7{% endif %}" class="text-center text-secondary py-3">
                     No punishment records found.
                 </td>
             </tr>

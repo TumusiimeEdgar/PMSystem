@@ -48,7 +48,7 @@
         <tbody>
         {% for convicted_prs in convicts_list %}
         <tr>
-            <td>{{ forloop.counter }}</td>
+            <td>{{ forloop.counter0|add:convicts_list.start_index }}</td>
             <td>{{ convicted_prs.prisoner_number }}</td>
             <td>{{ convicted_prs.name }}</td>
             <td>{{ convicted_prs.gender }}</td>
@@ -75,7 +75,7 @@
         </tr>
         {% empty %}
         <tr>
-            <td colspan="3" class="text-center text-muted py-3">
+            <td colspan="10" class="text-center text-muted py-3">
                 No convict prisoner saved yet - Add at least a convict prisoner to database
             </td>
         </tr>
@@ -83,5 +83,14 @@
         </tbody>
     </table>
 </div>
+{% if convicts_list.has_other_pages %}
+<nav class="mt-3" aria-label="Convict list pagination">
+    <ul class="pagination pagination-sm flex-wrap">
+        {% if convicts_list.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ convicts_list.previous_page_number }}&q={{ query|urlencode }}&sort={{ sort|urlencode }}">Previous</a></li>{% endif %}
+        <li class="page-item disabled"><span class="page-link">Page {{ convicts_list.number }} of {{ convicts_list.paginator.num_pages }}</span></li>
+        {% if convicts_list.has_next %}<li class="page-item"><a class="page-link" href="?page={{ convicts_list.next_page_number }}&q={{ query|urlencode }}&sort={{ sort|urlencode }}">Next</a></li>{% endif %}
+    </ul>
+</nav>
+{% endif %}
 
 {% endblock %}

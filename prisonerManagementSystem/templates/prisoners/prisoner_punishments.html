@@ -38,7 +38,7 @@
                 <th>Details</th>
                 <th>Given By</th>
                 <th>Recorded By</th>
-                <th class="text-center">Action</th>
+                {% if perms.prisonerManagementSystem.delete_punishment %}<th class="text-center">Action</th>{% endif %}
             </tr>
             </thead>
             <tbody>
@@ -55,18 +55,19 @@
                 <td>{{ p.details }}</td>
                 <td>{{ p.given_by }}</td>
                 <td>{{ p.recorded_by.username|default:"—" }}</td>
-                <td class="text-center">
-                    {% if perms.prisonerManagementSystem.delete_punishment %}<form method="post" action="{% url 'delete_punishment' p.punishment_id %}"
+                {% if perms.prisonerManagementSystem.delete_punishment %}<td class="text-center">
+                    <form method="post" action="{% url 'delete_punishment' p.punishment_id %}"
                           onsubmit="return confirm('Delete this punishment record?');"
                           class="d-inline">
                         {% csrf_token %}
                         <button class="btn btn-sm btn-outline-danger">Delete</button>
-                    </form>{% endif %}
+                    </form>
                 </td>
+                {% endif %}
             </tr>
             {% empty %}
             <tr>
-                <td colspan="8" class="text-center text-secondary py-3">
+                <td colspan="{% if perms.prisonerManagementSystem.delete_punishment %}8{% else %}7{% endif %}" class="text-center text-secondary py-3">
                     No punishments recorded for this prisoner.
                 </td>
             </tr>

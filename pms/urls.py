@@ -19,6 +19,8 @@ from django.urls import path, include
 from prisonerManagementSystem.admin import superuser_admin_site
 from prisonerManagementSystem import views
 
+handler403 = "django.views.defaults.permission_denied"
+
 urlpatterns = [
     path('admin/', superuser_admin_site.urls),
     path('private-media/<path:path>', views.private_media_view, name='private_media'),

@@ -6,7 +6,8 @@ from django.test import TestCase
 from django.urls import reverse
 
 from .models import (
-    Convict, Offence, Prison, PrisonerEvent, PrisonerPhoto, Punishment, Visitation, Ward
+    Convict, Offence, Prison, PrisonerEvent, PrisonerPhoto, Punishment, Remand,
+    Visitation, Ward,
 )
 from .permissions import ensure_role_groups
 
@@ -96,6 +97,50 @@ class StationSecurityTests(TestCase):
         self.assertNotContains(response, "Add Photo")
         self.assertNotContains(response, "Add Marking")
         self.assertNotContains(response, "Release</a>")
+
+    def test_unpermitted_controls_are_hidden_from_staff_lists(self):
+        viewer = User.objects.create_user(
+            username="read-only", password="test-password", is_staff=True
+        )
+        viewer.groups.add(ensure_role_groups()["Viewer"])
+        self.client.force_login(viewer)
+        punishment = Punishment.objects.create(
+            convict=self.station_prisoner,
+            punishment_type="warning",
+            details="Test",
+            given_by="Officer",
+        )
+
+        punishment_page = self.client.get(reverse("punishments_list"))
+        self.assertEqual(punishment_page.status_code, 200)
+        self.assertNotContains(punishment_page, "Select Active Prisoner to Punish")
+        self.assertNotContains(punishment_page, reverse(
+            "delete_punishment", args=[punishment.punishment_id]
+        ))
+
+        offence_page = self.client.get(reverse("offences_list"))
+        ward_page = self.client.get(reverse("wards_list"))
+        self.assertNotContains(offence_page, "Add New Offence")
+        self.assertNotContains(offence_page, reverse(
+            "delete_offence", args=[self.offence.offence_id]
+        ))
+        self.assertNotContains(ward_page, "Add New Ward")
+        self.assertNotContains(ward_page, reverse(
+            "delete_ward", args=[self.ward.ward_id]
+        ))
+
+    def test_permission_denial_uses_the_friendly_error_page(self):
+        self.client.force_login(self.regular_user)
+
+        response = self.client.get(reverse("convicts_list"))
+
+        self.assertEqual(response.status_code, 403)
+        self.assertContains(response, "Access Denied", status_code=403)
+        self.assertContains(
+            response,
+            "You do not have permission to view this page or perform this action.",
+            status_code=403,
+        )
 
     def test_record_delete_endpoints_require_post(self):
         self.client.force_login(self.admin_user)
@@ -198,6 +243,66 @@ class StationSecurityTests(TestCase):
     def test_development_registration_page_is_available(self):
         response = self.client.get(reverse("register"))
         self.assertEqual(response.status_code, 200)
+
+    def test_management_pages_use_the_shared_offcanvas_navigation(self):
+        portal_admin = User.objects.create_superuser(
+            username="portal-admin",
+            email="portal-admin@example.test",
+            password="test-password",
+        )
+        self.client.force_login(portal_admin)
+        urls = (
+            reverse("management_staff"),
+            reverse("management_reports"),
+            reverse("management_activity"),
+            reverse("management_catalog", args=["ward"]),
+            reverse("management_station"),
+            reverse("management_about"),
+        )
+
+        for url in urls:
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.content.count(b'id="sidebarOffcanvas"'), 1)
+                self.assertNotContains(response, "portal-sidebar")
+
+    def test_register_tables_expose_pagination_links(self):
+        for index in range(11):
+            suffix = f"{index:02d}"
+            Offence.objects.create(offence=f"Offence {suffix}")
+            Ward.objects.create(ward_name=f"Ward {suffix}")
+            Convict.objects.create(
+                prisoner_number=f"CV-{suffix}",
+                name=f"Convict {suffix}",
+                son_of="Parent",
+                court="Court A",
+                sentence="One year",
+                offence=self.offence,
+                ward_allocated=self.ward,
+                prison=self.station,
+            )
+            Remand.objects.create(
+                prisoner_number=f"RM-{suffix}",
+                name=f"Remand {suffix}",
+                son_of="Parent",
+                court="Court A",
+                offence=self.offence,
+                ward_allocated=self.ward,
+                prison=self.station,
+            )
+
+        self.client.force_login(self.admin_user)
+        for url in (
+            reverse("convicts_list"),
+            reverse("remands_list"),
+            reverse("offences_list"),
+            reverse("wards_list"),
+        ):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, "?page=2")
 
 
 class EmptyStationTests(TestCase):
