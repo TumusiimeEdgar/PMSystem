@@ -865,3 +865,27 @@ form label:not(.form-check-label) {
         color: #000 !important;
     }
 }
+
+.auth-form {
+    width: 100%;
+    max-width: 420px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Remove underline from footer links in all states */
+.pms-footer-links a,
+.pms-footer-links a:hover,
+.pms-footer-links a:focus,
+.pms-footer-links a:active,
+.pms-footer-links a:visited {
+    text-decoration: none;
+}
+
+.pms-footer-links a {
+    transition: color 0.2s ease;
+}
+
+.pms-footer-links a:hover {
+    color: #8a1c1c; /* or any accent color */
+}
