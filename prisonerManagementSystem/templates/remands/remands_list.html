@@ -11,9 +11,11 @@
             Manage Remanded Prisoners
         </small>
     </div>
-    {% if perms.prisonerManagementSystem.add_remand %}<a href="{% url 'add_remand' %}" class="btn btn-outline-primary btn-sm rounded-pill px-3 shadow-sm">
-        <i class="bi bi-person-plus me-1"></i>New Admission
-    </a>{% endif %}
+    {% if perms.prisonerManagementSystem.add_remand %}
+        <a href="{% url 'add_remand' %}" class="btn btn-outline-primary btn-sm rounded-pill px-3 shadow-sm">
+            <i class="bi bi-person-plus me-1"></i>New Admission
+        </a>
+    {% endif %}
 </div>
 
 <div class="d-flex flex-column flex-sm-row justify-content-center align-items-sm-center gap-2 mb-3">
@@ -21,7 +23,7 @@
         <div class="input-group shadow-sm" style="max-width: 500px;">
             <input type="text" name="q" id="q" value="{{ query }}" class="form-control"
                    placeholder="Search by number, name, offence, ward allocated......">
-            <button class="btn btn-outline-primary" type="submit">Search</button>
+            <button class="btn btn-primary" type="submit">Search</button>
             {% if query %}
             <a href="{% url 'remands_list' %}" class="btn btn-outline-secondary">Clear</a>
             {% endif %}

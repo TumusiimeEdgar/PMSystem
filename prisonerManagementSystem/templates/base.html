@@ -148,18 +148,10 @@
                 </a>
             </li>
             {% endif %}
-            {% if request.user.is_superuser %}
-            <li class="nav-item mb-1">
-                <a class="nav-link text-white d-flex align-items-center gap-3 rounded-3 px-3 py-2"
-                   href="{% url 'admin:index' %}">
-                    <i class="bi bi-tools fs-5"></i> Django Admin
-                </a>
-            </li>
-            {% endif %}
             <li class="nav-item mb-1">
                 <a class="nav-link text-white d-flex align-items-center gap-3 rounded-3 px-3 py-2"
                    href="{% url 'about_us' %}">
-                    <i class="bi bi-info-circle fs-5"></i> About Us
+                    <i class="bi bi-info-circle fs-5"></i> About UPS
                 </a>
             </li>
             <li class="nav-item mb-1">
@@ -168,11 +160,20 @@
                     <i class="bi bi-envelope fs-5"></i> Contact
                 </a>
             </li>
+            {% if request.user.is_superuser %}
+            <li class="nav-item mb-1">
+                <a class="nav-link text-white d-flex align-items-center gap-3 rounded-3 px-3 py-2"
+                   href="{% url 'admin:index' %}">
+                    <i class="bi bi-tools text-primary fs-5"></i> Django Admin
+                </a>
+            </li>
+            {% endif %}
         </ul>
         <hr class="text-secondary mx-3">
+
         {% endif %}
 
-        <div class="px-3 mt-2">
+        <div class="px-3 mx-4 my-4">
             <form method="POST" action="{% url 'logout' %}" class="d-block d-md-none align-items-center m-0">
                 {% csrf_token %}
                 <button class="btn btn-outline-warning btn-sm badge px-3 shadow-sm d-flex align-items-center">

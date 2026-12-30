@@ -95,10 +95,22 @@ def ensure_role_groups():
             permissions.extend(_permissions_for(model, actions))
         groups[role].permissions.set(permissions)
 
-    dashboard = _permissions_for(Prison, ("view_dashboard", "view_reports"))
+    dashboard_perms = list(Permission.objects.filter(
+        content_type__app_label="prisonerManagementSystem",
+        content_type__model="prison",
+        codename__in=["view_dashboard", "view_reports"],
+    ))
+
     for role in ROLE_GROUPS:
-        groups[role].permissions.add(*dashboard)
+        groups[role].permissions.add(*dashboard_perms)
+        groups[role].save()
+
     groups["Administrator"].permissions.add(
-        *_permissions_for(Prison, ("manage_staff", "manage_station"))
+        *Permission.objects.filter(
+            content_type__app_label="prisonerManagementSystem",
+            content_type__model="prison",
+            codename__in=["manage_staff", "manage_station"],
+        )
     )
+    groups["Administrator"].save()
     return groups

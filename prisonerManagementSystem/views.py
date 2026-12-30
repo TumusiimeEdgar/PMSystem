@@ -156,6 +156,107 @@ def contact_view(request):
     return render(request, 'infor/contact.html', {'form': form}, )
 
 
+@staff_required
+def home_view(request):
+    return render(request, "home.html", _home_dashboard_context(request))
+
+
+def _home_dashboard_context(request):
+    today = timezone.localdate()
+    horizon_release = today + timedelta(days=30)
+    horizon_hearing = today + timedelta(days=7)
+
+    active_convicts = Convict.objects.filter(release_record__isnull=True)
+    active_remands = Remand.objects.filter(discharge_record__isnull=True)
+
+    discharge_count = PrisonerEvent.objects.filter(
+        action="discharged", timestamp__date=today
+    ).values("prisoner_number").distinct().count()
+
+    release_count = PrisonerEvent.objects.filter(
+        action="released", timestamp__date=today
+    ).values("prisoner_number").distinct().count()
+
+    transferred_count = PrisonerEvent.objects.filter(
+        action="transferred", timestamp__date=today
+    ).values("prisoner_number").distinct().count()
+
+    releases_due = (
+        active_convicts.filter(epd__gte=today, epd__lte=horizon_release)
+        .select_related("ward_allocated")
+        .order_by("epd")
+    )
+
+    hearings_due = (
+        active_remands.filter(
+            next_court_date__gte=today,
+            next_court_date__lte=horizon_hearing,
+        )
+        .select_related("ward_allocated")
+        .order_by("next_court_date")
+    )
+
+    releasing_today = active_convicts.filter(epd=today).count()
+    overdue_hearings = active_remands.filter(next_court_date__lt=today).count()
+
+    recent_convicts = active_convicts.select_related("offence").order_by("-date_of_admission")[:5]
+    recent_remands = active_remands.select_related("offence").order_by("-date_of_admission")[:5]
+
+    wards_qs = (
+        Ward.objects.annotate(
+            convict_count=Count(
+                "convict_set",
+                filter=Q(convict_set__release_record__isnull=True),
+                distinct=True,
+            ),
+            remand_count=Count(
+                "remand_set",
+                filter=Q(remand_set__discharge_record__isnull=True),
+                distinct=True,
+            ),
+        )
+        .order_by("ward_name")
+    )
+
+    offences_qs = (
+        Offence.objects.annotate(
+            convict_count=Count(
+                "convict_set",
+                filter=Q(convict_set__release_record__isnull=True),
+                distinct=True,
+            ),
+            remand_count=Count(
+                "remand_set",
+                filter=Q(remand_set__discharge_record__isnull=True),
+                distinct=True,
+            ),
+        )
+        .order_by("offence")
+    )
+
+    wards_page_obj = Paginator(wards_qs, 3).get_page(request.GET.get("wards_page"))
+    offences_page_obj = Paginator(offences_qs, 3).get_page(request.GET.get("offences_page"))
+
+    return {
+        "today": today,
+        "total_convicts": active_convicts.count(),
+        "total_remands": active_remands.count(),
+        "total_prisoners": active_convicts.count() + active_remands.count(),
+        "discharge_count": discharge_count,
+        "release_count": release_count,
+        "transferred_count": transferred_count,
+        "releases_due": releases_due,
+        "hearings_due": hearings_due,
+        "releasing_today": releasing_today,
+        "overdue_hearings": overdue_hearings,
+        "recent_convicts": recent_convicts,
+        "recent_remands": recent_remands,
+        "wards": wards_page_obj,
+        "wards_page_obj": wards_page_obj,
+        "offences": offences_page_obj,
+        "offences_page_obj": offences_page_obj,
+    }
+
 # ___CONVICTS___
 
 
@@ -457,7 +558,6 @@ def remand_delete_view(request, prs_id):
 @staff_required
 @permission_required("prisonerManagementSystem.add_offence")
 def offence_create_view(request):
-    offence_form = admission_forms.OffenceForm()
     if request.method == 'POST':
         offence_form = admission_forms.OffenceForm(request.POST)
         if offence_form.is_valid():
@@ -465,7 +565,10 @@ def offence_create_view(request):
             messages.success(request, f"{obj.offence} Added successfully")
             return redirect('offences_list')
         else:
-            offence_form = admission_forms.OffenceForm()
+            messages.error(request, "Could not save offence. Please fix the errors below.")
+    else:
+        offence_form = admission_forms.OffenceForm()
+
     return render(request, 'offences/offence_create.html', {
         'form': offence_form
     })
@@ -514,7 +617,6 @@ def offence_delete_view(request, offence_id):
 @staff_required
 @permission_required("prisonerManagementSystem.add_ward")
 def ward_create_view(request):
-    ward_form = admission_forms.WardForm()
     if request.method == 'POST':
         ward_form = admission_forms.WardForm(request.POST)
         if ward_form.is_valid():
@@ -522,7 +624,10 @@ def ward_create_view(request):
             messages.success(request, f"{obj.ward_name} Added successfully")
             return redirect('wards_list')
         else:
-            ward_form = admission_forms.WardForm()
+            messages.error(request, "Could not save ward. Please fix the errors below.")
+    else:
+        ward_form = admission_forms.WardForm()
+
     return render(request, 'wards/ward_create.html', {
         'form': ward_form
     })

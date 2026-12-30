@@ -1,19 +1,82 @@
 {% extends "management/base.html" %}
 {% block title %}Users and roles{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center gap-2 mb-4"><div><h1 class="h3 mb-1">Users & roles</h1><p class="text-secondary mb-0">Assign only the access needed for each staff member.</p></div><a class="btn btn-primary" href="{% url 'management_staff_add' %}"><i class="bi bi-person-plus me-1"></i>Add staff</a></div>
-<form class="mb-3" method="get"><div class="input-group"><input class="form-control" name="q" value="{{ query }}" placeholder="Search staff"><button class="btn btn-outline-secondary">Search</button></div></form>
-<div class="card border-0 shadow-sm"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
-    <thead><tr><th>Username</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr></thead>
-    <tbody>{% for item in page_obj %}
-    <tr><td>{{ item.username }}</td><td>{{ item.get_full_name|default:"—" }}</td><td>{{ item.email|default:"—" }}</td>
-        <td>{% for group in item.groups.all %}{% if group.name in "Administrator,Officer,Clerk,Viewer" %}<span class="badge text-bg-light">{{ group.name }}</span>{% endif %}{% empty %}<span class="text-secondary">No role</span>{% endfor %}</td>
-        <td>{% if item.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-secondary">Suspended</span>{% endif %}</td>
-        <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{% url 'management_staff_edit' item.pk %}">Edit</a>
-            {% if item.pk != request.user.pk %}<form class="d-inline" method="post" action="{% url 'management_staff_suspend' item.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary" type="submit">{% if item.is_active %}Suspend{% else %}Enable{% endif %}</button></form>{% endif %}
-        </td></tr>
-    {% empty %}<tr><td colspan="6" class="text-center text-secondary py-4">No staff accounts found.</td></tr>{% endfor %}</tbody>
-</table></div>
-{% include "management/pagination.html" with page_obj=page_obj %}
+
+<div class="d-flex justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 mb-1">Users & Roles</h1>
+        <p class="text-secondary mb-0">Assign only the access needed for each staff member.</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'management_staff_add' %}">
+        <i class="bi bi-person-plus me-1"></i>Add staff
+    </a>
 </div>
+
+<form class="mb-3" method="get">
+    <div class="d-flex justify-content-center">
+        <div class="input-group w-50">
+            <input class="form-control" name="q" value="{{ query }}" placeholder="Search staff">
+            <button class="btn btn-outline-secondary" type="submit">Search</button>
+        </div>
+    </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+            <tr>
+                <th>Username</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for item in page_obj %}
+            <tr>
+                <td>{{ item.username }}</td>
+                <td>{{ item.get_full_name|default:"—" }}</td>
+                <td>{{ item.email|default:"—" }}</td>
+                <td>
+                    {% for group in item.groups.all %}
+                        {% if group.name in "Administrator,Officer,Clerk,Viewer" %}
+                            <span class="badge text-bg-light">{{ group.name }}</span>
+                        {% endif %}
+                    {% empty %}
+                        <span class="text-secondary">No role</span>
+                    {% endfor %}
+                </td>
+                <td>
+                    {% if item.is_active %}
+                        <span class="badge text-bg-success">Active</span>
+                    {% else %}
+                        <span class="badge text-bg-secondary">Suspended</span>
+                    {% endif %}
+                </td>
+                <td class="text-end text-nowrap">
+                    <a class="btn btn-sm btn-outline-primary" href="{% url 'management_staff_edit' item.pk %}">Edit</a>
+                    {% if item.pk != request.user.pk %}
+                    <form class="d-inline" method="post" action="{% url 'management_staff_suspend' item.pk %}">
+                        {% csrf_token %}
+                        <button class="btn btn-sm btn-outline-secondary" type="submit">
+                            {% if item.is_active %}Suspend{% else %}Enable{% endif %}
+                        </button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="text-center text-secondary py-4">No staff accounts found.</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include "management/pagination.html" with page_obj=page_obj %}
+</div>
+
 {% endblock %}

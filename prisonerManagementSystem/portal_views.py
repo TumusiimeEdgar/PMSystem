@@ -1,3 +1,9 @@
+from datetime import date, timedelta
+from django.db.models import Count, Q
+from django.http import HttpResponse
+from django.utils import timezone
+import csv
+
 from django.contrib import messages
 from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied
@@ -7,6 +13,7 @@ from django.db.models import Q
 from django.db.models import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+from .views import _home_dashboard_context
 
 from .decorators import permission_required, staff_required
 from .models import (
@@ -18,6 +25,8 @@ from .models import (
     PrisonerEvent,
     Remand,
     Ward,
+    Release,
+    RemandDischarge,
 )
 from .portal_forms import (
     AboutPortalForm,
@@ -42,18 +51,32 @@ def _station_events(request):
 
 @staff_required
 def dashboard_view(request):
-    convicts = Convict.objects.filter(prison=request.prison) if request.prison else Convict.objects.none()
-    remands = Remand.objects.filter(prison=request.prison) if request.prison else Remand.objects.none()
+    if request.prison:
+        active_convicts = Convict.objects.filter(
+            prison=request.prison,
+            release_record__isnull=True,
+        )
+        active_remands = Remand.objects.filter(
+            prison=request.prison,
+            discharge_record__isnull=True,
+        )
+    else:
+        active_convicts = Convict.objects.none()
+        active_remands = Remand.objects.none()
+
+    total_convicts = active_convicts.count()
+    total_remands = active_remands.count()
+
     context = {
+        **_home_dashboard_context(request),
         "station_setup_required": request.prison is None,
-        "total_convicts": convicts.count(),
-        "total_remands": remands.count(),
-        "total_prisoners": convicts.count() + remands.count(),
         "active_staff": User.objects.filter(is_active=True, is_staff=True).count(),
         "recent_events": _station_events(request)[:8],
+        "total_convicts": total_convicts,
+        "total_remands": total_remands,
+        "total_prisoners": total_convicts + total_remands,
     }
     return render(request, "management/dashboard.html", context)
-
 
 @permission_required("prisonerManagementSystem.manage_station")
 def station_manage_view(request):
@@ -137,11 +160,38 @@ def activity_view(request):
             | Q(description__icontains=query)
             | Q(user__username__icontains=query)
         )
-    page_obj = Paginator(events, 30).get_page(request.GET.get("page"))
+    page_obj = Paginator(events, 5).get_page(request.GET.get("page"))
     return render(request, "management/activity.html", {
         "page_obj": page_obj,
         "query": query,
     })
+
+
+def _report_period_bounds(request):
+    period = str(request.GET.get("period", "month")).strip().lower()
+    today = timezone.localdate()
+
+    if period == "today":
+        return period, today, today
+    if period == "week":
+        return period, today - timedelta(days=6), today
+    if period == "year":
+        return period, today.replace(month=1, day=1), today
+    if period == "custom":
+        def _d(v):
+            try:
+                y, m, d = (int(x) for x in str(v).split("-"))
+                return date(y, m, d)
+            except (ValueError, TypeError):
+                return None
+        f, t = _d(request.GET.get("from")), _d(request.GET.get("to"))
+        if f and t and f <= t:
+            return "custom", f, t
+    return "month", today.replace(day=1), today
+
+
+def _report_apply_period(qs, field, from_date, to_date):
+    return qs.filter(**{f"{field}__gte": from_date, f"{field}__lte": to_date})
 
 
 @permission_required("prisonerManagementSystem.view_reports")
@@ -149,14 +199,155 @@ def reports_view(request):
     station = request.prison
     convicts = Convict.objects.filter(prison=station) if station else Convict.objects.none()
     remands = Remand.objects.filter(prison=station) if station else Remand.objects.none()
+
+    period, from_date, to_date = _report_period_bounds(request)
+    selected_ward = (request.GET.get("ward") or "").strip()
+    selected_user = (request.GET.get("user") or "").strip()
+
+    if selected_ward.isdigit():
+        convicts = convicts.filter(ward_allocated_id=int(selected_ward))
+        remands = remands.filter(ward_allocated_id=int(selected_ward))
+
+    conv_adm = _report_apply_period(convicts, "date_of_admission", from_date, to_date)
+    rem_adm = _report_apply_period(remands, "date_of_admission", from_date, to_date)
+    conv_rel = _report_apply_period(
+        convicts.filter(release_record__isnull=False),
+        "release_record__release_date",
+        from_date,
+        to_date,
+    )
+    rem_dis = _report_apply_period(
+        remands.filter(discharge_record__isnull=False),
+        "discharge_record__discharge_date",
+        from_date,
+        to_date,
+    )
+
+    release_labels = dict(Release._meta.get_field("release_type").choices)
+    discharge_labels = dict(RemandDischarge._meta.get_field("discharge_type").choices)
+
+    release_breakdown = [
+        {
+            "label": release_labels.get(
+                r["release_record__release_type"],
+                r["release_record__release_type"] or "—",
+            ),
+            "count": r["total"],
+        }
+        for r in conv_rel.values("release_record__release_type")
+        .annotate(total=Count("prs_id"))
+        .order_by("-total")
+    ]
+    discharge_breakdown = [
+        {
+            "label": discharge_labels.get(
+                r["discharge_record__discharge_type"],
+                r["discharge_record__discharge_type"] or "—",
+            ),
+            "count": r["total"],
+        }
+        for r in rem_dis.values("discharge_record__discharge_type")
+        .annotate(total=Count("prs_id"))
+        .order_by("-total")
+    ]
+
+    period_label_map = {
+        "today": from_date.strftime("%d %b %Y"),
+        "week": f"{from_date.strftime('%d %b')} – {to_date.strftime('%d %b %Y')}",
+        "month": from_date.strftime("%B %Y"),
+        "year": from_date.strftime("%Y"),
+        "custom": f"{from_date.strftime('%d %b %Y')} – {to_date.strftime('%d %b %Y')}",
+    }
+    period_label = period_label_map.get(period, from_date.strftime("%B %Y"))
+
+    # Ward occupancy (station-scoped)
+    if station:
+        wards_qs = (
+            Ward.objects.annotate(
+                convict_count=Count(
+                    "convict_set",
+                    filter=Q(convict_set__prison=station, convict_set__release_record__isnull=True),
+                    distinct=True,
+                ),
+                remand_count=Count(
+                    "remand_set",
+                    filter=Q(remand_set__prison=station, remand_set__discharge_record__isnull=True),
+                    distinct=True,
+                ),
+            )
+            .order_by("ward_name")
+        )
+        offences_qs = (
+            Offence.objects.annotate(
+                convict_count=Count(
+                    "convict_set",
+                    filter=Q(convict_set__prison=station, convict_set__release_record__isnull=True),
+                    distinct=True,
+                ),
+                remand_count=Count(
+                    "remand_set",
+                    filter=Q(remand_set__prison=station, remand_set__discharge_record__isnull=True),
+                    distinct=True,
+                ),
+            )
+            .order_by("offence")
+        )
+    else:
+        wards_qs = Ward.objects.none()
+        offences_qs = Offence.objects.none()
+
+    if selected_ward.isdigit():
+        wards_qs = wards_qs.filter(ward_id=int(selected_ward))
+
+    events_qs = _station_events(request)
+    if selected_user.isdigit():
+        events_qs = events_qs.filter(user_id=int(selected_user))
+
+    wards_page_obj = Paginator(wards_qs, 5).get_page(request.GET.get("wards_page"))
+    offences_page_obj = Paginator(offences_qs, 5).get_page(request.GET.get("offences_page"))
+    releases_page_obj = Paginator(release_breakdown, 5).get_page(request.GET.get("releases_page"))
+    discharges_page_obj = Paginator(discharge_breakdown, 5).get_page(request.GET.get("discharges_page"))
+    events_page_obj = Paginator(events_qs.select_related("user"), 5).get_page(request.GET.get("events_page"))
+
     return render(request, "management/reports.html", {
         "total_convicts": convicts.count(),
         "active_convicts": convicts.filter(release_record__isnull=True).count(),
         "total_remands": remands.count(),
         "active_remands": remands.filter(discharge_record__isnull=True).count(),
-        "recent_events": _station_events(request)[:20],
+        "recent_events": events_page_obj,
+        "events_page_obj": events_page_obj,
+        "wards_page_obj": wards_page_obj,
+        "offences_page_obj": offences_page_obj,
+        "releases_page_obj": releases_page_obj,
+        "discharges_page_obj": discharges_page_obj,
+        "period": period,
+        "period_label": period_label,
+        "from_date": from_date,
+        "to_date": to_date,
+        "selected_ward": selected_ward,
+        "selected_user": selected_user,
+        "period_choices": [
+            ("today", "Today"),
+            ("week", "Last 7 Days"),
+            ("month", "This Month"),
+            ("year", "This Year"),
+            ("custom", "Custom Range"),
+        ],
+        "ward_choices": Ward.objects.all().order_by("ward_name"),
+        "admissions_period": {
+            "total": conv_adm.count() + rem_adm.count(),
+            "convicts": conv_adm.count(),
+            "remands": rem_adm.count(),
+            "male": conv_adm.filter(gender__iexact="male").count()
+                    + rem_adm.filter(gender__iexact="male").count(),
+            "female": conv_adm.filter(gender__iexact="female").count()
+                      + rem_adm.filter(gender__iexact="female").count(),
+        },
+        "release_breakdown": release_breakdown,
+        "discharge_breakdown": discharge_breakdown,
+        "released_period": conv_rel.count(),
+        "discharged_period": rem_dis.count(),
     })
-
 
 def _catalog_view(request, *, model, form_class, title, name_field, object_id=None):
     if object_id:
@@ -188,6 +379,86 @@ def _catalog_view(request, *, model, form_class, title, name_field, object_id=No
         "allow_change": request.user.has_perm(f"prisonerManagementSystem.change_{model._meta.model_name}"),
         "allow_delete": request.user.has_perm(f"prisonerManagementSystem.delete_{model._meta.model_name}"),
     })
+
+
+@permission_required("prisonerManagementSystem.view_reports")
+def reports_export(request):
+    report = (request.GET.get("report") or "").strip().lower()
+    period, from_date, to_date = _report_period_bounds(request)
+
+    if report == "punishments" and not request.user.has_perm(
+        "prisonerManagementSystem.view_punishment"
+    ):
+        raise PermissionDenied
+    if report == "visitations" and not request.user.has_perm(
+        "prisonerManagementSystem.view_visitation"
+    ):
+        raise PermissionDenied
+
+    if request.prison is None:
+        raise PermissionDenied
+
+    response = HttpResponse(content_type="text/csv")
+    response["Content-Disposition"] = (
+        f'attachment; filename="report_{report}_{from_date}_{to_date}.csv"'
+    )
+    writer = csv.writer(response)
+
+    convicts = Convict.objects.filter(prison=request.prison)
+    remands = Remand.objects.filter(prison=request.prison)
+
+    if report == "convicts":
+        writer.writerow(["Prisoner No", "Name", "Gender", "Offence", "Ward",
+                         "Admission", "EPD", "LPD", "Status"])
+        qs = _report_apply_period(convicts, "date_of_admission", from_date, to_date)
+        for c in qs.select_related("offence", "ward_allocated"):
+            writer.writerow([c.prisoner_number, c.name, c.gender,
+                             c.offence.offence if c.offence else "",
+                             c.ward_allocated.ward_name if c.ward_allocated else "",
+                             c.date_of_admission, c.epd or "", c.lpd or "",
+                             c.prisoner_status])
+    elif report == "remands":
+        writer.writerow(["Prisoner No", "Name", "Gender", "Offence", "Ward",
+                         "Admission", "Next Court Date", "Status"])
+        qs = _report_apply_period(remands, "date_of_admission", from_date, to_date)
+        for r in qs.select_related("offence", "ward_allocated"):
+            writer.writerow([r.prisoner_number, r.name, r.gender,
+                             r.offence.offence if r.offence else "",
+                             r.ward_allocated.ward_name if r.ward_allocated else "",
+                             r.date_of_admission, r.next_court_date or "",
+                             r.remand_status])
+    elif report == "releases":
+        writer.writerow(["Release Date", "Prisoner No", "Name", "Type"])
+        qs = _report_apply_period(
+            convicts.filter(release_record__isnull=False),
+            "release_record__release_date", from_date, to_date,
+        )
+        for c in qs.select_related("release_record"):
+            writer.writerow([c.release_record.release_date, c.prisoner_number,
+                             c.name, c.release_record.get_release_type_display()])
+    elif report == "discharges":
+        writer.writerow(["Discharge Date", "Prisoner No", "Name", "Type", "Court"])
+        qs = _report_apply_period(
+            remands.filter(discharge_record__isnull=False),
+            "discharge_record__discharge_date", from_date, to_date,
+        )
+        for r in qs.select_related("discharge_record"):
+            writer.writerow([r.discharge_record.discharge_date, r.prisoner_number,
+                             r.name, r.discharge_record.get_discharge_type_display(),
+                             r.discharge_record.court])
+    elif report == "activity":
+        writer.writerow(["Time", "Action", "Prisoner No", "Name", "User"])
+        events = _station_events(request).filter(
+            timestamp__date__gte=from_date, timestamp__date__lte=to_date
+        )
+        for e in events.select_related("user")[:5000]:
+            writer.writerow([e.timestamp.isoformat(), e.get_action_display(),
+                             e.prisoner_number, e.prisoner_name,
+                             e.user.username if e.user else "System"])
+    else:
+        return HttpResponse("Unknown report type.", status=400)
+
+    return response
 
 
 @staff_required

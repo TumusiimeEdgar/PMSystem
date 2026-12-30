@@ -19,6 +19,7 @@ urlpatterns = [
     path('management/staff/<int:user_id>/status/', portal_views.staff_suspend_view, name='management_staff_suspend'),
     path('management/activity/', portal_views.activity_view, name='management_activity'),
     path('management/reports/', portal_views.reports_view, name='management_reports'),
+    path('management/reports/export/', portal_views.reports_export, name='management_reports_export'),
     path('management/content/', portal_views.about_manage_view, name='management_about'),
     path('management/catalog/<str:catalog>/', portal_views.catalog_view, name='management_catalog'),
     path('management/catalog/<str:catalog>/<int:object_id>/', portal_views.catalog_edit_view, name='management_catalog_edit'),

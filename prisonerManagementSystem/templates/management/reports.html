@@ -1,13 +1,388 @@
 {% extends "management/base.html" %}
 {% block title %}Reports{% endblock %}
+
 {% block content %}
-<div class="mb-4"><h1 class="h3 mb-1">Reports</h1><p class="text-secondary mb-0">Operational counts for the configured station.</p></div>
-<div class="row g-3 mb-4">
-    <div class="col-sm-6 col-xl-3"><div class="card border-0 shadow-sm"><div class="card-body"><div class="text-secondary">Convicts</div><div class="h2">{{ total_convicts }}</div><small class="text-secondary">{{ active_convicts }} active</small></div></div></div>
-    <div class="col-sm-6 col-xl-3"><div class="card border-0 shadow-sm"><div class="card-body"><div class="text-secondary">Remands</div><div class="h2">{{ total_remands }}</div><small class="text-secondary">{{ active_remands }} active</small></div></div></div>
+<style>
+@media print {
+  .no-print { display: none !important; }
+  .navbar, .offcanvas, #sidebarOffcanvas, .pms-footer, #backToTop,
+  .mobile-alert-wrapper, .pagination { display: none !important; }
+  .card, .stat-card, .pms-card { box-shadow: none !important; border: 1px solid #999 !important; break-inside: avoid; }
+  .table, .table th, .table td { border: 1px solid #999 !important; border-collapse: collapse !important; }
+}
+</style>
+
+{# ── HEADER ── #}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 no-print">
+  <div>
+    <h1 class="h3 mb-1">Reports</h1>
+    <p class="text-secondary mb-0">
+      {{ from_date|date:"d M Y" }} &rarr; {{ to_date|date:"d M Y" }} &middot; {{ period_label }}
+    </p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'home' %}">Back</a>
+    <button class="btn btn-primary" onclick="window.print()">Print</button>
+  </div>
 </div>
-<a class="btn btn-outline-primary" href="{% url 'total_lockup' %}">Detailed lock-up statistics</a>
-<a class="btn btn-outline-secondary" href="{% url 'management_activity' %}">View activity log</a>
-<div class="card border-0 shadow-sm mt-4"><div class="card-header bg-white"><h2 class="h5 mb-0">Recent record events</h2></div><div class="table-responsive"><table class="table mb-0">
-<thead><tr><th>Time</th><th>Action</th><th>Prisoner</th><th>Recorded by</th></tr></thead><tbody>{% for event in recent_events %}<tr><td>{{ event.timestamp|date:"d M Y H:i" }}</td><td>{{ event.get_action_display }}</td><td>{{ event.prisoner_number }} — {{ event.prisoner_name }}</td><td>{{ event.user|default:"System" }}</td></tr>{% empty %}<tr><td colspan="4" class="text-secondary text-center py-4">No events.</td></tr>{% endfor %}</tbody></table></div></div>
+
+{# ── FILTER BAR / STATION ALERT ── #}
+{% if request.prison %}
+<form method="get" class="card pms-card mb-3 no-print">
+  <div class="card-body">
+    <div class="row g-2 align-items-end">
+      <div class="col-6 col-lg-2">
+        <label class="form-label small mb-1" for="period">Period</label>
+        <select id="period" name="period" class="form-select form-select-sm">
+          {% for value, label in period_choices %}
+          <option value="{{ value }}" {% if value == period %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-lg-2">
+        <label class="form-label small mb-1" for="from">From</label>
+        <input type="date" id="from" name="from" class="form-control form-control-sm" value="{{ from_date|date:'Y-m-d' }}">
+      </div>
+      <div class="col-6 col-lg-2">
+        <label class="form-label small mb-1" for="to">To</label>
+        <input type="date" id="to" name="to" class="form-control form-control-sm" value="{{ to_date|date:'Y-m-d' }}">
+      </div>
+      <div class="col-6 col-lg-2">
+        <label class="form-label small mb-1" for="ward">Ward</label>
+        <select id="ward" name="ward" class="form-select form-select-sm">
+          <option value="">All wards</option>
+          {% for w in ward_choices %}
+          <option value="{{ w.ward_id }}" {% if w.ward_id|stringformat:"s" == selected_ward %}selected{% endif %}>{{ w.ward_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-lg-2">
+        <button class="btn btn-primary btn-sm w-100" type="submit">Apply</button>
+      </div>
+      <div class="col-6 col-lg-2">
+        <a class="btn btn-outline-secondary btn-sm w-100" href="{% url 'management_reports' %}">Reset</a>
+      </div>
+    </div>
+  </div>
+</form>
+{% else %}
+<div class="alert alert-warning">
+  Set up your station before viewing reports.
+  {% if perms.prisonerManagementSystem.manage_station %}
+  <a href="{% url 'management_station' %}" class="alert-link">Station setup</a>
+  {% endif %}
+</div>
+{% endif %}
+
+{# ── KPI CARDS (grouped like home.html) ── #}
+<div class="row g-2 mb-3">
+  <div class="col-12 col-lg-4">
+    <a class="text-decoration-none" href="{% url 'total_lockup' %}">
+      <div class="card stat-card h-100">
+        <div class="card-body">
+          <div class="stat-label">TOTAL LOCK-UP</div>
+          <div class="stat-value">{{ active_convicts|add:active_remands }}</div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6 col-lg-4">
+    <a class="text-decoration-none" href="{% url 'convicts_list' %}">
+      <div class="card stat-card h-100">
+        <div class="card-body">
+          <div class="stat-label">CONVICTS</div>
+          <div class="stat-value">{{ active_convicts }}</div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6 col-lg-4">
+    <a class="text-decoration-none" href="{% url 'remands_list' %}">
+      <div class="card stat-card h-100">
+        <div class="card-body">
+          <div class="stat-label">REMAND</div>
+          <div class="stat-value">{{ active_remands }}</div>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-12 col-lg-4">
+    <div class="card stat-card h-100">
+      <div class="card-body">
+        <div class="stat-label">ADMISSIONS ({{ period_label|upper }})</div>
+        <div class="stat-value">{{ admissions_period.total }}</div>
+        <div class="d-flex flex-wrap gap-3 mt-2 small text-secondary">
+          <span><strong>Male:</strong> {{ admissions_period.male }}</span>
+          <span><strong>Female:</strong> {{ admissions_period.female }}</span>
+          <span><strong>Convicts:</strong> {{ admissions_period.convicts }}</span>
+          <span><strong>Remands:</strong> {{ admissions_period.remands }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-8">
+    <div class="card stat-card h-100">
+      <div class="card-body">
+        <div class="stat-label mb-3">PRISONER EVENTS ({{ period_label|upper }})</div>
+        <div class="row g-3 text-center">
+          <div class="col-4">
+            <div class="stat-label">RELEASE</div>
+            <div class="stat-value">{{ released_period }}</div>
+          </div>
+          <div class="col-4">
+            <div class="stat-label">DISCHARGE</div>
+            <div class="stat-value">{{ discharged_period }}</div>
+          </div>
+          <div class="col-4">
+            <div class="stat-label">TRANSFERS</div>
+            <div class="stat-value">0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# ── SECTION 1: WARD OCCUPANCY ── #}
+<div class="card pms-card mb-3">
+  <div class="card-header fw-bold">Ward Occupancy</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Ward</th>
+          <th class="text-end">Convicts</th>
+          <th class="text-end">Remands</th>
+          <th class="text-end">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for w in wards_page_obj %}
+        <tr>
+          <td>{{ w.ward_name }}</td>
+          <td class="text-end">{{ w.convict_count }}</td>
+          <td class="text-end">{{ w.remand_count }}</td>
+          <td class="text-end">{{ w.convict_count|add:w.remand_count }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="text-secondary text-center py-3">No data for the selected period.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if wards_page_obj.paginator.num_pages > 1 %}
+  <div class="card-footer bg-white no-print">
+    <nav aria-label="Wards pagination">
+      <ul class="pagination pagination-sm justify-content-center mb-0">
+        {% if wards_page_obj.has_previous %}
+        <li class="page-item">
+          <a class="page-link" href="?period={{ period }}&from={{ from_date|date:'Y-m-d' }}&to={{ to_date|date:'Y-m-d' }}&ward={{ selected_ward }}&wards_page={{ wards_page_obj.previous_page_number }}">Prev</a>
+        </li>
+        {% endif %}
+        <li class="page-item disabled"><span class="page-link">{{ wards_page_obj.number }} / {{ wards_page_obj.paginator.num_pages }}</span></li>
+        {% if wards_page_obj.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="?period={{ period }}&from={{ from_date|date:'Y-m-d' }}&to={{ to_date|date:'Y-m-d' }}&ward={{ selected_ward }}&wards_page={{ wards_page_obj.next_page_number }}">Next</a>
+        </li>
+        {% endif %}
+      </ul>
+    </nav>
+  </div>
+  {% endif %}
+</div>
+
+{# ── SECTION 2: OFFENCES REGISTERED ── #}
+<div class="card pms-card mb-3">
+  <div class="card-header fw-bold">Offences Registered</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Offence</th>
+          <th class="text-end">Convicts</th>
+          <th class="text-end">Remands</th>
+          <th class="text-end">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in offences_page_obj %}
+        <tr>
+          <td>{{ o.offence }}</td>
+          <td class="text-end">{{ o.convict_count }}</td>
+          <td class="text-end">{{ o.remand_count }}</td>
+          <td class="text-end">{{ o.convict_count|add:o.remand_count }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="text-secondary text-center py-3">No data for the selected period.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if offences_page_obj.paginator.num_pages > 1 %}
+  <div class="card-footer bg-white no-print">
+    <nav aria-label="Offences pagination">
+      <ul class="pagination pagination-sm justify-content-center mb-0">
+        {% if offences_page_obj.has_previous %}
+        <li class="page-item">
+          <a class="page-link" href="?period={{ period }}&from={{ from_date|date:'Y-m-d' }}&to={{ to_date|date:'Y-m-d' }}&ward={{ selected_ward }}&offences_page={{ offences_page_obj.previous_page_number }}">Prev</a>
+        </li>
+        {% endif %}
+        <li class="page-item disabled"><span class="page-link">{{ offences_page_obj.number }} / {{ offences_page_obj.paginator.num_pages }}</span></li>
+        {% if offences_page_obj.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="?period={{ period }}&from={{ from_date|date:'Y-m-d' }}&to={{ to_date|date:'Y-m-d' }}&ward={{ selected_ward }}&offences_page={{ offences_page_obj.next_page_number }}">Next</a>
+        </li>
+        {% endif %}
+      </ul>
+    </nav>
+  </div>
+  {% endif %}
+</div>
+
+{# ── SECTION 3: RELEASES BY TYPE ── #}
+<div class="card pms-card mb-3">
+  <div class="card-header fw-bold">Releases by Type ({{ period_label }})</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Release Type</th>
+          <th class="text-end">Count</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in releases_page_obj %}
+        <tr>
+          <td>{{ row.label }}</td>
+          <td class="text-end">{{ row.count }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="2" class="text-secondary text-center py-3">No data for the selected period.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if releases_page_obj.paginator.num_pages > 1 %}
+  <div class="card-footer bg-white no-print">
+    <nav aria-label="Releases pagination">
+      <ul class="pagination pagination-sm justify-content-center mb-0">
+        {% if releases_page_obj.has_previous %}
+        <li class="page-item">
+          <a class="page-link" href="?period={{ period }}&from={{ from_date|date:'Y-m-d' }}&to={{ to_date|date:'Y-m-d' }}&ward={{ selected_ward }}&releases_page={{ releases_page_obj.previous_page_number }}">Prev</a>
+        </li>
+        {% endif %}
+        <li class="page-item disabled"><span class="page-link">{{ releases_page_obj.number }} / {{ releases_page_obj.paginator.num_pages }}</span></li>
+        {% if releases_page_obj.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="?period={{ period }}&from={{ from_date|date:'Y-m-d' }}&to={{ to_date|date:'Y-m-d' }}&ward={{ selected_ward }}&releases_page={{ releases_page_obj.next_page_number }}">Next</a>
+        </li>
+        {% endif %}
+      </ul>
+    </nav>
+  </div>
+  {% endif %}
+</div>
+
+{# ── SECTION 4: DISCHARGES BY TYPE ── #}
+<div class="card pms-card mb-3">
+  <div class="card-header fw-bold">Discharges by Type ({{ period_label }})</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Discharge Type</th>
+          <th class="text-end">Count</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in discharges_page_obj %}
+        <tr>
+          <td>{{ row.label }}</td>
+          <td class="text-end">{{ row.count }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="2" class="text-secondary text-center py-3">No data for the selected period.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if discharges_page_obj.paginator.num_pages > 1 %}
+  <div class="card-footer bg-white no-print">
+    <nav aria-label="Discharges pagination">
+      <ul class="pagination pagination-sm justify-content-center mb-0">
+        {% if discharges_page_obj.has_previous %}
+        <li class="page-item">
+          <a class="page-link" href="?period={{ period }}&from={{ from_date|date:'Y-m-d' }}&to={{ to_date|date:'Y-m-d' }}&ward={{ selected_ward }}&discharges_page={{ discharges_page_obj.previous_page_number }}">Prev</a>
+        </li>
+        {% endif %}
+        <li class="page-item disabled"><span class="page-link">{{ discharges_page_obj.number }} / {{ discharges_page_obj.paginator.num_pages }}</span></li>
+        {% if discharges_page_obj.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="?period={{ period }}&from={{ from_date|date:'Y-m-d' }}&to={{ to_date|date:'Y-m-d' }}&ward={{ selected_ward }}&discharges_page={{ discharges_page_obj.next_page_number }}">Next</a>
+        </li>
+        {% endif %}
+      </ul>
+    </nav>
+  </div>
+  {% endif %}
+</div>
+
+{# ── SECTION 5: RECENT RECORD EVENTS ── #}
+<div class="card pms-card mb-3">
+  <div class="card-header fw-bold d-flex justify-content-between align-items-center">
+    <span>Recent Record Events</span>
+    <a class="btn btn-sm btn-outline-secondary no-print" href="{% url 'management_activity' %}">Full log</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Action</th>
+          <th>Prisoner</th>
+          <th>Recorded by</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for event in events_page_obj %}
+        <tr>
+          <td>{{ event.timestamp|date:"d M Y H:i" }}</td>
+          <td>{{ event.get_action_display }}</td>
+          <td>{{ event.prisoner_number }} — {{ event.prisoner_name }}</td>
+          <td>{{ event.user|default:"System" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="text-secondary text-center py-3">No events.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if events_page_obj.paginator.num_pages > 1 %}
+  <div class="card-footer bg-white no-print">
+    <nav aria-label="Events pagination">
+      <ul class="pagination pagination-sm justify-content-center mb-0">
+        {% if events_page_obj.has_previous %}
+        <li class="page-item">
+          <a class="page-link" href="?period={{ period }}&from={{ from_date|date:'Y-m-d' }}&to={{ to_date|date:'Y-m-d' }}&ward={{ selected_ward }}&user={{ selected_user }}&events_page={{ events_page_obj.previous_page_number }}">Prev</a>
+        </li>
+        {% endif %}
+        <li class="page-item disabled"><span class="page-link">{{ events_page_obj.number }} / {{ events_page_obj.paginator.num_pages }}</span></li>
+        {% if events_page_obj.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="?period={{ period }}&from={{ from_date|date:'Y-m-d' }}&to={{ to_date|date:'Y-m-d' }}&ward={{ selected_ward }}&user={{ selected_user }}&events_page={{ events_page_obj.next_page_number }}">Next</a>
+        </li>
+        {% endif %}
+      </ul>
+    </nav>
+  </div>
+  {% endif %}
+</div>
+
+{# ── FOOTER ACTIONS ── #}
+<div class="no-print d-flex flex-wrap gap-2">
+  <a class="btn btn-outline-primary" href="{% url 'total_lockup' %}">Detailed lock-up statistics</a>
+  <a class="btn btn-outline-secondary" href="{% url 'management_activity' %}">View activity log</a>
+</div>
 {% endblock %}

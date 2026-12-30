@@ -798,6 +798,7 @@ form label:not(.form-check-label) {
 }
 
 
+
 @media print {
     .certificate-logo {
         max-height: 64px;
