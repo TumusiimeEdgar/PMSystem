@@ -10,6 +10,7 @@ from django.db import transaction, IntegrityError
 from django.http import HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login
+from django.contrib.auth.models import Group
 from django.contrib import messages
 from django.core.mail import send_mail
 from django.conf import settings
@@ -80,8 +81,13 @@ def register_view(request):
         form = UserRegisterForm(request.POST)
         if form.is_valid():
             user = form.save()
+            viewer_group, _ = Group.objects.get_or_create(name="Viewer")
+            user.groups.add(viewer_group)
             login(request, user)
-            messages.success(request, f'Account Created Successfully. You are now able to log in')
+            messages.success(
+                request,
+                'Account created successfully. You have been assigned the Viewer role.'
+            )
             return redirect('login')
     else:
         form = UserRegisterForm()
