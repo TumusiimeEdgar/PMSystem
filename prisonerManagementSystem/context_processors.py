@@ -10,13 +10,9 @@ _CACHE_TTL = 60
 
 def current_prison(request):
     try:
-        station = cache.get("pms:current_prison")
+        station = getattr(request, "prison", None)
         if station is None:
-            station = (
-                    Prison.objects.filter(is_default=True).first()
-                    or Prison.objects.first()
-            )
-            cache.set("pms:current_prison", station, _CACHE_TTL)
+            station = Prison.objects.filter(is_default=True).first()
     except DatabaseError:
         logger.exception("current_prison failed")
         station = None
@@ -25,14 +21,19 @@ def current_prison(request):
 
 def prisoners_count(request):
     try:
-        data = cache.get("pms:prisoners_count")
+        station = getattr(request, "prison", None)
+        cache_key = f"pms:prisoners_count:{station.pk if station else 'none'}"
+        data = cache.get(cache_key)
         if data is None:
-            data = {
-                "total_convicts": Convict.objects.count(),
-                "total_remands": Remand.objects.count(),
-            }
+            if station is None:
+                data = {"total_convicts": 0, "total_remands": 0}
+            else:
+                data = {
+                    "total_convicts": Convict.objects.filter(prison=station).count(),
+                    "total_remands": Remand.objects.filter(prison=station).count(),
+                }
             data["total_prisoners"] = data["total_convicts"] + data["total_remands"]
-            cache.set("pms:prisoners_count", data, _CACHE_TTL)
+            cache.set(cache_key, data, _CACHE_TTL)
         return data
     except DatabaseError:
         logger.exception("Prisoners count failed")

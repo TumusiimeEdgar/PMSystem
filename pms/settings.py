@@ -9,25 +9,16 @@ https://docs.djangoproject.com/en/6.1/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
-import os
 from pathlib import Path
 
-from django.conf.global_settings import LOGIN_URL
 from django.contrib import messages
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
-
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-t7uywn0t5q@1d=wv#5^xs!ath*mu-$5)5@781mu5bh$gw#2uad'
-
-# SECURITY WARNING: don't run with debug turned on in production!
+SECRET_KEY = 'django-insecure-local-development-key-change-before-deployment'
 DEBUG = True
-
 ALLOWED_HOSTS = ['*']
 
 
@@ -53,6 +44,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'prisonerManagementSystem.middleware.PrisonScopeMiddleware',
     'prisonerManagementSystem.middleware.CurrentUserMiddleware',
 ]
 
@@ -135,23 +127,10 @@ LOGIN_URL = '/accounts/login/'
 LOGIN_REDIRECT_URL = '/home/'
 LOGOUT_REDIRECT_URL = '/accounts/login/'
 
-# Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
-
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
-        'OPTIONS': {
-            'host': 'smtp.gmail.com',
-            'port': 587,
-            'use_tls': True,
-            'username': 'edgertusiime@gmail.com',
-            'password': 'evov rrat xtmn npxp',
-            'timeout': 10,
-        },
-    },
-}
-DEFAULT_FROM_EMAIL = 'edgertusiime@gmail.com'
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+DEFAULT_FROM_EMAIL = "webmaster@localhost"
+CONTACT_RECIPIENTS = []
+ALLOW_REGISTRATION = True
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"

@@ -11,29 +11,7 @@
     <a href="{% url 'home' %}" class="btn btn-outline-secondary" id="back">Back</a>
 </div>
 
-{# Quick record visitation for an active prisoner #}
-<form method="post" class="card p-3 shadow-sm mb-3">
-    {% csrf_token %}
-    <input type="hidden" name="action" value="record">
-    <div class="row g-2 align-items-end">
-        <div class="col-md-8">
-            <label class="form-label small text-secondary" for="id_record_prisoner">
-                Select Active Prisoner to Visit
-            </label>
-            <select name="prisoner" id="id_record_prisoner" class="form-select"
-                    data-search-url="{% url 'active_prisoners_json' %}" required>
-                <option value="">— Search or choose prisoner —</option>
-            </select>
-        </div>
-        <div class="col-md-4">
-            <button type="submit" class="btn btn-info text-white w-100">
-                <i class="bi bi-person-lines-fill me-1"></i> Record Visitation
-            </button>
-        </div>
-    </div>
-</form>
-
-{# KPI summary #}
+{# KPI summary — moved above record form #}
 <div class="row g-2 mb-3">
     <div class="col-4">
         <div class="card stat-card h-100">
@@ -60,6 +38,34 @@
         </div>
     </div>
 </div>
+
+{# Quick record visitation for an active prisoner — compact & centered #}
+{% if perms.prisonerManagementSystem.add_visitation %}
+<div class="row justify-content-center mb-3">
+    <div class="col-12 col-md-8 col-lg-5">
+        <form method="post" class="card p-3 shadow-sm mb-0 border border-info border-2">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="record">
+            <div class="row g-2 align-items-end">
+                <div class="col-12">
+                    <label class="form-label small text-secondary" for="id_record_prisoner">
+                        Select Active Prisoner to Visit
+                    </label>
+                    <select name="prisoner" id="id_record_prisoner" class="form-select"
+                            data-search-url="{% url 'active_prisoners_json' %}" required>
+                        <option value="">— Search or choose prisoner —</option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-info text-white w-100">
+                        <i class="bi bi-person-lines-fill me-1"></i> Record Visitation
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
 
 {# Filter form #}
 <form method="get" class="card p-3 shadow-sm mb-3">
@@ -107,7 +113,7 @@
                 <th>Phone</th>
                 <th>In / Out</th>
                 <th>Recorded By</th>
-                <th class="text-center">Action</th>
+                {% if perms.prisonerManagementSystem.delete_visitation %}<th class="text-center">Action</th>{% endif %}
             </tr>
             </thead>
             <tbody>
@@ -137,7 +143,7 @@
                     {% if v.out_time %}{{ v.out_time|time:"H:i" }}{% else %}—{% endif %}
                 </td>
                 <td>{{ v.recorded_by.username|default:"—" }}</td>
-                <td class="text-center">
+                {% if perms.prisonerManagementSystem.delete_visitation %}<td class="text-center">
                     <form method="post" action="{% url 'delete_visitation' v.visitation_id %}"
                           onsubmit="return confirm('Delete this visitation record?');"
                           class="d-inline">
@@ -145,10 +151,11 @@
                         <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
                     </form>
                 </td>
+                {% endif %}
             </tr>
             {% empty %}
             <tr>
-                <td colspan="9" class="text-center text-secondary py-3">
+                <td colspan="{% if perms.prisonerManagementSystem.delete_visitation %}9{% else %}8{% endif %}" class="text-center text-secondary py-3">
                     No visitation records found.
                 </td>
             </tr>

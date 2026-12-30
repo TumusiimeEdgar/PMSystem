@@ -25,6 +25,12 @@ body {
     box-shadow: none;
 }
 
+form label:not(.form-check-label) {
+    color: var(--ups-label);
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
 .navbar {
     background: maroon !important;
     width: auto;
@@ -790,6 +796,7 @@ body {
     overflow-wrap: anywhere;
     word-break: break-word;
 }
+
 
 
 @media print {

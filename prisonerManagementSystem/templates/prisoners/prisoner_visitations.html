@@ -11,7 +11,7 @@
         </small>
     </div>
     <div class="d-flex gap-2 flex-wrap">
-        {% if not locked_out %}
+        {% if not locked_out and perms.prisonerManagementSystem.add_visitation %}
         <a href="{% url 'add_visitation' prisoner_type prisoner.prs_id %}"
            class="btn btn-outline-info btn-sm">
             <i class="bi bi-plus me-1"></i> Record Visitation
@@ -38,7 +38,7 @@
                 <th>Purpose</th>
                 <th>In/Out</th>
                 <th>Recorded By</th>
-                <th class="text-center">Action</th>
+                {% if perms.prisonerManagementSystem.delete_visitation %}<th class="text-center">Action</th>{% endif %}
             </tr>
             </thead>
             <tbody>
@@ -56,7 +56,7 @@
                     {% if v.out_time %}{{ v.out_time|time:"H:i" }}{% else %}—{% endif %}
                 </td>
                 <td>{{ v.recorded_by.username|default:"—" }}</td>
-                <td class="text-center">
+                {% if perms.prisonerManagementSystem.delete_visitation %}<td class="text-center">
                     <form method="post" action="{% url 'delete_visitation' v.visitation_id %}"
                           onsubmit="return confirm('Delete this visitation record?');"
                           class="d-inline">
@@ -64,10 +64,11 @@
                         <button class="btn btn-sm btn-outline-danger">Delete</button>
                     </form>
                 </td>
+                {% endif %}
             </tr>
             {% empty %}
             <tr>
-                <td colspan="9" class="text-center text-secondary py-3">
+                <td colspan="{% if perms.prisonerManagementSystem.delete_visitation %}9{% else %}8{% endif %}" class="text-center text-secondary py-3">
                     No visitations recorded for this prisoner.
                 </td>
             </tr>

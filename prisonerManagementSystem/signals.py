@@ -1,25 +1,29 @@
-import threading
+from contextvars import ContextVar, Token
 
 from django.db.models.signals import post_save, post_delete
 from django.dispatch import receiver
 
 from prisonerManagementSystem.models import (
     Convict, Remand, Release, RemandDischarge, BodyMarking, PrisonerPhoto,
-    PrisonerEvent,
+    PrisonerEvent, Punishment, Visitation,
 )
 
-_thread_locals = threading.local()
+_current_user = ContextVar("pms_current_user", default=None)
 
 
 def set_current_user(user):
-    _thread_locals.user = user
+    return _current_user.set(user)
 
 
 def get_current_user():
-    user = getattr(_thread_locals, "user", None)
+    user = _current_user.get()
     if user is not None and not getattr(user, "is_authenticated", False):
         return None
     return user
+
+
+def reset_current_user(token: Token):
+    _current_user.reset(token)
 
 
 def _prisoner_info(instance):
@@ -53,6 +57,10 @@ def _log(instance, action, description="", metadata=None):
 def log_prisoner_saved(sender, instance, created, **kwargs):
     if created:
         _log(instance, "created", description=f"{instance.name} admitted")
+    elif instance.deleted_at and "deleted_at" in (kwargs.get("update_fields") or ()):
+        _log(instance, "deleted", description="Record soft-deleted")
+    elif instance.deleted_at is None and "deleted_at" in (kwargs.get("update_fields") or ()):
+        _log(instance, "restored", description="Record restored")
     else:
         _log(instance, "updated", description="Record updated")
 
@@ -120,30 +128,82 @@ def log_remand_discharged(sender, instance, created, **kwargs):
 
 @receiver(post_save, sender=PrisonerPhoto)
 def log_photo_added(sender, instance, created, **kwargs):
-    if not created:
+    update_fields = kwargs.get("update_fields") or ()
+    if created:
+        action = "photo_added"
+        description = f"Photo added ({instance.get_photo_type_display()})"
+    elif instance.deleted_at and "deleted_at" in update_fields:
+        action = "deleted"
+        description = "Photo soft-deleted"
+    elif instance.deleted_at is None and "deleted_at" in update_fields:
+        action = "restored"
+        description = "Photo restored"
+    else:
         return
     PrisonerEvent.objects.create(
-        action="photo_added",
+        action=action,
         prisoner_type=instance.prisoner_type,
         prisoner_id=instance.prisoner_id,
         prisoner_number=instance.prisoner_number,
         user=instance.uploaded_by or get_current_user(),
-        description=f"Photo added ({instance.get_photo_type_display()})",
+        description=description,
     )
 
 
 @receiver(post_save, sender=BodyMarking)
 def log_marking_added(sender, instance, created, **kwargs):
-    if not created:
+    update_fields = kwargs.get("update_fields") or ()
+    if created:
+        action = "marking_added"
+        description = str(instance)
+    elif instance.deleted_at and "deleted_at" in update_fields:
+        action = "deleted"
+        description = "Body marking soft-deleted"
+    elif instance.deleted_at is None and "deleted_at" in update_fields:
+        action = "restored"
+        description = "Body marking restored"
+    else:
         return
     PrisonerEvent.objects.create(
-        action="marking_added",
+        action=action,
         prisoner_type=instance.prisoner_type,
         prisoner_id=instance.prisoner_id,
         prisoner_number=instance.prisoner_number,
         user=instance.recorded_by or get_current_user(),
-        description=str(instance),
+        description=description,
     )
+
+
+def _log_record_action(instance, action, description):
+    prisoner = instance.convict or instance.remand
+    if prisoner is not None:
+        _log(
+            prisoner,
+            action,
+            description=description,
+            metadata={
+                "record_type": instance._meta.model_name,
+                "record_id": instance.pk,
+            },
+        )
+
+
+@receiver(post_save, sender=Punishment)
+def log_punishment_action(sender, instance, created, **kwargs):
+    if created:
+        _log_record_action(instance, "punishment_added", "Punishment recorded")
+    elif "deleted_at" in (kwargs.get("update_fields") or ()):
+        action = "deleted" if instance.deleted_at else "restored"
+        _log_record_action(instance, action, f"Punishment {action}")
+
+
+@receiver(post_save, sender=Visitation)
+def log_visitation_action(sender, instance, created, **kwargs):
+    if created:
+        _log_record_action(instance, "visitation_added", "Visitation recorded")
+    elif "deleted_at" in (kwargs.get("update_fields") or ()):
+        action = "deleted" if instance.deleted_at else "restored"
+        _log_record_action(instance, action, f"Visitation {action}")
 
 # @receiver(post_save, sender=FingerprintRecord)
 # def log_fingerprint_added(sender, instance, created, **kwargs):

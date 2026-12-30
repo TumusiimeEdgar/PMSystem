@@ -1,7 +1,6 @@
 import re
 from datetime import date
 from django.conf import settings
-from django.contrib.auth.models import User
 from django.core.validators import MinLengthValidator
 from django.db import models
 from django.db.models import Q
@@ -115,9 +114,18 @@ class Contact(models.Model):
 
 class Prison(models.Model):
     prison_name = models.CharField(max_length=100, unique=True)
+    address = models.CharField(max_length=255, blank=True)
+    telephone = models.CharField(max_length=40, blank=True)
+    email = models.EmailField(blank=True)
     is_default = models.BooleanField(default=False)
 
     class Meta:
+        permissions = [
+            ("view_dashboard", "Can access the management dashboard"),
+            ("manage_station", "Can configure the operational station"),
+            ("manage_staff", "Can manage staff accounts and roles"),
+            ("view_reports", "Can view reports and activity"),
+        ]
         constraints = [
             models.UniqueConstraint(
                 fields=['is_default'],
@@ -130,7 +138,49 @@ class Prison(models.Model):
         return self.prison_name
 
 
-class _PrisonerBase(models.Model):
+class SoftDeleteQuerySet(models.QuerySet):
+    def delete(self):
+        return super().update(deleted_at=timezone.now())
+
+    def hard_delete(self):
+        return super().delete()
+
+    def alive(self):
+        return self.filter(deleted_at__isnull=True)
+
+    def dead(self):
+        return self.filter(deleted_at__isnull=False)
+
+
+class SoftDeleteManager(models.Manager):
+    def get_queryset(self):
+        return SoftDeleteQuerySet(self.model, using=self._db).filter(
+            deleted_at__isnull=True
+        )
+
+
+class SoftDeleteModel(models.Model):
+    deleted_at = models.DateTimeField(null=True, blank=True, db_index=True)
+
+    objects = SoftDeleteManager()
+    all_objects = models.Manager()
+
+    class Meta:
+        abstract = True
+
+    def delete(self, using=None, keep_parents=False, hard=False):
+        if hard:
+            return super().delete(using=using, keep_parents=keep_parents)
+        self.deleted_at = timezone.now()
+        self.save(update_fields=["deleted_at"])
+        return (1, {self._meta.label: 1})
+
+    def restore(self):
+        self.deleted_at = None
+        self.save(update_fields=["deleted_at"])
+
+
+class _PrisonerBase(SoftDeleteModel):
     GENDER_CHOICES = [('Male', 'Male'), ('Female', 'Female')]
 
     prs_id = models.AutoField(primary_key=True)
@@ -212,48 +262,6 @@ class Remand(_PrisonerBase):
             return f"Session Skipped on {self.next_court_date}"
 
 
-class SoftDeleteQuerySet(models.QuerySet):
-    def delete(self):
-        return super().update(deleted_at=timezone.now())
-
-    def hard_delete(self):
-        return super().delete()
-
-    def alive(self):
-        return self.filter(deleted_at__isnull=True)
-
-    def dead(self):
-        return self.filter(deleted_at__isnull=False)
-
-
-class SoftDeleteManager(models.Manager):
-    def get_queryset(self):
-        return SoftDeleteQuerySet(self.model, using=self._db).filter(
-            deleted_at__isnull=True
-        )
-
-
-class SoftDeleteModel(models.Model):
-    deleted_at = models.DateTimeField(null=True, blank=True, db_index=True)
-
-    objects = SoftDeleteManager()
-    all_objects = models.Manager()
-
-    class Meta:
-        abstract = True
-
-    def delete(self, using=None, keep_parents=False, hard=False):
-        if hard:
-            return super().delete(using=using, keep_parents=keep_parents)
-        self.deleted_at = timezone.now()
-        self.save(update_fields=["deleted_at"])
-        return (1, {self._meta.label: 1})
-
-    def restore(self):
-        self.deleted_at = None
-        self.save(update_fields=["deleted_at"])
-
-
 class PrisonerEvent(models.Model):
     ACTION_CHOICES = [
         ("created", "Created"),
@@ -265,6 +273,8 @@ class PrisonerEvent(models.Model):
         ("transferred", "Transferred"),
         ("photo_added", "Photo added"),
         ("marking_added", "Body marking added"),
+        ("punishment_added", "Punishment added"),
+        ("visitation_added", "Visitation added"),
         ("fingerprint_added", "Fingerprint added"),
     ]
     PRISONER_TYPE_CHOICES = [
@@ -277,7 +287,7 @@ class PrisonerEvent(models.Model):
     action = models.CharField(max_length=30, choices=ACTION_CHOICES, db_index=True)
     prisoner_type = models.CharField(max_length=10, choices=PRISONER_TYPE_CHOICES, db_index=True)
     prisoner_id = models.IntegerField(db_index=True)
-    prisoner_number = models.CharField(max_length=10, db_index=True)
+    prisoner_number = models.CharField(max_length=15, db_index=True)
     prisoner_name = models.CharField(max_length=100, blank=True)
 
     user = models.ForeignKey(
@@ -381,7 +391,7 @@ def prisoner_photo_upload_to(instance, filename):
     return f"photos/{safe_num}/{filename}"
 
 
-class PrisonerPhoto(models.Model):
+class PrisonerPhoto(SoftDeleteModel):
     PHOTO_TYPE_CHOICES = [
         ("face", "Face"),
         ("full_body", "Full Body"),
@@ -400,7 +410,21 @@ class PrisonerPhoto(models.Model):
         db_index=True,
     )
     prisoner_id = models.IntegerField(db_index=True)
-    prisoner_number = models.CharField(max_length=10, db_index=True)
+    prisoner_number = models.CharField(max_length=15, db_index=True)
+    convict = models.ForeignKey(
+        "Convict",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="photos",
+    )
+    remand = models.ForeignKey(
+        "Remand",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="photos",
+    )
 
     image = models.ImageField(upload_to=prisoner_photo_upload_to)
     caption = models.CharField(max_length=200, blank=True)
@@ -426,14 +450,18 @@ class PrisonerPhoto(models.Model):
                 fields=["prisoner_type", "prisoner_id", "is_primary"],
                 condition=Q(is_primary=True),
                 name="unique_primary_photo_per_prisoner",
-            )
+            ),
+            models.CheckConstraint(
+                condition=Q(convict__isnull=True) | Q(remand__isnull=True),
+                name="photo_has_at_most_one_prisoner",
+            ),
         ]
 
     def __str__(self):
         return f"{self.prisoner_number} ({self.photo_type})"
 
 
-class BodyMarking(models.Model):
+class BodyMarking(SoftDeleteModel):
     BODY_PART_CHOICES = [
         ("head", "Head"), ("face", "Face"), ("neck", "Neck"),
         ("left_arm", "Left Arm"), ("right_arm", "Right Arm"),
@@ -465,7 +493,21 @@ class BodyMarking(models.Model):
         db_index=True,
     )
     prisoner_id = models.IntegerField(db_index=True)
-    prisoner_number = models.CharField(max_length=10, db_index=True)
+    prisoner_number = models.CharField(max_length=15, db_index=True)
+    convict = models.ForeignKey(
+        "Convict",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="body_markings",
+    )
+    remand = models.ForeignKey(
+        "Remand",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="body_markings",
+    )
 
     body_part = models.CharField(
         max_length=20, choices=BODY_PART_CHOICES, db_index=True
@@ -491,6 +533,12 @@ class BodyMarking(models.Model):
         indexes = [
             models.Index(fields=["prisoner_type", "prisoner_id"]),
             models.Index(fields=["body_part", "marking_type"]),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(convict__isnull=True) | Q(remand__isnull=True),
+                name="marking_has_at_most_one_prisoner",
+            ),
         ]
 
     def __str__(self):
@@ -552,7 +600,7 @@ class BodyMarking(models.Model):
 #     def __str__(self):
 #         return f"{self.prisoner_number} — {self.finger}"
 
-class Punishment(models.Model):
+class Punishment(SoftDeleteModel):
     class PunishmentType(models.TextChoices):
         WARNING = "warning", "Verbal / Written Warning"
         SOLITARY = "solitary", "Solitary Confinement"
@@ -568,11 +616,11 @@ class Punishment(models.Model):
 
     punishment_id = models.AutoField(primary_key=True)
     convict = models.ForeignKey(
-        "Convict", null=True, blank=True, on_delete=models.CASCADE,
+        "Convict", null=True, blank=True, on_delete=models.PROTECT,
         related_name="punishments",
     )
     remand = models.ForeignKey(
-        "Remand", null=True, blank=True, on_delete=models.CASCADE,
+        "Remand", null=True, blank=True, on_delete=models.PROTECT,
         related_name="punishments",
     )
     punishment_type = models.CharField(max_length=30, choices=PunishmentType.choices)
@@ -586,7 +634,7 @@ class Punishment(models.Model):
     )
     given_by = models.CharField(max_length=150)
     recorded_by = models.ForeignKey(
-        User, on_delete=models.SET_NULL, null=True, blank=True,
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
         related_name="punishments_recorded",
     )
     created_at = models.DateTimeField(default=timezone.now)
@@ -594,6 +642,15 @@ class Punishment(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    Q(convict__isnull=False, remand__isnull=True)
+                    | Q(convict__isnull=True, remand__isnull=False)
+                ),
+                name="punishment_has_exactly_one_prisoner",
+            ),
+        ]
         indexes = [
             models.Index(fields=["convict", "-created_at"]),
             models.Index(fields=["remand", "-created_at"]),
@@ -605,7 +662,7 @@ class Punishment(models.Model):
         return f"{self.get_punishment_type_display()} — {target}"
 
 
-class Visitation(models.Model):
+class Visitation(SoftDeleteModel):
     class Relationship(models.TextChoices):
         SPOUSE = "spouse", "Spouse"
         PARENT = "parent", "Parent"
@@ -619,11 +676,11 @@ class Visitation(models.Model):
 
     visitation_id = models.AutoField(primary_key=True)
     convict = models.ForeignKey(
-        "Convict", null=True, blank=True, on_delete=models.CASCADE,
+        "Convict", null=True, blank=True, on_delete=models.PROTECT,
         related_name="visitations",
     )
     remand = models.ForeignKey(
-        "Remand", null=True, blank=True, on_delete=models.CASCADE,
+        "Remand", null=True, blank=True, on_delete=models.PROTECT,
         related_name="visitations",
     )
     visitor_name = models.CharField(max_length=150)
@@ -638,13 +695,22 @@ class Visitation(models.Model):
     in_time = models.TimeField(null=True, blank=True)
     out_time = models.TimeField(null=True, blank=True)
     recorded_by = models.ForeignKey(
-        User, on_delete=models.SET_NULL, null=True, blank=True,
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
         related_name="visitations_recorded",
     )
     created_at = models.DateTimeField(default=timezone.now)
 
     class Meta:
         ordering = ["-visit_date", "-created_at"]
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    Q(convict__isnull=False, remand__isnull=True)
+                    | Q(convict__isnull=True, remand__isnull=False)
+                ),
+                name="visitation_has_exactly_one_prisoner",
+            ),
+        ]
         indexes = [
             models.Index(fields=["convict", "-visit_date"]),
             models.Index(fields=["remand", "-visit_date"]),
