@@ -164,7 +164,21 @@ def contact_view(request):
 
 @staff_required
 def home_view(request):
-    return render(request, "home.html", _home_dashboard_context(request))
+    today = timezone.localdate()
+    if request.prison:
+        active_convicts = Convict.objects.filter(prison=request.prison, release_record__isnull=True)
+        active_remands = Remand.objects.filter(prison=request.prison, discharge_record__isnull=True)
+    else:
+        active_convicts = Convict.objects.filter(release_record__isnull=True)
+        active_remands = Remand.objects.filter(discharge_record__isnull=True)
+
+    context = _home_dashboard_context(request)
+    context.update({
+        "station_setup_required": request.prison is None,
+        "releasing_today": active_convicts.filter(epd=today).count(),
+        "overdue_hearings": active_remands.filter(next_court_date__lt=today).count(),
+    })
+    return render(request, "management/dashboard.html", context)
 
 
 def _home_dashboard_context(request):

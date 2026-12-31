@@ -69,7 +69,7 @@ class OffencePortalForm(BootstrapModelForm):
         model = Offence
         fields = ("offence",)
         widgets = {
-            "ward_name": forms.TextInput(attrs={
+            "offence": forms.TextInput(attrs={
                 "class": "form-control form-control",
             }),
         }

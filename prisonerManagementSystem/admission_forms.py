@@ -20,7 +20,10 @@ class OffenceForm(forms.ModelForm):
             'offence': 'Offence',
         }
         widgets = {
-            'offence': forms.TextInput(attrs={'class': 'form-control'}),
+            'offence': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Register Offence'
+            }),
         }
 
     def __init__(self, *args, **kwargs):
@@ -52,7 +55,10 @@ class WardForm(forms.ModelForm):
             'ward_name': 'Ward'
         }
         widgets = {
-            'ward_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'ward_name': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Register Ward'
+            }),
         }
 
     def __init__(self, *args, **kwargs):
@@ -121,7 +127,7 @@ class ConvictForm(forms.ModelForm):
         model = Convict
         exclude = ('prison',)
         widgets = {
-            'prisoner_number': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'eg. UPS 001/26c'}),
+            'prisoner_number': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'eg. UPS 001/26C'}),
             'date_of_admission': forms.DateInput(attrs={'class': 'form-control', 'type': 'date', 'id': 'id_doa'}),
             'epd': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
             'lpd': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),

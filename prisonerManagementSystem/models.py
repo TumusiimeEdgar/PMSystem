@@ -184,33 +184,34 @@ class _PrisonerBase(SoftDeleteModel):
     GENDER_CHOICES = [('Male', 'Male'), ('Female', 'Female')]
 
     prs_id = models.AutoField(primary_key=True)
-    prisoner_number = models.CharField(max_length=15, unique=True, validators=[MinLengthValidator(3)])
-    name = models.CharField(max_length=100)
-    son_of = models.CharField(max_length=100)
+    prisoner_number = models.CharField(max_length=15, unique=True, validators=[MinLengthValidator(3)],
+                                       help_text="Prisoner number must end with C for Convicts",)
+    name = models.CharField(max_length=100, help_text="Enter Full name of the Convict")
+    son_of = models.CharField(max_length=100, help_text="Parent/Guardian's Name")
     gender = models.CharField(max_length=6, choices=GENDER_CHOICES, default='Male')
     date_of_admission = models.DateField(default=date.today)
-    court = models.CharField(max_length=20)
-    offence = models.ForeignKey(Offence, on_delete=models.PROTECT, related_name='%(class)s_set')
-    next_of_kin_name = models.CharField(max_length=100, null=True, blank=True)
-    relationship = models.CharField(max_length=100, null=True, blank=True)
-    telephone = models.CharField(max_length=13, null=True, blank=True)
-    district = models.CharField(max_length=100, null=True, blank=True)
-    subcounty = models.CharField(max_length=100, null=True, blank=True)
-    village = models.CharField(max_length=100, null=True, blank=True)
-    parish = models.CharField(max_length=100, null=True, blank=True)
+    court = models.CharField(max_length=20, help_text="Name of Court received from")
+    offence = models.ForeignKey(Offence, on_delete=models.PROTECT, related_name='%(class)s_set', help_text="Select Offence Registered Earlier")
+    next_of_kin_name = models.CharField(max_length=100, null=True, blank=True, help_text="Full Name")
+    relationship = models.CharField(max_length=100, null=True, blank=True, help_text="Relationship with the next of kin")
+    telephone = models.CharField(max_length=13, null=True, blank=True, help_text="N-O-K phone number")
+    district = models.CharField(max_length=100, null=True, blank=True, help_text="Prisoner's district of origin")
+    subcounty = models.CharField(max_length=100, null=True, blank=True, help_text="Prisoner's subcounty of origin")
+    village = models.CharField(max_length=100, null=True, blank=True, help_text="Prisoner's village of origin")
+    parish = models.CharField(max_length=100, null=True, blank=True, help_text="Prisoner's parish of origin")
     nin = models.CharField(max_length=14, null=True, blank=True, db_index=True,
                            help_text="National Identification Number", )
     date_of_birth = models.DateField(null=True, blank=True)
     age_on_admission = models.IntegerField(null=True, blank=True)
-    place_of_residence = models.CharField(max_length=255, null=True, blank=True)
-    nationality = models.CharField(max_length=100, null=True, blank=True)
+    place_of_residence = models.CharField(max_length=255, null=True, blank=True, help_text="Prisoner's place of residence")
+    nationality = models.CharField(max_length=100, null=True, blank=True, help_text="Country of origin")
     tribe = models.CharField(max_length=100, null=True, blank=True)
     color_of_hair = models.CharField(max_length=100, null=True, blank=True)
     religion = models.CharField(max_length=100, null=True, blank=True)
     marital_status = models.CharField(max_length=100, null=True, blank=True)
     occupation = models.CharField(max_length=100, null=True, blank=True)
     level_of_education = models.CharField(max_length=100, null=True, blank=True)
-    ward_allocated = models.ForeignKey(Ward, on_delete=models.PROTECT, related_name='%(class)s_set')
+    ward_allocated = models.ForeignKey(Ward, on_delete=models.PROTECT, related_name='%(class)s_set', help_text="Select Ward")
     prison = models.ForeignKey(Prison, on_delete=models.PROTECT, null=True, blank=True, related_name='%(class)s_set')
 
     class Meta:
@@ -235,7 +236,7 @@ class _PrisonerBase(SoftDeleteModel):
 
 
 class Convict(_PrisonerBase):
-    sentence = models.CharField(max_length=255)
+    sentence = models.CharField(max_length=255, help_text="eg. 1 year and 2 months imprisonment")
     epd = models.DateField(null=True, blank=True)
     lpd = models.DateField(null=True, blank=True)
 
@@ -348,12 +349,12 @@ class Release(models.Model):
 
 class RemandDischarge(models.Model):
     DISCHARGE_TYPE_CHOICES = [
-        ("m_court_session", "Magistrate Court Session (G1)"),
-        ("cm_court_session", "Chief Magistrate Court Session"),
-        ("h_court_session", "High Court Session"),
-        ("ca_court_session", "Court Of Appeal Session"),
-        ("civil_court_session", "Civil Court Session"),
-        ("pw", "Production Warrant"),
+        ("m_court_session", "Magistrate G1 Court"),
+        ("cm_court_session", "Chief Magistrate Court"),
+        ("h_court_session", "High Court"),
+        ("ca_court_session", "Court Of Appeal"),
+        ("civil_court_session", "Civil Court"),
+        ("pw", "Court On Production Warrant"),
         ("court_acquittal", "Court Acquittal"),
         ("other", "Other"),
     ]
@@ -364,7 +365,7 @@ class RemandDischarge(models.Model):
     )
     discharge_date = models.DateField(default=date.today)
     discharge_type = models.CharField(
-        max_length=30, choices=DISCHARGE_TYPE_CHOICES, default="court_acquittal"
+        max_length=30, choices=DISCHARGE_TYPE_CHOICES, default="Magistrate Court (G1)"
     )
     court = models.CharField(max_length=200)
     discharged_by = models.ForeignKey(

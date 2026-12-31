@@ -52,21 +52,22 @@
 
 <!-- ============================================================
      RELEASING TODAY / OVERDUE HEARINGS ALERT BANNER
-     Context: releasing_today, overdue_hearings (from home view)
+     Context: releasing_today, overdue_hearings
      ============================================================ -->
-{% if releasing_today or overdue_hearings %}
+{% if releasing_today %}
 <div class="alert alert-info d-flex align-items-center gap-3 mb-4 pms-alert" role="alert">
     <i class="bi bi-info-circle-fill fs-5"></i>
     <div class="flex-grow-1">
-        {% if releasing_today %}
-        <strong>{{ releasing_today }}</strong>
-        prisoner{{ releasing_today|pluralize }} due for release today.
-        {% endif %}
-        {% if releasing_today and overdue_hearings %} &bull; {% endif %}
-        {% if overdue_hearings %}
-        <strong>{{ overdue_hearings }}</strong>
-        remand{{ overdue_hearings|pluralize }} with an overdue court date.
-        {% endif %}
+        <strong>{{ releasing_today }}</strong> prisoner{{ releasing_today|pluralize }} due for release today.
+    </div>
+</div>
+{% endif %}
+
+{% if overdue_hearings %}
+<div class="alert alert-info d-flex align-items-center gap-3 mb-4 pms-alert" role="alert">
+    <i class="bi bi-info-circle-fill fs-5"></i>
+    <div class="flex-grow-1">
+        <strong>{{ overdue_hearings }}</strong> remand{{ overdue_hearings|pluralize }} with an overdue court date.
     </div>
 </div>
 {% endif %}
@@ -334,7 +335,7 @@
 
 <!-- ============================================================
      WARD OCCUPANCY
-     Context: wards, wards_page_obj (pagination)
+     Context: wards, pagination
      ============================================================ -->
 <div class="card pms-card mb-3">
     <div class="card-header d-flex justify-content-between align-items-center">
@@ -417,7 +418,7 @@
 
 <!-- ============================================================
      OFFENCES REGISTERED
-     Context: offences, offences_page_obj (pagination)
+     Context: offences, pagination
      ============================================================ -->
 <div class="card pms-card mb-3">
     <div class="card-header d-flex justify-content-between align-items-center">

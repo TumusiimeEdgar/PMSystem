@@ -59,8 +59,8 @@
 
             <td>
                 {% if remanded_prs.discharge_record %}
-                <span class="badge bg-success">
-            Discharged to Court ({{ remanded_prs.discharge_record.get_discharge_type_display }} on {{ remanded_prs.discharge_record.discharge_date|date:"Y-m-d" }})
+                <span class="badge bg-success fw-semibold">
+            Discharged to ({{ remanded_prs.discharge_record.get_discharge_type_display }} on {{ remanded_prs.discharge_record.discharge_date|date:"Y-m-d" }})
         </span>
                 {% elif remanded_prs.next_court_date %}
                 {% if remanded_prs.next_court_date < today %}
@@ -68,11 +68,11 @@
                 Session Skipped on {{ remanded_prs.next_court_date|date:"Y-m-d" }}
             </span>
                 {% elif remanded_prs.next_court_date == today %}
-                <span class="text-primary fw-semibold">
+                <span class="badge bg-primary fw-semibold">
                 Pending Hearing Today ({{ remanded_prs.next_court_date|date:"Y-m-d" }})
             </span>
                 {% else %}
-                <span class="text-primary fw-semibold">
+                <span class="badge bg-primary fw-semibold">
                 Pending Hearing on {{ remanded_prs.next_court_date|date:"Y-m-d" }}
             </span>
                 {% endif %}
@@ -84,7 +84,7 @@
             <td class="d-flex gap-3 justify-content-center">
                 <a href="{% url 'remand_details' remanded_prs.prs_id %}"
                    class="btn btn-outline-secondary btn-sm p-1 text-decoration-none">
-                    Click View
+                    Details <i class="bi bi-arrow-right"></i>
                 </a>
             </td>
         </tr>
