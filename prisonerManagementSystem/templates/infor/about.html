@@ -34,14 +34,14 @@
         </div>
 
         <div class="col-lg-5">
-            <div class="about-accordion mb-4">
+            <div class="about-accordion mb-4" id="aboutAccordion">
                 <div class="about-accordion-item">
                     <button class="about-accordion-header" type="button" data-bs-toggle="collapse"
                             data-bs-target="#visionCollapse">
                         <span class="about-accordion-icon">+</span>
                         <span>OUR VISION</span>
                     </button>
-                    <div id="visionCollapse" class="collapse">
+                    <div id="visionCollapse" class="collapse" data-bs-parent="#aboutAccordion">
                         <div class="about-accordion-body">
                             {{ about.vision|default:"To be a center of excellence in correctional services."|linebreaks }}
                         </div>
@@ -54,7 +54,7 @@
                         <span class="about-accordion-icon">+</span>
                         <span>OUR MISSION</span>
                     </button>
-                    <div id="missionCollapse" class="collapse">
+                    <div id="missionCollapse" class="collapse" data-bs-parent="#aboutAccordion">
                         <div class="about-accordion-body">
                             {{ about.mission|default:"To provide safe, secure, and humane custody and rehabilitation of offenders."|linebreaks }}
                         </div>
@@ -67,7 +67,7 @@
                         <span class="about-accordion-icon">+</span>
                         <span>GOAL</span>
                     </button>
-                    <div id="goalCollapse" class="collapse">
+                    <div id="goalCollapse" class="collapse" data-bs-parent="#aboutAccordion">
                         <div class="about-accordion-body">
                             {{ about.goal|default:"To promote rehabilitation, reintegration, and public safety."|linebreaks }}
                         </div>
