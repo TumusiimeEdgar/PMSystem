@@ -108,7 +108,9 @@
             {% endif %}
         </ul>
         {% if perms.prisonerManagementSystem.view_reports or perms.prisonerManagementSystem.manage_station or perms.prisonerManagementSystem.manage_staff or perms.prisonerManagementSystem.change_about or request.user.is_superuser %}
+
         <hr class="text-secondary mx-3 my-2">
+
         <ul class="nav flex-column nav-pills p-3">
             {% if perms.prisonerManagementSystem.view_reports %}
             <li class="nav-item mb-1">
@@ -123,31 +125,9 @@
                     <i class="bi bi-clock-history fs-5"></i> Activity Log
                 </a>
             </li>
+
             {% endif %}
-            {% if perms.prisonerManagementSystem.manage_station %}
-            <li class="nav-item mb-1">
-                <a class="nav-link text-white d-flex align-items-center gap-3 rounded-3 px-3 py-2"
-                   href="{% url 'management_station' %}">
-                    <i class="bi bi-building-gear fs-5"></i> Station Setup
-                </a>
-            </li>
-            {% endif %}
-            {% if perms.prisonerManagementSystem.manage_staff %}
-            <li class="nav-item mb-1">
-                <a class="nav-link text-white d-flex align-items-center gap-3 rounded-3 px-3 py-2"
-                   href="{% url 'management_staff' %}">
-                    <i class="bi bi-person-gear fs-5"></i> Users &amp; Roles
-                </a>
-            </li>
-            {% endif %}
-            {% if perms.prisonerManagementSystem.change_about %}
-            <li class="nav-item mb-1">
-                <a class="nav-link text-white d-flex align-items-center gap-3 rounded-3 px-3 py-2"
-                   href="{% url 'management_about' %}">
-                    <i class="bi bi-sliders fs-5"></i> System Content
-                </a>
-            </li>
-            {% endif %}
+
             <li class="nav-item mb-1">
                 <a class="nav-link text-white d-flex align-items-center gap-3 rounded-3 px-3 py-2"
                    href="{% url 'about_us' %}">
@@ -160,6 +140,36 @@
                     <i class="bi bi-envelope fs-5"></i> Contact
                 </a>
             </li>
+
+            <hr class="text-secondary">
+
+            {% if perms.prisonerManagementSystem.change_about %}
+            <li class="nav-item mb-1">
+                <a class="nav-link text-white d-flex align-items-center gap-3 rounded-3 px-3 py-2"
+                   href="{% url 'management_about' %}">
+                    <i class="bi bi-sliders fs-5"></i> System Content
+                </a>
+            </li>
+            {% endif %}
+
+            {% if perms.prisonerManagementSystem.manage_station %}
+            <li class="nav-item mb-1">
+                <a class="nav-link text-white d-flex align-items-center gap-3 rounded-3 px-3 py-2"
+                   href="{% url 'management_station' %}">
+                    <i class="bi bi-building-gear fs-5"></i> Station Setup
+                </a>
+            </li>
+            {% endif %}
+
+            {% if perms.prisonerManagementSystem.manage_staff %}
+            <li class="nav-item mb-1">
+                <a class="nav-link text-white d-flex align-items-center gap-3 rounded-3 px-3 py-2"
+                   href="{% url 'management_staff' %}">
+                    <i class="bi bi-person-gear fs-5"></i> Users &amp; Roles
+                </a>
+            </li>
+            {% endif %}
+
             {% if request.user.is_superuser %}
             <li class="nav-item mb-1">
                 <a class="nav-link text-white d-flex align-items-center gap-3 rounded-3 px-3 py-2"
