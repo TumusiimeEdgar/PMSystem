@@ -18,8 +18,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 SECRET_KEY = 'django-insecure-local-development-key-change-before-deployment'
-DEBUG = True
-ALLOWED_HOSTS = ['pmsedgar.pythonanywhere.com', '*']
+DEBUG = False
+ALLOWED_HOSTS = ['pmsedgar.pythonanywhere.com']
 
 
 # Application definition
