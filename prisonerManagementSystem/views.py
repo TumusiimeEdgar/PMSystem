@@ -55,12 +55,12 @@ def _remands(request):
 @permission_required("prisonerManagementSystem.view_prisonerphoto")
 def private_media_view(request, path):
     prisoner_media = (
-        Q(prisoner_type="convict", prisoner_id__in=_convicts(request).values("prs_id"))
-        | Q(prisoner_type="remand", prisoner_id__in=_remands(request).values("prs_id"))
+            Q(prisoner_type="convict", prisoner_id__in=_convicts(request).values("prs_id"))
+            | Q(prisoner_type="remand", prisoner_id__in=_remands(request).values("prs_id"))
     )
     allowed = (
-        PrisonerPhoto.objects.filter(prisoner_media, image=path).exists()
-        or BodyMarking.objects.filter(prisoner_media, photo=path).exists()
+            PrisonerPhoto.objects.filter(prisoner_media, image=path).exists()
+            or BodyMarking.objects.filter(prisoner_media, photo=path).exists()
     )
     if not allowed:
         raise Http404
@@ -101,9 +101,9 @@ def login_view(request):
             login(request, form.get_user())
             next_url = request.GET.get('next', '')
             if next_url and url_has_allowed_host_and_scheme(
-                next_url,
-                allowed_hosts={request.get_host()},
-                require_https=request.is_secure(),
+                    next_url,
+                    allowed_hosts={request.get_host()},
+                    require_https=request.is_secure(),
             ):
                 return redirect(next_url)
             return redirect('home')
@@ -277,6 +277,7 @@ def _home_dashboard_context(request):
         "offences_page_obj": offences_page_obj,
     }
 
+
 # ___CONVICTS___
 
 
@@ -421,9 +422,7 @@ def convict_delete_view(request, prs_id):
 @permission_required("prisonerManagementSystem.add_remand")
 def remand_create_view(request):
     if request.method == "POST":
-        form = admission_forms.RemandsForm(request.POST) if hasattr(admission_forms,
-                                                                    "RemandsForm") else admission_forms.RemandForm(
-            request.POST)
+        form = admission_forms.RemandsForm(request.POST) if hasattr(admission_forms, "RemandsForm") else admission_forms.RemandForm(request.POST)
         if form.is_valid():
             try:
                 with transaction.atomic():
@@ -887,8 +886,8 @@ def add_photo_view(request, prisoner_type, prs_id):
 @require_POST
 def delete_photo_view(request, photo_id):
     station_media = (
-        Q(prisoner_type="convict", prisoner_id__in=_convicts(request).values("prs_id"))
-        | Q(prisoner_type="remand", prisoner_id__in=_remands(request).values("prs_id"))
+            Q(prisoner_type="convict", prisoner_id__in=_convicts(request).values("prs_id"))
+            | Q(prisoner_type="remand", prisoner_id__in=_remands(request).values("prs_id"))
     )
     photo = get_object_or_404(
         PrisonerPhoto.objects.filter(station_media),
@@ -1529,6 +1528,7 @@ def active_prisoners_json(request):
             "type": "remand",
         })
     return JsonResponse({"results": results})
+
 
 @staff_required
 @permission_required("prisonerManagementSystem.add_visitation")

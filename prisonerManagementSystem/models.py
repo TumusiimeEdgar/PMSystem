@@ -185,7 +185,7 @@ class _PrisonerBase(SoftDeleteModel):
 
     prs_id = models.AutoField(primary_key=True)
     prisoner_number = models.CharField(max_length=15, unique=True, validators=[MinLengthValidator(3)],
-                                       help_text="Prisoner number must end with C for Convicts",)
+                                       help_text="Append (C) for convict or (R) for remand",)
     name = models.CharField(max_length=100, help_text="Enter Full name of the Convict")
     son_of = models.CharField(max_length=100, help_text="Parent/Guardian's Name")
     gender = models.CharField(max_length=6, choices=GENDER_CHOICES, default='Male')

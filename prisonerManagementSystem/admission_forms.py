@@ -295,6 +295,7 @@ class RemandForm(forms.ModelForm):
         model = Remand
         exclude = ('prison',)
         widgets = {
+            'prisoner_number': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'eg. UPS 001/26R'}),
             'date_of_birth': forms.DateInput(attrs={'class': 'form-control', 'type': 'date', 'id': 'id_dob'}),
             'date_of_admission': forms.DateInput(attrs={'class': 'form-control', 'type': 'date', 'id': 'id_doa'}),
             'next_court_date': forms.DateInput({'class': 'form-control', 'type': 'date'}),
