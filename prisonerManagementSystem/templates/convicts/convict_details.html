@@ -6,29 +6,44 @@
 
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 d-print-none">
     <div class="d-flex gap-2 flex-wrap">
-        {% if perms.prisonerManagementSystem.view_prisonerevent %}<a href="{% url 'prisoner_audit' 'convict' convict_details.prs_id %}"
-           class="btn btn-outline-secondary btn-sm"><i class="bi bi-clock-history me-1"></i> Audit Trail</a>
+        {% if perms.prisonerManagementSystem.view_prisonerevent %}
+        <a href="{% url 'prisoner_audit' 'convict' convict_details.prs_id %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-clock-history me-1"></i> Audit Trail</a>
         {% endif %}
-        {% if perms.prisonerManagementSystem.add_prisonerphoto %}<a href="{% url 'add_photo' 'convict' convict_details.prs_id %}" class="btn btn-outline-primary btn-sm"><i
-                class="bi bi-camera me-1"></i> Add Photo</a>
+
+        {% if perms.prisonerManagementSystem.add_prisonerphoto and not convict_details.release_record %}
+        <a href="{% url 'add_photo' 'convict' convict_details.prs_id %}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-camera me-1"></i> Add Photo</a>
         {% endif %}
-        {% if perms.prisonerManagementSystem.add_bodymarking %}<a href="{% url 'add_marking' 'convict' convict_details.prs_id %}" class="btn btn-outline-info btn-sm"><i
-                class="bi bi-pen me-1"></i> Add Marking</a>
+
+        {% if perms.prisonerManagementSystem.add_bodymarking and not convict_details.release_record %}
+        <a href="{% url 'add_marking' 'convict' convict_details.prs_id %}" class="btn btn-outline-info btn-sm">
+            <i class="bi bi-pen me-1"></i> Add Marking</a>
         {% endif %}
+
         {% if not convict_details.release_record and perms.prisonerManagementSystem.add_release %}
-        <a href="{% url 'release_convict' convict_details.prs_id %}" class="btn btn-danger btn-sm"><i
-                class="bi bi-door-open me-1"></i> Release</a>
+        <a href="{% url 'release_convict' convict_details.prs_id %}" class="btn btn-danger btn-sm">
+            <i class="bi bi-door-open me-1"></i> Release/Death
+        </a>
+
         {% elif convict_details.release_record and perms.prisonerManagementSystem.view_release %}
-        <a href="{% url 'release_certificate' convict_details.prs_id %}" class="btn btn-success btn-sm"><i
-                class="bi bi-file-earmark-check me-1"></i> Release Certificate</a>
+        <a href="{% url 'release_certificate' convict_details.prs_id %}" class="btn btn-success btn-sm">
+            <i class="bi bi-file-earmark-check me-1"></i>Certificate
+        </a>
         {% endif %}
     </div>
     <div class="d-flex gap-2 flex-wrap">
-        {% if perms.prisonerManagementSystem.change_convict %}<a href="{% url 'update_convict' convict_details.prs_id %}" class="btn btn-outline-primary" id="edit">Edit</a>{% endif %}
+        {% if perms.prisonerManagementSystem.change_convict and not convict_details.release_record %}
+        <a href="{% url 'update_convict' convict_details.prs_id %}" class="btn btn-outline-primary" id="edit">Edit</a>
+        {% endif %}
+
         <button onclick="window.print()" class="btn btn-outline-dark" id="print">Print</button>
-        {% if perms.prisonerManagementSystem.delete_convict %}<a href="{% url 'delete_convict' convict_details.prs_id %}" class="btn btn-outline-danger"
+
+        {% if perms.prisonerManagementSystem.delete_convict and not convict_details.release_record %}
+        <a href="{% url 'delete_convict' convict_details.prs_id %}" class="btn btn-outline-danger"
            id="delete">Delete</a>
         {% endif %}
+
         <a href="{% url 'convicts_list' %}" class="btn btn-outline-secondary" id="back">Back</a>
     </div>
 </div>
@@ -98,19 +113,23 @@
                     <div class="pf4-photo-box">
                         <img src="{% url 'private_media' p.image.name %}" alt="{{ p.caption|default:'Photo' }}">
                     </div>
-                    <div class="pf4-photo-caption">{{ p.get_photo_type_display }} — {{ p.prisoner_number }}</div>
+                    <div class="pf4-photo-caption">
+                        {{ p.get_photo_type_display }} — {{ p.prisoner_number }}
+                    </div>
                     {% endif %}
                     {% endfor %}
                 </div>
                 <div class="d-flex flex-wrap gap-2 justify-content-md-end mt-2 d-print-none">
                     {% for p in photos %}
-                    {% if perms.prisonerManagementSystem.delete_prisonerphoto %}<form method="post" action="{% url 'delete_photo' p.photo_id %}"
+                    {% if perms.prisonerManagementSystem.delete_prisonerphoto %}
+                    <form method="post" action="{% url 'delete_photo' p.photo_id %}"
                           onsubmit="return confirm('Delete this photo?');">
                         {% csrf_token %}
-                        <button type="submit" class="btn btn-sm btn-outline-danger">{{ p.get_photo_type_display }}
-                            Delete
+                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                            {{ p.get_photo_type_display }} Delete
                         </button>
-                    </form>{% endif %}
+                    </form>
+                    {% endif %}
                     {% endfor %}
                 </div>
                 {% else %}
@@ -232,7 +251,12 @@
         {% if markings %}
         {% for m in markings %}
         <div class="pf4-marking-row">
-            <span class="pf4-marking-label">{{ m.get_body_part_display }} — {{ m.get_marking_type_display }}{% if m.size_cm %} ({{ m.size_cm }} cm){% endif %}:</span>
+            <span class="pf4-marking-label">
+                {{ m.get_body_part_display }} — {{ m.get_marking_type_display }}
+                {% if m.size_cm %}
+                    ({{ m.size_cm }} cm)
+                {% endif %}:
+            </span>
             <span class="pf4-marking-value">{{ m.description }}</span>
         </div>
         {% endfor %}
@@ -242,18 +266,18 @@
     </div>
 
     <div class="pf4-rule"></div>
+    {% if not remand_details.discharge_record %}
     <div class="pf4-section-title d-print-none">DISCIPLINE & VISITATIONS</div>
     <div class="d-flex flex-wrap gap-2 d-print-none">
         <a href="{% url 'prisoner_punishments' 'convict' convict_details.prs_id %}"
            class="btn btn-sm btn-outline-danger">
-            <i class="bi bi-exclamation-octagon me-1"></i>
-            Punishments ({{ convict_details.punishments.count }})
+            <i class="bi bi-exclamation-octagon me-1"></i> Punishments ({{ convict_details.punishments.count }})
         </a>
-        <a href="{% url 'prisoner_visitations' 'convict' convict_details.prs_id %}"
-           class="btn btn-sm btn-outline-info">
-            <i class="bi bi-person-lines-fill me-1"></i>
-            Visitations ({{ convict_details.visitations.count }})
+
+        <a href="{% url 'prisoner_visitations' 'convict' convict_details.prs_id %}" class="btn btn-sm btn-outline-info">
+            <i class="bi bi-person-lines-fill me-1"></i> Visitations ({{ convict_details.visitations.count }})
         </a>
     </div>
+    {% endif %}
 </div>
 {% endblock %}

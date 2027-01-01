@@ -20,7 +20,7 @@ class Ward(models.Model):
 
 class Offence(models.Model):
     offence_id = models.AutoField(primary_key=True)
-    offence = models.CharField(max_length=100, unique=True)
+    offence = models.CharField(max_length=255, unique=True)
 
     class Meta:
         ordering = ['offence']
