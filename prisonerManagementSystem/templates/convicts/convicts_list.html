@@ -63,6 +63,8 @@
             <td>
                 {% if convicted_prs.prisoner_status == "Active" %}
                 <span class="badge bg-primary text-center py-2 d-block w-100">{{ convicted_prs.prisoner_status }}</span>
+                {% elif convicted_prs.prisoner_status == "Due for Release"  %}
+                <span class="badge bg-info text-center d-block py-2 w-100">{{ convicted_prs.prisoner_status }}</span>
                 {% else %}
                 <span class="badge bg-success text-center d-block py-2 w-100">{{ convicted_prs.prisoner_status }}</span>
                 {% endif %}
