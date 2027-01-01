@@ -12,7 +12,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login
 from django.contrib.auth.models import Group
 from django.contrib import messages
-from django.core.mail import send_mail
+from django.core.mail import EmailMessage
 from django.conf import settings
 from django.db.models import Count, ProtectedError, F, Q
 from django.core.paginator import Paginator
@@ -134,7 +134,6 @@ def about_view(request):
         'stats': stats,
     })
 
-
 @staff_required
 def contact_view(request):
     if request.method == 'POST':
@@ -144,22 +143,24 @@ def contact_view(request):
 
             if settings.CONTACT_RECIPIENTS:
                 try:
-                    send_mail(
+                    email = EmailMessage(
                         subject=f"New Contact: {contact_msg.subject or 'No subject'}",
-                        message=f"From: {contact_msg.name} <{contact_msg.email}>\n\n{contact_msg.message}",
+                        body=f"From: {contact_msg.name} <{contact_msg.email}>\n\n{contact_msg.message}",
                         from_email=settings.DEFAULT_FROM_EMAIL,
-                        recipient_list=settings.CONTACT_RECIPIENTS,
+                        to=settings.CONTACT_RECIPIENTS,
+                        reply_to=[contact_msg.email],
                     )
+                    email.send()
+                    messages.success(request, 'Message Sent Successfully')
                 except (OSError, smtplib.SMTPException):
                     logger.exception("Contact email delivery failed")
                     messages.warning(request, "Message saved, but email delivery failed.")
-
             else:
                 messages.success(request, 'Message Sent Successfully')
             return redirect('home')
     else:
         form = admission_forms.ContactForm()
-    return render(request, 'infor/contact.html', {'form': form}, )
+    return render(request, 'infor/contact.html', {'form': form})
 
 
 @staff_required
